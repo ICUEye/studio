@@ -145,8 +145,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">{icu.name}</h1>
-        {accessLevel === 'edit' && <HallsBedsManagementDialog icuId={icu.id} onDialogClose={fetchICU} />}
       </div>
       
       <div className="space-y-8">
@@ -277,5 +275,3 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
-
-    

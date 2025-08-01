@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter } from 'next/navigation';
@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input } from './ui/input';
 import { checkManagePassword } from '@/lib/actions';
+import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
 
 function ManageICUsButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -64,7 +65,8 @@ export default function Header() {
   const router = useRouter();
 
   const isEditPage = pathname.startsWith('/icus/edit');
-  const isIcuPage = pathname.startsWith('/icus/') && pathname.split('/').length > 2 && pathname !== '/icus/edit';
+  const isIcuPage = pathname.startsWith('/icus/') && pathname.split('/').length > 2 && !isEditPage;
+  const icuId = isIcuPage ? pathname.split('/')[2] : '';
   
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -84,6 +86,11 @@ export default function Header() {
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
+                {icuId && (
+                  <HallsBedsManagementDialog icuId={icuId}>
+                    <Button variant="outline">Manage Halls &amp; Beds</Button>
+                  </HallsBedsManagementDialog>
+                )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
                         <LogOut />

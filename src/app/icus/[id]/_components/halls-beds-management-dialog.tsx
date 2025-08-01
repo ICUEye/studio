@@ -13,7 +13,7 @@ import { Plus, Trash2, Edit, Save, X, Settings } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: string, onDialogClose?: () => void }) {
+export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { icuId: string, onDialogClose?: () => void, children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -127,10 +127,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="icon">
-            <Settings className="h-4 w-4" />
-            <span className="sr-only">Manage Halls &amp; Beds</span>
-        </Button>
+        {children}
       </DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         {!isAuthenticated ? (
