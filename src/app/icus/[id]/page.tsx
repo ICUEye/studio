@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, use } from 'react';
 import type { ICU } from '@/lib/types';
 import { getICUById } from '@/lib/actions';
 import { Input } from '@/components/ui/input';
@@ -9,8 +10,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSearchParams } from 'next/navigation';
 
-export default function ICUPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function ICUPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const { id } = use(paramsPromise);
   const searchParams = useSearchParams();
   const [icu, setIcu] = useState<ICU | null | undefined>(undefined);
   const [accessLevel, setAccessLevel] = useState<'none' | 'view' | 'edit'>('none');
@@ -63,7 +64,7 @@ export default function ICUPage({ params }: { params: { id: string } }) {
     );
   }
 
-  if (!icu) {
+  if (error || !icu) {
     return <div className="text-center py-16 text-destructive font-semibold">{error || 'ICU not found.'}</div>;
   }
   
@@ -101,7 +102,7 @@ export default function ICUPage({ params }: { params: { id: string } }) {
             <CardHeader>
                 <CardTitle>Medication Schedule</CardTitle>
                 <CardDescription>Current medication regimen and history.</CardDescription>
-            </CardHeader>
+            </Header>
             <CardContent>
                 <p className="text-muted-foreground">Medication schedule will be shown here.</p>
             </CardContent>
