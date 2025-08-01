@@ -1,17 +1,92 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
 import { getICUById, manageHallsAndBeds } from '@/lib/actions';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Bookmark, Wrench } from 'lucide-react';
+import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+
+const VIcon = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-v">
+        <path d="M6 3v11.75a4.25 4.25 0 0 0 8.5 0V3"/>
+        <path d="M18.5 3v11.75a4.25 4.25 0 0 1-8.5 0V3"/>
+    </svg>
+);
+
+const NoAnticoagulantIcon = () => (
+    <div className="relative">
+        <Droplet className="h-5 w-5" />
+        <div className="absolute inset-0 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-destructive-foreground">
+                <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+        </div>
+    </div>
+)
+
+
+const PatientStatusIcons = ({ patient }: { patient: Patient }) => {
+    const [needsUpdate, setNeedsUpdate] = useState(false);
+    const [onVentilatorLong, setOnVentilatorLong] = useState(false);
+
+    useEffect(() => {
+        if (patient.lastUpdated) {
+            const lastUpdatedDate = new Date(patient.lastUpdated);
+            const now = new Date();
+            const diffHours = (now.getTime() - lastUpdatedDate.getTime()) / (1000 * 60 * 60);
+            setNeedsUpdate(diffHours > 24);
+        } else {
+            setNeedsUpdate(true); // if never updated, it needs an update.
+        }
+
+        if(patient.oxygenationType === 'Ventilator' && patient.admissionDate) {
+             const admissionDate = new Date(patient.admissionDate);
+             const now = new Date();
+             const diffDays = (now.getTime() - admissionDate.getTime()) / (1000 * 60 * 60 * 24);
+             setOnVentilatorLong(diffDays >= 10);
+        } else {
+            setOnVentilatorLong(false);
+        }
+    }, [patient]);
+    
+    const icons = useMemo(() => [
+        { condition: patient.vasopressors, icon: Syringe, tooltip: 'On Vasopressors', color: 'text-orange-500' },
+        { condition: !patient.anticoagulant, icon: NoAnticoagulantIcon, tooltip: 'Not on Anticoagulant', color: 'text-blue-500' },
+        { condition: patient.isolationRequired, icon: Biohazard, tooltip: 'Isolation Required', color: 'text-yellow-500' },
+        { condition: needsUpdate, icon: Clock, tooltip: 'Details not updated in 24 hours', color: 'text-red-500' },
+        { condition: onVentilatorLong, icon: VIcon, tooltip: 'On ventilator >= 10 days', color: 'text-purple-500' },
+        { condition: patient.canBeTransferred, icon: ArrowRightLeft, tooltip: 'Can be transferred', color: 'text-green-500' },
+    ].filter(item => item.condition), [patient, needsUpdate, onVentilatorLong]);
+
+    if (icons.length === 0) return null;
+
+    return (
+        <TooltipProvider>
+            <div className="flex flex-wrap gap-2">
+                {icons.map(({ icon: Icon, tooltip, color }, index) => (
+                    <Tooltip key={index}>
+                        <TooltipTrigger asChild>
+                             <div className={cn("h-6 w-6 flex items-center justify-center rounded-full bg-muted", color)}>
+                                <Icon />
+                             </div>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{tooltip}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                ))}
+            </div>
+        </TooltipProvider>
+    );
+};
 
 
 export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit' }) {
@@ -181,6 +256,11 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                             </div>
                           )}
                         </CardContent>
+                        {bed.patient && (
+                            <CardFooter className={cn('pt-4', bed.status && 'pl-10')}>
+                                <PatientStatusIcons patient={bed.patient} />
+                            </CardFooter>
+                        )}
                       </Card>
                     ))}
                   </div>

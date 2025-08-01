@@ -4,6 +4,7 @@ export interface Patient {
     name: string;
     age: number;
     admissionDate?: string;
+    lastUpdated?: string;
     gender?: 'Male' | 'Female' | 'Other';
     criticalValues?: string;
     sofaScore?: number | string;

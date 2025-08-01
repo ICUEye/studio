@@ -16,8 +16,8 @@ const icus: ICU[] = [
             id: 'h1', 
             name: 'Hall A', 
             beds: [
-                { id: 'b1', name: '1', patient: { id: 'p1', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', gender: 'Male' }, status: 'Isolation' },
-                { id: 'b2', name: '2', patient: { id: 'p2', name: 'Jane Smith', age: 48, admissionDate: '2024-07-22T15:30:00Z', gender: 'Female' }, status: 'CPR' },
+                { id: 'b1', name: '1', patient: { id: 'p1', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', lastUpdated: '2024-07-20T10:00:00Z', gender: 'Male', vasopressors: 'Norepinephrine', anticoagulant: '', isolationRequired: true, canBeTransferred: false }, status: 'Isolation' },
+                { id: 'b2', name: '2', patient: { id: 'p2', name: 'Jane Smith', age: 48, admissionDate: '2024-07-10T15:30:00Z', lastUpdated: '2024-07-24T10:00:00Z', gender: 'Female', oxygenationType: 'Ventilator', canBeTransferred: true }, status: 'CPR' },
                 { id: 'b3', name: '3', status: null, isBooked: false, isUnavailable: true }
             ] 
         },
@@ -25,7 +25,7 @@ const icus: ICU[] = [
             id: 'h2',
             name: 'Hall B',
             beds: [
-                { id: 'b4', name: '1', patient: { id: 'p3', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', gender: 'Male' }, status: null },
+                { id: 'b4', name: '1', patient: { id: 'p3', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', lastUpdated: '2024-07-21T08:00:00Z', gender: 'Male' }, status: null },
                 { id: 'b5', name: '2', status: null, isBooked: true, isUnavailable: false }
             ]
         }
@@ -41,7 +41,7 @@ const icus: ICU[] = [
         id: 'h3',
         name: 'Heart Hall',
         beds: [
-          { id: 'b6', name: '1', patient: { id: 'p4', name: 'Emily White', age: 55, admissionDate: '2024-07-23T12:00:00Z', gender: 'Female' }, status: null },
+          { id: 'b6', name: '1', patient: { id: 'p4', name: 'Emily White', age: 55, admissionDate: '2024-07-23T12:00:00Z', lastUpdated: '2024-07-23T12:00:00Z', gender: 'Female' }, status: null },
           { id: 'b7', name: '2', status: null }
         ]
       }
@@ -160,7 +160,7 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
         patientData.id = `p${nextPatientId++}`;
     }
 
-    bed.patient = { ...bed.patient, ...patientData };
+    bed.patient = { ...bed.patient, ...patientData, lastUpdated: new Date().toISOString() };
     bed.isBooked = false; // When patient is added, it's no longer booked
     bed.isUnavailable = false; // Or unavailable
 
