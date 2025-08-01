@@ -1,11 +1,11 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useEffect, useRef } from 'react';
+import { useFormStatus } from 'react-dom';
 import { addICU } from '@/lib/actions';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
 function SubmitButton() {
@@ -18,7 +18,7 @@ function SubmitButton() {
 }
 
 export function AddICUForm() {
-  const [state, formAction] = useFormState(addICU, null);
+  const [state, formAction] = useActionState(addICU, null);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
