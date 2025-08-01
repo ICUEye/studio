@@ -38,7 +38,7 @@ function ICUDashboard({ icus }: { icus: ICU[] }) {
         
         if (level) {
             setIsDialogOpen(false);
-            window.open(`/icus/${selectedIcu.id}?accessLevel=${level}`, '_blank');
+            router.push(`/icus/${selectedIcu.id}?accessLevel=${level}`);
         } else {
             setError('Incorrect password.');
         }
