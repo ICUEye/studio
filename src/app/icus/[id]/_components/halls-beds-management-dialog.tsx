@@ -115,7 +115,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
                 <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
                     {icu?.halls?.map((hall) => (
                         <AccordionItem value={hall.id} key={hall.id}>
-                            <AccordionTrigger className="text-lg font-semibold hover:no-underline flex justify-between items-center">
+                             <div className="flex justify-between items-center py-4">
                                {editingHallId === hall.id ? (
                                    <div className="flex items-center gap-2 flex-grow">
                                     <Input value={editingHallName} onChange={e => setEditingHallName(e.target.value)} className="h-8"/>
@@ -124,19 +124,21 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
                                    </div>
                                ) : (
                                 <>
-                                    <span>{hall.name}</span>
-                                    <div className="flex items-center gap-2 mr-2">
-                                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingHallId(hall.id); setEditingHallName(hall.name);}}>
-                                            <Edit className="h-4 w-4" />
-                                        </Button>
-                                        <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleAction('delete-hall', { hallId: hall.id }); }}>
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </div>
+                                  <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-0">
+                                      <span>{hall.name}</span>
+                                  </AccordionTrigger>
+                                  <div className="flex items-center gap-2 ml-4">
+                                      <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingHallId(hall.id); setEditingHallName(hall.name);}}>
+                                          <Edit className="h-4 w-4" />
+                                      </Button>
+                                      <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleAction('delete-hall', { hallId: hall.id }); }}>
+                                          <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                  </div>
                                 </>
                                )}
-                            </AccordionTrigger>
-                            <AccordionContent className="space-y-4 pt-4">
+                            </div>
+                            <AccordionContent className="space-y-4">
                                 <h4 className="font-semibold">Beds</h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                                     {hall.beds.map((bed) => (
