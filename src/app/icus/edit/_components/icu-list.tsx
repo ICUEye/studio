@@ -1,0 +1,132 @@
+'use client';
+
+import type { ICU } from '@/lib/types';
+import { deleteICU, updateICU } from '@/lib/actions';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog"
+import { Pencil, Trash2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import React from 'react';
+
+export function ICUList({ icus }: { icus: ICU[] }) {
+    if (icus.length === 0) {
+        return <p className="text-muted-foreground text-center py-4">No ICUs have been added yet.</p>
+    }
+
+  return (
+    <div className="space-y-4">
+      {icus.map((icu) => (
+        <ICUListItem key={icu.id} icu={icu} />
+      ))}
+    </div>
+  );
+}
+
+function ICUListItem({ icu }: { icu: ICU }) {
+    const { toast } = useToast();
+    const [isEditOpen, setIsEditOpen] = React.useState(false);
+
+    const handleDelete = async () => {
+        const result = await deleteICU(icu.id);
+        toast({
+            title: result.success ? "Success" : "Error",
+            description: result.success || result.error,
+            variant: result.success ? "default" : "destructive",
+        });
+    }
+
+    const handleUpdate = async (formData: FormData) => {
+        const result = await updateICU(formData);
+        toast({
+            title: result.success ? "Success" : "Error",
+            description: result.success || result.error,
+            variant: result.success ? "default" : "destructive",
+        });
+        if (result.success) {
+            setIsEditOpen(false);
+        }
+    }
+
+  return (
+    <div className="border rounded-lg p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
+      <div>
+        <p className="font-semibold">{icu.name}</p>
+        <p className="text-sm text-muted-foreground">ID: {icu.id}</p>
+      </div>
+      <div className="flex gap-2">
+        <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+            <DialogTrigger asChild>
+                <Button variant="outline" size="sm"><Pencil className="mr-2 h-4 w-4" /> Edit</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Edit ICU</DialogTitle>
+                    <DialogDescription>Update the details for {icu.name}. Leave password fields blank to keep them unchanged.</DialogDescription>
+                </DialogHeader>
+                <form action={handleUpdate} className="space-y-4 py-4">
+                    <input type="hidden" name="id" value={icu.id} />
+                    <div className="space-y-2">
+                        <Label htmlFor="name">ICU Name</Label>
+                        <Input id="name" name="name" defaultValue={icu.name} required className="col-span-3"/>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="peakPassword">New Peak Password</Label>
+                        <Input id="peakPassword" name="peakPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="editPassword">New Edit Password</Label>
+                        <Input id="editPassword" name="editPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                           <Button type="button" variant="secondary">Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit">Save Changes</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+        
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="destructive" size="sm"><Trash2 className="mr-2 h-4 w-4" /> Delete</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete the <span className="font-semibold">{icu.name}</span> ICU.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    </div>
+  );
+}

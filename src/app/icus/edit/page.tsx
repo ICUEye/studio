@@ -1,0 +1,41 @@
+import { getICUs } from '@/lib/actions';
+import { ICUList } from './_components/icu-list';
+import { AddICUForm } from './_components/add-icu-form';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+export const dynamic = 'force-dynamic';
+
+export default async function EditICUsPage() {
+  const icus = await getICUs();
+
+  return (
+    <div className="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto">
+        <div className="mb-8 text-center">
+            <h2 className="text-3xl font-bold tracking-tight mb-2 font-headline">Manage ICUs</h2>
+            <p className="text-muted-foreground">Add, update, or remove ICUs from the system.</p>
+        </div>
+        
+        <div className="space-y-12">
+            <Card className="shadow-lg">
+                <CardHeader>
+                    <CardTitle className="font-headline text-2xl">Add New ICU</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <AddICUForm />
+                </CardContent>
+            </Card>
+            
+             <Card className="shadow-lg">
+                <CardHeader>
+                    <CardTitle className="font-headline text-2xl">Existing ICUs</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <ICUList icus={icus} />
+                </CardContent>
+            </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,64 @@
+'use client';
+
+import { useFormState, useFormStatus } from 'react-dom';
+import { addICU } from '@/lib/actions';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { useEffect, useRef } from 'react';
+import { useToast } from '@/hooks/use-toast';
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending} className="w-full sm:w-auto">
+      {pending ? 'Adding...' : 'Add ICU'}
+    </Button>
+  );
+}
+
+export function AddICUForm() {
+  const [state, formAction] = useFormState(addICU, null);
+  const { toast } = useToast();
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (!state) return;
+    if (state.success) {
+      toast({
+        title: "Success",
+        description: state.success,
+      });
+      formRef.current?.reset();
+    }
+    if (state.error) {
+      toast({
+        title: "Error",
+        description: state.error,
+        variant: "destructive",
+      });
+    }
+  }, [state, toast]);
+
+  return (
+    <form ref={formRef} action={formAction} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-2">
+                <Label htmlFor="name">ICU Name</Label>
+                <Input id="name" name="name" placeholder="e.g., General ICU" required />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="peakPassword">Peak Password (View-only)</Label>
+                <Input id="peakPassword" name="peakPassword" type="password" required />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="editPassword">Edit Password (Full access)</Label>
+                <Input id="editPassword" name="editPassword" type="password" required />
+            </div>
+        </div>
+        <div className="mt-6 flex justify-end">
+             <SubmitButton />
+        </div>
+    </form>
+  );
+}
