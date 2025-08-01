@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { HallsBedsManagementDialog } from './halls-beds-management-dialog';
 import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 
 const NoAnticoagulantIcon = () => (
     <div className="relative">
@@ -159,7 +160,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
   const handleDialogClose = () => {
     router.refresh();
-  }
+  };
 
   const defaultActiveHalls = icu.halls?.map(hall => hall.id) || [];
 
@@ -223,6 +224,15 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                             </div>
                         )}
                         <CardHeader className={cn('flex flex-col gap-2', bed.status && 'pl-10')}>
+                           {bed.patient && (bed.patient.sofaScore || bed.patient.apacheScore) && (
+                                <>
+                                    <div className="flex justify-around text-xs font-semibold">
+                                        {bed.patient.sofaScore && <div>SOFA: <span className="text-primary font-bold">{bed.patient.sofaScore}</span></div>}
+                                        {bed.patient.apacheScore && <div>APACHE II: <span className="text-primary font-bold">{bed.patient.apacheScore}</span></div>}
+                                    </div>
+                                    <Separator className="my-1" />
+                                </>
+                           )}
                            <div className="flex justify-between items-start">
                                 <CardTitle className="text-lg flex items-center gap-x-2 whitespace-nowrap">
                                   <span>{bed.name || `Bed ${bed.id}`}</span>
@@ -230,12 +240,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                   {bed.patient && bed.patient.id && <span className="text-sm text-muted-foreground">{bed.patient.id}</span>}
                                 </CardTitle>
                            </div>
-                           {bed.patient && (bed.patient.sofaScore || bed.patient.apacheScore) && (
-                                <div className="flex gap-4 text-xs font-semibold">
-                                    {bed.patient.sofaScore && <div>SOFA: <span className="text-primary">{bed.patient.sofaScore}</span></div>}
-                                    {bed.patient.apacheScore && <div>APACHE II: <span className="text-primary">{bed.patient.apacheScore}</span></div>}
-                                </div>
-                           )}
                            {bed.patient && <PatientStatusIcons patient={bed.patient} />}
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between', bed.status && 'pl-10')}>
