@@ -36,7 +36,7 @@ export function ICUList({ icus }: { icus: ICU[] }) {
     }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="flex flex-wrap gap-4">
       {icus.map((icu) => (
         <ICUListItem key={icu.id} icu={icu} />
       ))}
@@ -70,9 +70,9 @@ function ICUListItem({ icu }: { icu: ICU }) {
     }
 
   return (
-    <div className="border rounded-lg p-4 flex flex-col gap-4 hover:bg-muted/50 transition-colors h-full">
-      <p className="font-semibold flex-grow">{icu.name}</p>
-      <div className="flex gap-2 justify-end">
+    <div className="border rounded-lg p-4 flex items-center justify-between gap-4 hover:bg-muted/50 transition-colors flex-grow">
+      <p className="font-semibold flex-shrink-0 mr-4">{icu.name}</p>
+      <div className="flex gap-2 items-center">
         <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
             <DialogTrigger asChild>
                 <Button variant="outline" size="sm"><Pencil className="mr-1 h-3 w-3" /> Edit</Button>
