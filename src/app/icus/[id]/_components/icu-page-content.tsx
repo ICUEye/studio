@@ -230,6 +230,12 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                   {bed.patient && bed.patient.id && <span className="text-sm text-muted-foreground">{bed.patient.id}</span>}
                                 </CardTitle>
                            </div>
+                           {bed.patient && (bed.patient.sofaScore || bed.patient.apacheScore) && (
+                                <div className="flex gap-4 text-xs font-semibold">
+                                    {bed.patient.sofaScore && <div>SOFA: <span className="text-primary">{bed.patient.sofaScore}</span></div>}
+                                    {bed.patient.apacheScore && <div>APACHE II: <span className="text-primary">{bed.patient.apacheScore}</span></div>}
+                                </div>
+                           )}
                            {bed.patient && <PatientStatusIcons patient={bed.patient} />}
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between', bed.status && 'pl-10')}>
