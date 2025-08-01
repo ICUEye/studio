@@ -188,7 +188,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     {bed.status === 'CPR' && <Heart className="h-5 w-5 text-white fill-white" />}
                                 </div>
                                 <div className="flex-grow flex items-center justify-center">
-                                    <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-base">
+                                    <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-lg">
                                         {bed.status}
                                     </span>
                                 </div>
@@ -196,14 +196,16 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         )}
                         <CardHeader className={cn('flex flex-col gap-2', bed.status && 'pl-10')}>
                            <div className="flex justify-between items-start">
-                                <CardTitle className="text-lg">{bed.name || `Bed ${bed.id}`}</CardTitle>
+                                <CardTitle className="text-lg flex flex-wrap items-center gap-x-2">
+                                  <span>{bed.name || `Bed ${bed.id}`}</span>
+                                  {bed.patient && <span className="font-normal text-base">{bed.patient.name}</span>}
+                                </CardTitle>
                            </div>
                            {bed.patient && <PatientStatusIcons patient={bed.patient} />}
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between', bed.status && 'pl-10')}>
                           {bed.patient ? (
                             <div>
-                              <p><span className="font-semibold">Patient:</span> {bed.patient.name}</p>
                               <p><span className="font-semibold">Age:</span> {bed.patient.age}</p>
                             </div>
                           ) : (
