@@ -5,11 +5,12 @@ import { useState, useEffect, use } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { getICUById } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSearchParams } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './_components/patient-details-dialog';
+import { cn } from '@/lib/utils';
 
 // Helper component to resolve the params promise
 function ICUPageContent({ id }: { id: string }) {
