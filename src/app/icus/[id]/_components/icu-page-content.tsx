@@ -211,12 +211,12 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         )}
                         <CardHeader className={cn('flex flex-col gap-2', bed.status && 'pl-10')}>
                            <div className="flex justify-between items-start">
-                                <CardTitle className="text-lg flex flex-wrap items-center gap-x-2">
+                                <CardTitle className="text-lg flex items-center gap-x-2 whitespace-nowrap">
                                   <span>{bed.name || `Bed ${bed.id}`}</span>
                                   {bed.patient && <span className="font-normal text-base">{bed.patient.name}</span>}
+                                  {bed.patient && bed.patient.id && <span className="text-sm text-muted-foreground">{bed.patient.id}</span>}
                                 </CardTitle>
                            </div>
-                           {bed.patient && bed.patient.id && <p className="text-sm text-muted-foreground -mt-1">{bed.patient.id}</p>}
                            {bed.patient && <PatientStatusIcons patient={bed.patient} />}
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between', bed.status && 'pl-10')}>
