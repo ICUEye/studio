@@ -4,7 +4,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -17,77 +16,52 @@ interface ScoreCalculatorDialogProps {
   onScoreCalculated: (scoreType: 'sofa' | 'apache', score: number) => void;
 }
 
-const gcsOptions = Array.from({ length: 13 }, (_, i) => i + 3);
-
-const InputWithLabel = ({label, id, ...props}: {label: string, id: string} & React.ComponentProps<typeof Input>) => (
-    <div>
-        <Label htmlFor={id}>{label}</Label>
-        <Input id={id} type="number" {...props} />
+const SelectWithLabel = ({ label, id, value, onValueChange, children }: { label: string; id: string; value: string; onValueChange: (value: string) => void; children: React.ReactNode }) => (
+    <div className="col-span-2 grid grid-cols-2 items-center">
+        <Label htmlFor={id} className="text-right pr-4">{label}</Label>
+        <Select value={value} onValueChange={onValueChange}>
+            <SelectTrigger id={id}><SelectValue /></SelectTrigger>
+            <SelectContent>
+                {children}
+            </SelectContent>
+        </Select>
     </div>
-)
+);
+
 
 export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCalculated }: ScoreCalculatorDialogProps) {
   const [sofaState, setSofaState] = useState({
-    pao2fio2: '',
-    platelets: '',
-    bilirubin: '',
-    map: '',
-    gcs: '15',
-    creatinine: '',
-    urineOutput: ''
+    respiration: '0',
+    coagulation: '0',
+    liver: '0',
+    cardiovascular: '0',
+    cns: '0',
+    renal: '0'
   });
+
   const [apacheState, setApacheState] = useState({
-    temperature: '', heartRate: '', meanArterialPressure: '', ph: '', respiratoryRate: '',
-    sodium: '', potassium: '', creatinine: '', hematocrit: '', whiteBloodCellCount: '',
-    glasgowComaScore: '15', age: '', hasChronicHealthProblems: false
+    temperature: '0',
+    map: '0',
+    heartRate: '0',
+    respiratoryRate: '0',
+    oxygenation: '0',
+    arterialPh: '0',
+    serumSodium: '0',
+    serumPotassium: '0',
+    serumCreatinine: '0',
+    hematocrit: '0',
+    wbc: '0',
+    gcs: '0',
+    age: '0',
+    chronicHealth: '0'
   });
 
   const calculateSofaScore = () => {
-    let score = 0;
-    const getScore = (value: number, ranges: [number, number, number][]) => {
-      for (const [min, max, points] of ranges) {
-        if (value >= min && value <= max) return points;
-      }
-      return 0;
-    };
-
-    score += getScore(Number(sofaState.pao2fio2), [[0, 100, 4], [101, 200, 3], [201, 300, 2], [301, 400, 1], [401, Infinity, 0]]);
-    score += getScore(Number(sofaState.platelets), [[0, 20, 4], [21, 50, 3], [51, 100, 2], [101, 150, 1], [151, Infinity, 0]]);
-    score += getScore(Number(sofaState.bilirubin), [[12, Infinity, 4], [6, 11.9, 3], [2, 5.9, 2], [1.2, 1.9, 1], [0, 1.1, 0]]);
-    // Hypotension score is more complex, this is a simplified version based on MAP
-    score += getScore(Number(sofaState.map), [[0, 70, 1]]); // Simplified
-    score += (15 - Number(sofaState.gcs));
-    score += getScore(Number(sofaState.creatinine), [[5, Infinity, 4], [3.5, 4.9, 3], [2.0, 3.4, 2], [1.2, 1.9, 1], [0, 1.1, 0]]);
-    score += getScore(Number(sofaState.urineOutput), [[0, 200, 4], [201, 500, 3], [501, Infinity, 0]]);
-
-
-    return Math.round(score);
+    return Object.values(sofaState).reduce((sum, value) => sum + Number(value), 0);
   };
 
   const calculateApacheScore = () => {
-    let score = 0;
-    const getScore = (value: number, ranges: [number, number, number][]) => {
-      for (const [min, max, points] of ranges) {
-        if (value >= min && value <= max) return points;
-      }
-      return 0;
-    };
-
-    score += getScore(Number(apacheState.temperature), [[41, 99, 4], [39, 40.9, 3], [38.5, 38.9, 1], [36, 38.4, 0], [34, 35.9, 1], [32, 33.9, 2], [30, 31.9, 3], [0, 29.9, 4]]);
-    score += getScore(Number(apacheState.heartRate), [[180, 999, 4], [140, 179, 3], [110, 139, 2], [70, 109, 0], [55, 69, 2], [40, 54, 3], [0, 39, 4]]);
-    score += getScore(Number(apacheState.meanArterialPressure), [[160, 999, 4], [130, 159, 3], [110, 129, 2], [70, 109, 0], [50, 69, 2], [0, 49, 4]]);
-    score += getScore(Number(apacheState.ph), [[7.7, 9, 4], [7.6, 7.69, 3], [7.5, 7.59, 1], [7.33, 7.49, 0], [7.25, 7.32, 2], [7.15, 7.24, 3], [0, 7.14, 4]]);
-    score += getScore(Number(apacheState.respiratoryRate), [[50, 99, 4], [35, 49, 3], [25, 34, 1], [12, 24, 0], [10, 11, 1], [6, 9, 2], [0, 5, 4]]);
-    score += getScore(Number(apacheState.sodium), [[180, 999, 4], [160, 179, 3], [155, 159, 2], [150, 154, 1], [130, 149, 0], [120, 129, 2], [111, 119, 3], [0, 110, 4]]);
-    score += getScore(Number(apacheState.potassium), [[7, 99, 4], [6, 6.9, 3], [5.5, 5.9, 1], [3.5, 5.4, 0], [3, 3.4, 1], [2.5, 2.9, 2], [0, 2.4, 4]]);
-    score += getScore(Number(apacheState.creatinine), [[3.5, 99, 4], [2, 3.4, 3], [1.5, 1.9, 2], [0.6, 1.4, 0], [0, 0.5, 2]]);
-    score += getScore(Number(apacheState.hematocrit), [[60, 99, 4], [50, 59.9, 2], [46, 49.9, 1], [30, 45.9, 0], [20, 29.9, 2], [0, 19.9, 4]]);
-    score += getScore(Number(apacheState.whiteBloodCellCount), [[40, 99, 4], [20, 39.9, 2], [15, 19.9, 1], [3, 14.9, 0], [1, 2.9, 2], [0, 0.9, 4]]);
-    score += (15 - Number(apacheState.glasgowComaScore));
-    score += getScore(Number(apacheState.age), [[0, 44, 0], [45, 54, 2], [55, 64, 3], [65, 74, 5], [75, 999, 6]]);
-    if (apacheState.hasChronicHealthProblems) score += 5;
-
-    return Math.round(score);
+    return Object.values(apacheState).reduce((sum, value) => sum + Number(value), 0);
   };
 
   const handleCalculate = () => {
@@ -99,59 +73,154 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
     setSofaState(s => ({ ...s, [field]: value }));
   };
 
-  const handleApacheChange = (field: keyof typeof apacheState, value: string | boolean) => {
+  const handleApacheChange = (field: keyof typeof apacheState, value: string) => {
     setApacheState(s => ({ ...s, [field]: value }));
   };
 
   const renderSofaCalculator = () => (
     <ScrollArea className="h-96 pr-4">
-      <div className="grid grid-cols-2 gap-4">
-        <InputWithLabel label="PaO2/FiO2 ratio" id="pao2fio2" value={sofaState.pao2fio2} onChange={e => handleSofaChange('pao2fio2', e.target.value)} />
-        <InputWithLabel label="Platelets (x10^3/µL)" id="platelets" value={sofaState.platelets} onChange={e => handleSofaChange('platelets', e.target.value)} />
-        <InputWithLabel label="Bilirubin (mg/dL)" id="bilirubin" value={sofaState.bilirubin} onChange={e => handleSofaChange('bilirubin', e.target.value)} step="0.1" />
-        <InputWithLabel label="Mean Arterial Pressure" id="map" value={sofaState.map} onChange={e => handleSofaChange('map', e.target.value)} />
-        <div>
-          <Label htmlFor="gcs-sofa">Glasgow Coma Score</Label>
-          <Select value={sofaState.gcs} onValueChange={value => handleSofaChange('gcs', value)}>
-              <SelectTrigger id="gcs-sofa"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                  {gcsOptions.map(o => <SelectItem key={o} value={String(o)}>{o}</SelectItem>)}
-              </SelectContent>
-          </Select>
-        </div>
-        <InputWithLabel label="Creatinine (mg/dL)" id="creatinine-sofa" value={sofaState.creatinine} onChange={e => handleSofaChange('creatinine', e.target.value)} step="0.1" />
-        <InputWithLabel label="Urine Output (mL/day)" id="urine-output" value={sofaState.urineOutput} onChange={e => handleSofaChange('urineOutput', e.target.value)} />
+      <div className="grid grid-cols-1 gap-y-4">
+        <SelectWithLabel label="Respiration (PaO2/FiO2)" id="sofa-respiration" value={sofaState.respiration} onValueChange={v => handleSofaChange('respiration', v)}>
+            <SelectItem value="0">&gt;= 400</SelectItem>
+            <SelectItem value="1">&lt; 400</SelectItem>
+            <SelectItem value="2">&lt; 300</SelectItem>
+            <SelectItem value="3">&lt; 200 (with respiratory support)</SelectItem>
+            <SelectItem value="4">&lt; 100 (with respiratory support)</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Coagulation (Platelets)" id="sofa-coagulation" value={sofaState.coagulation} onValueChange={v => handleSofaChange('coagulation', v)}>
+            <SelectItem value="0">&gt;= 150</SelectItem>
+            <SelectItem value="1">&lt; 150</SelectItem>
+            <SelectItem value="2">&lt; 100</SelectItem>
+            <SelectItem value="3">&lt; 50</SelectItem>
+            <SelectItem value="4">&lt; 20</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Liver (Bilirubin)" id="sofa-liver" value={sofaState.liver} onValueChange={v => handleSofaChange('liver', v)}>
+            <SelectItem value="0">&lt; 1.2</SelectItem>
+            <SelectItem value="1">1.2 - 1.9</SelectItem>
+            <SelectItem value="2">2.0 - 5.9</SelectItem>
+            <SelectItem value="3">6.0 - 11.9</SelectItem>
+            <SelectItem value="4">&gt; 12.0</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Cardiovascular" id="sofa-cardio" value={sofaState.cardiovascular} onValueChange={v => handleSofaChange('cardiovascular', v)}>
+            <SelectItem value="0">MAP &gt;= 70 mmHg</SelectItem>
+            <SelectItem value="1">MAP &lt; 70 mmHg</SelectItem>
+            <SelectItem value="2">Dopamine &lt;= 5 or Dobutamine (any dose)</SelectItem>
+            <SelectItem value="3">Dopamine &gt; 5 or Epinephrine &lt;= 0.1 or Norepinephrine &lt;= 0.1</SelectItem>
+            <SelectItem value="4">Dopamine &gt; 15 or Epinephrine &gt; 0.1 or Norepinephrine &gt; 0.1</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="CNS (Glasgow Coma Scale)" id="sofa-cns" value={sofaState.cns} onValueChange={v => handleSofaChange('cns', v)}>
+            <SelectItem value="0">15</SelectItem>
+            <SelectItem value="1">13-14</SelectItem>
+            <SelectItem value="2">10-12</SelectItem>
+            <SelectItem value="3">6-9</SelectItem>
+            <SelectItem value="4">&lt; 6</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Renal (Creatinine or Urine Output)" id="sofa-renal" value={sofaState.renal} onValueChange={v => handleSofaChange('renal', v)}>
+            <SelectItem value="0">Creatinine &lt; 1.2</SelectItem>
+            <SelectItem value="1">Creatinine 1.2-1.9</SelectItem>
+            <SelectItem value="2">Creatinine 2.0-3.4</SelectItem>
+            <SelectItem value="3">Creatinine 3.5-4.9 or UO &lt; 500 ml/d</SelectItem>
+            <SelectItem value="4">Creatinine &gt; 5.0 or UO &lt; 200 ml/d</SelectItem>
+        </SelectWithLabel>
       </div>
     </ScrollArea>
   );
 
   const renderApacheCalculator = () => (
     <ScrollArea className="h-96 pr-4">
-      <div className="grid grid-cols-2 gap-4">
-        <InputWithLabel label="Temperature (°C)" id="temp" value={apacheState.temperature} onChange={e => handleApacheChange('temperature', e.target.value)} />
-        <InputWithLabel label="Heart Rate" id="hr" value={apacheState.heartRate} onChange={e => handleApacheChange('heartRate', e.target.value)} />
-        <InputWithLabel label="Mean Arterial Pressure" id="map" value={apacheState.meanArterialPressure} onChange={e => handleApacheChange('meanArterialPressure', e.target.value)} />
-        <InputWithLabel label="pH" id="ph" value={apacheState.ph} onChange={e => handleApacheChange('ph', e.target.value)} step="0.01" />
-        <InputWithLabel label="Respiratory Rate" id="rr" value={apacheState.respiratoryRate} onChange={e => handleApacheChange('respiratoryRate', e.target.value)} />
-        <InputWithLabel label="Sodium (mmol/L)" id="sodium" value={apacheState.sodium} onChange={e => handleApacheChange('sodium', e.target.value)} />
-        <InputWithLabel label="Potassium (mmol/L)" id="potassium" value={apacheState.potassium} onChange={e => handleApacheChange('potassium', e.target.value)} step="0.1" />
-        <InputWithLabel label="Creatinine (mg/dL)" id="creatinine" value={apacheState.creatinine} onChange={e => handleApacheChange('creatinine', e.target.value)} step="0.1" />
-        <InputWithLabel label="Hematocrit (%)" id="hct" value={apacheState.hematocrit} onChange={e => handleApacheChange('hematocrit', e.target.value)} step="0.1" />
-        <InputWithLabel label="WBC (1000s)" id="wbc" value={apacheState.whiteBloodCellCount} onChange={e => handleApacheChange('whiteBloodCellCount', e.target.value)} step="0.1" />
-        <InputWithLabel label="Age" id="age" value={apacheState.age} onChange={e => handleApacheChange('age', e.target.value)} />
-        <div>
-          <Label htmlFor="gcs">Glasgow Coma Score</Label>
-          <Select value={apacheState.glasgowComaScore} onValueChange={value => handleApacheChange('glasgowComaScore', value)}>
-              <SelectTrigger id="gcs"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                  {gcsOptions.map(o => <SelectItem key={o} value={String(o)}>{o}</SelectItem>)}
-              </SelectContent>
-          </Select>
-        </div>
-        <div className="flex items-center space-x-2 col-span-2">
-          <Checkbox id="chronic" checked={apacheState.hasChronicHealthProblems} onCheckedChange={checked => handleApacheChange('hasChronicHealthProblems', !!checked)} />
-          <Label htmlFor="chronic">Chronic Health Problems</Label>
-        </div>
+       <div className="grid grid-cols-1 gap-y-4">
+        <SelectWithLabel label="Age" id="apache-age" value={apacheState.age} onValueChange={v => handleApacheChange('age', v)}>
+            <SelectItem value="0">&lt;= 44</SelectItem>
+            <SelectItem value="2">45-54</SelectItem>
+            <SelectItem value="3">55-64</SelectItem>
+            <SelectItem value="5">65-74</SelectItem>
+            <SelectItem value="6">&gt;= 75</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="History of Severe Organ Insufficiency" id="apache-chronic" value={apacheState.chronicHealth} onValueChange={v => handleApacheChange('chronicHealth', v)}>
+            <SelectItem value="0">No</SelectItem>
+            <SelectItem value="2">Yes, for nonoperative or emergency postoperative patients</SelectItem>
+            <SelectItem value="5">Yes, for elective postoperative patients</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Rectal Temperature (°C)" id="apache-temp" value={apacheState.temperature} onValueChange={v => handleApacheChange('temperature', v)}>
+            <SelectItem value="4">&gt;= 41 or &lt;= 29.9</SelectItem>
+            <SelectItem value="3">39-40.9 or 30-31.9</SelectItem>
+            <SelectItem value="2">32-33.9</SelectItem>
+            <SelectItem value="1">38.5-38.9 or 34-35.9</SelectItem>
+            <SelectItem value="0">36-38.4</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Mean Arterial Pressure (mmHg)" id="apache-map" value={apacheState.map} onValueChange={v => handleApacheChange('map', v)}>
+            <SelectItem value="4">&gt;= 160 or &lt;= 49</SelectItem>
+            <SelectItem value="3">130-159</SelectItem>
+            <SelectItem value="2">110-129 or 50-69</SelectItem>
+            <SelectItem value="0">70-109</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Heart Rate (beats/min)" id="apache-hr" value={apacheState.heartRate} onValueChange={v => handleApacheChange('heartRate', v)}>
+            <SelectItem value="4">&gt;= 180 or &lt;= 39</SelectItem>
+            <SelectItem value="3">140-179 or 40-54</SelectItem>
+            <SelectItem value="2">110-139 or 55-69</SelectItem>
+            <SelectItem value="0">70-109</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Respiratory Rate (breaths/min)" id="apache-rr" value={apacheState.respiratoryRate} onValueChange={v => handleApacheChange('respiratoryRate', v)}>
+            <SelectItem value="4">&gt;= 50 or &lt;= 5</SelectItem>
+            <SelectItem value="3">35-49</SelectItem>
+            <SelectItem value="2">6-9</SelectItem>
+            <SelectItem value="1">25-34 or 10-11</SelectItem>
+            <SelectItem value="0">12-24</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Arterial pH" id="apache-ph" value={apacheState.arterialPh} onValueChange={v => handleApacheChange('arterialPh', v)}>
+            <SelectItem value="4">&gt;= 7.7 or &lt; 7.15</SelectItem>
+            <SelectItem value="3">7.6-7.69 or 7.15-7.24</SelectItem>
+            <SelectItem value="2">7.25-7.32</SelectItem>
+            <SelectItem value="1">7.5-7.59</SelectItem>
+            <SelectItem value="0">7.33-7.49</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Serum Sodium (mmol/L)" id="apache-sodium" value={apacheState.serumSodium} onValueChange={v => handleApacheChange('serumSodium', v)}>
+            <SelectItem value="4">&gt;= 180 or &lt;= 110</SelectItem>
+            <SelectItem value="3">160-179 or 111-119</SelectItem>
+            <SelectItem value="2">155-159 or 120-129</SelectItem>
+            <SelectItem value="1">150-154</SelectItem>
+            <SelectItem value="0">130-149</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Serum Potassium (mmol/L)" id="apache-potassium" value={apacheState.serumPotassium} onValueChange={v => handleApacheChange('serumPotassium', v)}>
+            <SelectItem value="4">&gt;= 7 or &lt; 2.5</SelectItem>
+            <SelectItem value="3">6-6.9</SelectItem>
+            <SelectItem value="2">2.5-2.9</SelectItem>
+            <SelectItem value="1">5.5-5.9 or 3-3.4</SelectItem>
+            <SelectItem value="0">3.5-5.4</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Serum Creatinine (mg/dL)" id="apache-creatinine" value={apacheState.serumCreatinine} onValueChange={v => handleApacheChange('serumCreatinine', v)}>
+            <SelectItem value="4">&gt;= 3.5</SelectItem>
+            <SelectItem value="3">2-3.4</SelectItem>
+            <SelectItem value="2">1.5-1.9</SelectItem>
+            <SelectItem value="0">0.6-1.4</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="Hematocrit (%)" id="apache-hct" value={apacheState.hematocrit} onValueChange={v => handleApacheChange('hematocrit', v)}>
+            <SelectItem value="4">&gt;= 60 or &lt; 20</SelectItem>
+            <SelectItem value="2">50-59.9 or 20-29.9</SelectItem>
+            <SelectItem value="1">46-49.9</SelectItem>
+            <SelectItem value="0">30-45.9</SelectItem>
+        </SelectWithLabel>
+        <SelectWithLabel label="White Blood Count (1000s)" id="apache-wbc" value={apacheState.wbc} onValueChange={v => handleApacheChange('wbc', v)}>
+            <SelectItem value="4">&gt;= 40 or &lt; 1</SelectItem>
+            <SelectItem value="2">20-39.9 or 1-2.9</SelectItem>
+            <SelectItem value="1">15-19.9</SelectItem>
+            <SelectItem value="0">3-14.9</SelectItem>
+        </SelectWithLabel>
+         <SelectWithLabel label="Glasgow Coma Score (GCS)" id="apache-gcs" value={apacheState.gcs} onValueChange={v => handleApacheChange('gcs', v)}>
+            <SelectItem value="0">15</SelectItem>
+            <SelectItem value="1">14</SelectItem>
+            <SelectItem value="2">13</SelectItem>
+            <SelectItem value="3">12</SelectItem>
+            <SelectItem value="4">11</SelectItem>
+            <SelectItem value="5">10</SelectItem>
+            <SelectItem value="6">9</SelectItem>
+            <SelectItem value="7">8</SelectItem>
+            <SelectItem value="8">7</SelectItem>
+            <SelectItem value="9">6</SelectItem>
+            <SelectItem value="10">5</SelectItem>
+            <SelectItem value="11">4</SelectItem>
+            <SelectItem value="12">3</SelectItem>
+        </SelectWithLabel>
       </div>
     </ScrollArea>
   );
@@ -173,3 +242,6 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
     </Dialog>
   );
 }
+
+
+    
