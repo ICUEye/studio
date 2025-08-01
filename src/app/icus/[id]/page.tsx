@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function ICUPage({ params, searchParams }: { params: { id: string }, searchParams: { [key: string]: string | string[] | undefined } }) {
   const { id } = params;
   const icu = await getICUById(id);
-  const accessLevel = searchParams.accessLevel;
+  const accessLevel = searchParams?.accessLevel;
 
   if (!icu) {
     notFound();
