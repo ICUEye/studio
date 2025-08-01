@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { getICUById } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/badge';
 
 
 // Helper component to resolve the params promise
-function ICUPageContent({ id }: { id: string }) {
+function ICUPageContent({ id, onDataLoad }: { id: string, onDataLoad: (icu: ICU | null) => void }) {
   const searchParams = useSearchParams();
   const [icu, setIcu] = useState<ICU | null | undefined>(undefined);
   const [accessLevel, setAccessLevel] = useState<'none' | 'view' | 'edit'>('none');
@@ -22,28 +22,30 @@ function ICUPageContent({ id }: { id: string }) {
   const [loading, setLoading] = useState(true);
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
 
-  useEffect(() => {
-    async function fetchICU() {
-      if (!id) return;
-      setLoading(true);
-      try {
-        const fetchedIcu = await getICUById(id);
-        setIcu(fetchedIcu);
-        const passedAccessLevel = searchParams.get('accessLevel');
-        if (passedAccessLevel === 'edit' || passedAccessLevel === 'view') {
-            setAccessLevel(passedAccessLevel);
-        } else {
-            // This case should ideally not be hit if coming from the dialog
-            setAccessLevel('none');
-        }
-      } catch (e) {
-        setError('Failed to fetch ICU data.');
-        setIcu(null);
+  const fetchICU = useCallback(async () => {
+    if (!id) return;
+    setLoading(true);
+    try {
+      const fetchedIcu = await getICUById(id);
+      setIcu(fetchedIcu);
+      onDataLoad(fetchedIcu);
+      const passedAccessLevel = searchParams.get('accessLevel');
+      if (passedAccessLevel === 'edit' || passedAccessLevel === 'view') {
+          setAccessLevel(passedAccessLevel);
+      } else {
+          setAccessLevel('none');
       }
-      setLoading(false);
+    } catch (e) {
+      setError('Failed to fetch ICU data.');
+      setIcu(null);
+      onDataLoad(null);
     }
+    setLoading(false);
+  }, [id, searchParams, onDataLoad]);
+
+  useEffect(() => {
     fetchICU();
-  }, [id, searchParams]);
+  }, [fetchICU]);
 
   const handleBedClick = (bed: Bed) => {
     if (bed.patient && accessLevel === 'edit') {
@@ -55,14 +57,7 @@ function ICUPageContent({ id }: { id: string }) {
     if (!open) {
       setSelectedBed(null);
       // Refetch data when dialog closes to see updates
-      setLoading(true);
-      try {
-        const fetchedIcu = await getICUById(id);
-        setIcu(fetchedIcu);
-      } catch (e) {
-        setError('Failed to refresh ICU data.');
-      }
-      setLoading(false);
+      await fetchICU();
     }
   }
 
@@ -190,7 +185,19 @@ function ICUPageContent({ id }: { id: string }) {
 
 export default function ICUPage({ params }: { params: { id: string } }) {
   const { id } = params;
+  const [icuData, setIcuData] = useState<ICU | null>(null);
+
+  const handleDataLoad = (icu: ICU | null) => {
+    // This callback could be used to pass data up to the Header if needed
+  };
+  
+  const handleManagementDialogClose = async () => {
+    // Refetch data for the whole page.
+    const fetchedIcu = await getICUById(id);
+    setIcuData(fetchedIcu);
+  };
+  
   return (
-      <ICUPageContent id={id} />
+      <ICUPageContent id={id} onDataLoad={handleDataLoad} />
   );
 }

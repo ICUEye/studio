@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ArrowLeft, Eye, Lock, LogOut, Settings } from 'lucide-react';
@@ -7,7 +8,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input } from './ui/input';
-import { checkManagePassword } from '@/lib/actions';
+import { checkManagePassword, getICUById } from '@/lib/actions';
 import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
 
 function ManageICUsButton() {
@@ -69,6 +70,12 @@ export default function Header() {
   const isIcuPage = pathname.startsWith('/icus/') && pathname.split('/').length > 2 && pathname !== '/icus/edit';
   const icuId = isIcuPage ? pathname.split('/')[2] : null;
   const accessLevel = searchParams.get('accessLevel');
+  
+  const handleManagementDialogClose = () => {
+    // This is a bit of a hack to force a re-render of the page
+    // A more robust solution might involve a global state manager
+    router.refresh();
+  };
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -89,7 +96,7 @@ export default function Header() {
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
                  {accessLevel === 'edit' && icuId && (
-                   <HallsBedsManagementDialog icuId={icuId} />
+                   <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleManagementDialogClose} />
                  )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">

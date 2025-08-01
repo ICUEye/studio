@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useMemo, ChangeEvent } from 'react';
+import { useState, useEffect, useMemo, ChangeEvent, useCallback } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { getICUById, manageHallsAndBeds } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,7 @@ import { Plus, Trash2, Edit, Save, X, Settings } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
+export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: string, onDialogClose?: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
   const [icu, setIcu] = useState<ICU | null>(null);
   const [loading, setLoading] = useState(true);
@@ -24,21 +24,29 @@ export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
 
+  const fetchICU = useCallback(async () => {
+    setLoading(true);
+    try {
+      const fetchedIcu = await getICUById(icuId);
+      setIcu(fetchedIcu || null);
+    } catch (e) {
+      toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
+    }
+    setLoading(false);
+  }, [icuId, toast]);
+
   useEffect(() => {
     if (isOpen) {
-      async function fetchICU() {
-        setLoading(true);
-        try {
-          const fetchedIcu = await getICUById(icuId);
-          setIcu(fetchedIcu || null);
-        } catch (e) {
-          toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
-        }
-        setLoading(false);
-      }
       fetchICU();
     }
-  }, [icuId, isOpen, toast]);
+  }, [isOpen, fetchICU]);
+
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (!open && onDialogClose) {
+      onDialogClose();
+    }
+  };
   
   const defaultActiveHalls = useMemo(() => icu?.halls?.map(hall => hall.id) || [], [icu]);
 
@@ -47,8 +55,7 @@ export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
       toast({ title: 'Success', description: result.success });
-      const updatedIcu = await getICUById(icuId);
-      setIcu(updatedIcu || null);
+      await fetchICU(); // Refetch ICU data to show the latest state
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
     }
@@ -83,7 +90,7 @@ export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="outline" size="icon">
             <Settings className="h-4 w-4" />
