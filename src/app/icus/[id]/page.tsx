@@ -10,12 +10,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useSearchParams } from 'next/navigation';
 
 export default function ICUPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const searchParams = useSearchParams();
   const [icu, setIcu] = useState<ICU | null | undefined>(undefined);
   const [accessLevel, setAccessLevel] = useState<'none' | 'view' | 'edit'>('none');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const id = params.id;
 
   useEffect(() => {
     async function fetchICU() {
