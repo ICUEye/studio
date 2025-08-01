@@ -75,7 +75,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     setLoading(true);
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
-      toast({ title: 'Success', description: result.success });
       await fetchICU(); // Refetch ICU data to show the latest state
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
@@ -114,13 +113,14 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const result = await updateICU(formData);
-    toast({
-        title: result.success ? "Success" : "Error",
-        description: result.success || result.error,
-        variant: result.success ? "default" : "destructive",
-    });
     if (result.success) {
         formRef.current?.reset();
+    } else {
+        toast({
+            title: "Error",
+            description: result.error,
+            variant: "destructive",
+        });
     }
   }
 
