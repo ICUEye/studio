@@ -62,7 +62,7 @@ const PatientStatusIcons = ({ patient }: { patient: Patient }) => {
         { condition: !patient.anticoagulant, icon: NoAnticoagulantIcon, tooltip: 'Not on Anticoagulant', color: 'text-blue-500' },
         { condition: patient.isolationRequired, icon: Biohazard, tooltip: 'Isolation Required', color: 'text-yellow-500' },
         { condition: needsUpdate, icon: Clock, tooltip: 'Details not updated in 24 hours', color: 'text-red-500' },
-        { condition: onVentilatorLong, icon: VIcon, tooltip: 'On ventilator >= 10 days', color: 'text-purple-500' },
+        { condition: onVentilatorLong, icon: VIcon, tooltip: 'On ventilator for long time', color: 'text-purple-500' },
         { condition: patient.canBeTransferred, icon: ArrowRightLeft, tooltip: 'Can be transferred', color: 'text-green-500' },
     ].filter(item => item.condition), [patient, needsUpdate, onVentilatorLong]);
 
