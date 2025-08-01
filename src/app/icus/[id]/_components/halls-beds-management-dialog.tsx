@@ -72,9 +72,9 @@ export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">
-            <Settings className="mr-2 h-4 w-4" />
-            <span>Manage Halls & Beds</span>
+        <Button variant="outline" size="icon">
+            <Settings className="h-4 w-4" />
+            <span className="sr-only">Manage Halls & Beds</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">

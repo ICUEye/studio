@@ -118,26 +118,29 @@ function ICUPageContent({ id }: { id: string }) {
                       <Card 
                         key={bed.id} 
                         className={cn(
-                            'transition-shadow relative',
+                            'transition-shadow relative overflow-hidden', // Added overflow-hidden
                             bed.patient ? 'hover:shadow-lg' : 'bg-muted/50',
                             bed.patient && accessLevel === 'edit' && 'cursor-pointer'
                         )}
                         onClick={() => handleBedClick(bed)}
                       >
                          {bed.status && (
-                            <div className={cn(
-                                'absolute left-0 top-0 bottom-0 w-1.5 rounded-l-lg',
-                                bed.status === 'Isolation' && 'bg-green-500',
+                             <div className={cn(
+                                'absolute left-0 top-0 bottom-0 w-8 flex items-center justify-center', // Wider band
+                                bed.status === 'Isolation' && 'bg-yellow-400',
                                 bed.status === 'CPR' && 'bg-red-500'
-                            )}></div>
+                            )}>
+                                <span className="text-white font-bold text-sm transform -rotate-90 whitespace-nowrap">
+                                    {bed.status.toUpperCase()}
+                                </span>
+                            </div>
                         )}
-                        <CardHeader>
+                        <CardHeader className={cn(bed.status && 'pl-10')}>
                            <div className="flex justify-between items-start">
                                 <CardTitle className="text-lg">Bed {bed.id.replace('b', '')}</CardTitle>
-                                {bed.status && <Badge variant={bed.status === 'CPR' ? 'destructive' : 'secondary'}>{bed.status}</Badge>}
                            </div>
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className={cn(bed.status && 'pl-10')}>
                           {bed.patient ? (
                             <div>
                               <p><span className="font-semibold">Patient:</span> {bed.patient.name}</p>
