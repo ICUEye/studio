@@ -4,7 +4,6 @@
 import { useState, useEffect, use } from 'react';
 import type { ICU } from '@/lib/types';
 import { getICUById } from '@/lib/actions';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -69,8 +68,6 @@ export default function ICUPage({ params: paramsPromise }: { params: Promise<{ i
   }
   
   if (accessLevel === 'none') {
-      // This state should ideally not be visible to the user if access is granted via URL.
-      // It can serve as a fallback.
       return (
         <div className="container mx-auto py-8 px-4 flex justify-center items-center min-h-[calc(100vh-10rem)]">
           <Card className="w-full max-w-md shadow-2xl">
@@ -102,7 +99,7 @@ export default function ICUPage({ params: paramsPromise }: { params: Promise<{ i
             <CardHeader>
                 <CardTitle>Medication Schedule</CardTitle>
                 <CardDescription>Current medication regimen and history.</CardDescription>
-            </Header>
+            </CardHeader>
             <CardContent>
                 <p className="text-muted-foreground">Medication schedule will be shown here.</p>
             </CardContent>
