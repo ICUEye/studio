@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Bed, Patient } from '@/lib/types';
@@ -24,6 +25,28 @@ import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { updatePatientDetails } from '@/lib/actions';
 
+const getInitialPatientState = (patient?: Patient): Patient => {
+    return patient || {
+        id: '',
+        name: '',
+        age: 0,
+        admissionDate: new Date().toISOString(),
+        gender: undefined,
+        criticalValues: '',
+        sofaScore: '',
+        apacheScore: '',
+        isolationRequired: false,
+        canBeTransferred: false,
+        vasopressors: '',
+        oxygenationType: undefined,
+        diagnosis: '',
+        feeding: '',
+        anticoagulant: '',
+        icuFellow: '',
+        plan: '',
+    };
+};
+
 export function PatientDetailsDialog({
   bed,
   icuId,
@@ -35,23 +58,35 @@ export function PatientDetailsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [patient, setPatient] = useState<Patient | undefined>(bed.patient);
+  const [patient, setPatient] = useState<Patient>(() => getInitialPatientState(bed.patient));
   const [admissionDate, setAdmissionDate] = useState<Date | undefined>(
-    bed.patient?.admissionDate ? new Date(bed.patient.admissionDate) : undefined
+    patient?.admissionDate ? new Date(patient.admissionDate) : undefined
   );
   const { toast } = useToast();
+  const isNewPatient = !bed.patient?.id;
 
   useEffect(() => {
-    setPatient(bed.patient);
-    setAdmissionDate(bed.patient?.admissionDate ? new Date(bed.patient.admissionDate) : undefined);
+    const initialState = getInitialPatientState(bed.patient);
+    setPatient(initialState);
+    setAdmissionDate(initialState.admissionDate ? new Date(initialState.admissionDate) : new Date());
   }, [bed]);
 
   if (!patient) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!patient.name) {
+        toast({
+            title: "Error",
+            description: "Patient name is required.",
+            variant: "destructive",
+        });
+        return;
+    }
+
     const result = await updatePatientDetails(icuId, bed.id, {
         ...patient,
+        id: patient.id || `p${Date.now()}`, // Assign a temporary ID if new
         admissionDate: admissionDate?.toISOString(),
     });
 
@@ -67,20 +102,20 @@ export function PatientDetailsDialog({
   };
 
   const handleChange = (field: keyof Patient, value: any) => {
-    setPatient((prev) => (prev ? { ...prev, [field]: value } : undefined));
+    setPatient((prev) => (prev ? { ...prev, [field]: value } : undefined!));
   };
   
   const handleCheckboxChange = (field: keyof Patient, checked: boolean) => {
-    setPatient((prev) => (prev ? { ...prev, [field]: checked } : undefined));
+    setPatient((prev) => (prev ? { ...prev, [field]: checked } : undefined!));
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Patient Details - Bed {bed.id.replace('b', '')}</DialogTitle>
+          <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
           <DialogDescription>
-            View and edit the patient's information. Click save when you're done.
+            {isNewPatient ? 'Fill in the patient details and click save.' : "View and edit the patient's information. Click save when you're done."}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
@@ -89,7 +124,7 @@ export function PatientDetailsDialog({
                 <div className="space-y-4">
                     <div>
                         <Label htmlFor="patient-name">Patient Name</Label>
-                        <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} />
+                        <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
                     </div>
                      <div>
                         <Label htmlFor="patient-id">Patient ID</Label>

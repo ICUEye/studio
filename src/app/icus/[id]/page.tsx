@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import type { ICU, Hall, Bed } from '@/lib/types';
+import type { ICU, Hall, Bed, Patient } from '@/lib/types';
 import { getICUById } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -48,8 +48,18 @@ function ICUPageContent({ id, onDataLoad }: { id: string, onDataLoad: (icu: ICU 
   }, [fetchICU]);
 
   const handleBedClick = (bed: Bed) => {
-    if (bed.patient && accessLevel === 'edit') {
+    if (accessLevel === 'edit') {
+      if (!bed.patient) {
+        // Create a new empty patient object for the dialog
+        const newPatient: Patient = {
+          id: '',
+          name: '',
+          age: 0,
+        };
+        setSelectedBed({ ...bed, patient: newPatient });
+      } else {
         setSelectedBed(bed);
+      }
     }
   }
   
@@ -129,9 +139,9 @@ function ICUPageContent({ id, onDataLoad }: { id: string, onDataLoad: (icu: ICU 
                       <Card 
                         key={bed.id} 
                         className={cn(
-                            'transition-shadow relative overflow-hidden', // Added overflow-hidden
-                            bed.patient ? 'hover:shadow-lg' : 'bg-muted/50',
-                            bed.patient && accessLevel === 'edit' && 'cursor-pointer'
+                            'transition-shadow relative overflow-hidden',
+                            accessLevel === 'edit' ? 'cursor-pointer hover:shadow-lg' : '',
+                            !bed.patient && 'bg-muted/50'
                         )}
                         onClick={() => handleBedClick(bed)}
                       >
@@ -183,16 +193,20 @@ function ICUPageContent({ id, onDataLoad }: { id: string, onDataLoad: (icu: ICU 
   );
 }
 
+// Wrapping the main export in a React.Suspense to handle dynamic params
 export default function ICUPage({ params }: { params: { id: string } }) {
   const { id } = params;
   const [icuData, setIcuData] = useState<ICU | null>(null);
 
+  // This function is passed to ICUPageContent and can be used to update state here if needed
   const handleDataLoad = (icu: ICU | null) => {
-    // This callback could be used to pass data up to the Header if needed
+    setIcuData(icu);
   };
   
   const handleManagementDialogClose = async () => {
-    // Refetch data for the whole page.
+    // This is a bit of a hack to force a re-render of the page content
+    // A more robust solution might involve a global state manager or more granular state updates
+    // For now, we create a new component key to force remount
     const fetchedIcu = await getICUById(id);
     setIcuData(fetchedIcu);
   };

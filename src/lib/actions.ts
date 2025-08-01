@@ -53,6 +53,7 @@ const icus: ICU[] = [
 let nextId = 4;
 let nextHallId = 4;
 let nextBedId = 8;
+let nextPatientId = 5;
 let managePassword = 'me';
 
 export async function checkManagePassword(password: string) {
@@ -155,11 +156,16 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
     const bed = hall.beds.find(b => b.id === bedId);
     if (!bed) return { error: 'Bed not found.' };
 
+    const isNew = !bed.patient?.id;
+    if (isNew) {
+        patientData.id = `p${nextPatientId++}`;
+    }
+
     bed.patient = { ...bed.patient, ...patientData };
 
     revalidatePath(`/icus/${icuId}`);
 
-    return { success: 'Patient details updated successfully.' };
+    return { success: isNew ? 'Patient added successfully.' : 'Patient details updated successfully.' };
 }
 
 export async function manageHallsAndBeds(icuId: string, action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed', payload: any) {
