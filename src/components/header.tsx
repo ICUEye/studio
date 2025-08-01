@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter } from 'next/navigation';
@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input } from './ui/input';
 import { checkManagePassword } from '@/lib/actions';
+import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
 
 function ManageICUsButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -59,19 +60,32 @@ function ManageICUsButton() {
   );
 }
 
-export default function Header() {
+interface HeaderProps {
+    icuId?: string;
+    icuName?: string;
+    accessLevel?: 'view' | 'edit';
+}
+
+export default function Header({ icuId, icuName, accessLevel }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
 
   const isEditPage = pathname.startsWith('/icus/edit');
-  const isIcuPage = pathname.startsWith('/icus/') && pathname.split('/').length > 2 && !isEditPage;
+  const isIcuPage = !!(icuId && icuName && accessLevel);
+
+  const handleDialogClose = () => {
+    router.refresh();
+  }
   
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/icus" className="flex items-center gap-2">
           <Eye className="h-8 w-8 text-primary" />
-          <h1 className="text-2xl font-bold text-primary font-headline">ICU Eye</h1>
+          <h1 className="text-2xl font-bold text-primary font-headline">
+            ICU Eye
+            {isIcuPage && <span className="text-xl font-semibold text-muted-foreground ml-2">/ {icuName}</span>}
+          </h1>
         </Link>
         <div className="flex-1" />
         <div className="flex items-center gap-4">
@@ -84,6 +98,14 @@ export default function Header() {
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
+                {accessLevel === 'edit' && icuId && (
+                    <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose}>
+                        <Button variant="outline">
+                            <Settings className="mr-2 h-4 w-4" />
+                            Manage Halls & Beds
+                        </Button>
+                    </HallsBedsManagementDialog>
+                )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
                         <LogOut />

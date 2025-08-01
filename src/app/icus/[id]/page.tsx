@@ -3,6 +3,7 @@ import { getICUById } from '@/lib/actions';
 import { ICUPageContent } from './_components/icu-page-content';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { notFound } from 'next/navigation';
+import Header from '@/components/header';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,5 +28,12 @@ export default async function ICUPage({ params, searchParams }: { params: { id: 
       );
   }
   
-  return <ICUPageContent initialIcu={icu} initialAccessLevel={accessLevel} />;
+  return (
+    <>
+      <Header icuId={icu.id} icuName={icu.name} accessLevel={accessLevel as 'view' | 'edit'} />
+      <main className="flex-1">
+        <ICUPageContent initialIcu={icu} initialAccessLevel={accessLevel} />
+      </main>
+    </>
+  );
 }

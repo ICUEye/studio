@@ -149,18 +149,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
   return (
     <div className="container mx-auto py-8 px-4">
-        <div className="flex justify-between items-center mb-6">
-            <h2 className="text-3xl font-bold">{icu.name}</h2>
-            {accessLevel === 'edit' && (
-                <HallsBedsManagementDialog icuId={icu.id} onDialogClose={handleDialogClose}>
-                    <Button variant="outline">
-                        <Settings className="mr-2 h-4 w-4" />
-                        Manage Halls & Beds
-                    </Button>
-                </HallsBedsManagementDialog>
-            )}
-        </div>
-      
       <div className="space-y-8">
         {!icu.halls || icu.halls.length === 0 ? (
           <Card>
