@@ -9,6 +9,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Biohazard, Heart } from 'lucide-react';
 
 export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit' }) {
   const [icu, setIcu] = useState<ICU>(initialIcu);
@@ -92,9 +93,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 bed.status === 'Isolation' && 'bg-yellow-400',
                                 bed.status === 'CPR' && 'bg-red-500'
                             )}>
-                                <span className="text-white font-bold text-sm transform -rotate-90 whitespace-nowrap">
-                                    {bed.status.toUpperCase()}
-                                </span>
+                                {bed.status === 'Isolation' && <Biohazard className="h-5 w-5 text-white" />}
+                                {bed.status === 'CPR' && <Heart className="h-5 w-5 text-white fill-white" />}
                             </div>
                         )}
                         <CardHeader className={cn(bed.status && 'pl-10')}>
