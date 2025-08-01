@@ -152,7 +152,7 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md md:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{scoreType === 'sofa' ? 'SOFA Score' : 'APACHE II'} Score Calculator</DialogTitle>
+          <DialogTitle>{scoreType === 'sofa' ? 'SOFA Score Calculator' : 'APACHE II Score Calculator'}</DialogTitle>
         </DialogHeader>
         <div className="py-4">
             {scoreType === 'sofa' ? renderSofaCalculator() : renderApacheCalculator()}
@@ -165,3 +165,5 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
     </Dialog>
   );
 }
+
+    
