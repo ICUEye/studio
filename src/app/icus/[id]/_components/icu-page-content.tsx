@@ -188,7 +188,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     {bed.status === 'CPR' && <Heart className="h-5 w-5 text-white fill-white" />}
                                 </div>
                                 <div className="flex-grow flex items-center justify-center">
-                                    <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-xs">
+                                    <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-sm">
                                         {bed.status}
                                     </span>
                                 </div>
