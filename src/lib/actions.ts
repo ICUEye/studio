@@ -18,7 +18,7 @@ const icus: ICU[] = [
             beds: [
                 { id: 'b1', name: '1', patient: { id: 'p1', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', gender: 'Male' }, status: 'Isolation' },
                 { id: 'b2', name: '2', patient: { id: 'p2', name: 'Jane Smith', age: 48, admissionDate: '2024-07-22T15:30:00Z', gender: 'Female' }, status: 'CPR' },
-                { id: 'b3', name: '3', status: null }
+                { id: 'b3', name: '3', status: null, isBooked: false, isUnavailable: true }
             ] 
         },
         {
@@ -26,7 +26,7 @@ const icus: ICU[] = [
             name: 'Hall B',
             beds: [
                 { id: 'b4', name: '1', patient: { id: 'p3', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', gender: 'Male' }, status: null },
-                { id: 'b5', name: '2', status: null }
+                { id: 'b5', name: '2', status: null, isBooked: true, isUnavailable: false }
             ]
         }
     ]
@@ -70,7 +70,6 @@ export async function updateManagePassword(prevState: ManagePasswordState, formD
   
   managePassword = newPassword;
 
-  // Revalidate to ensure pages that might use this see the change
   revalidatePath('/icus/edit');
   revalidatePath('/icus');
 
@@ -162,13 +161,19 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
     }
 
     bed.patient = { ...bed.patient, ...patientData };
+    bed.isBooked = false; // When patient is added, it's no longer booked
+    bed.isUnavailable = false; // Or unavailable
 
     revalidatePath(`/icus/${icuId}`);
 
     return { success: isNew ? 'Patient added successfully.' : 'Patient details updated successfully.' };
 }
 
-export async function manageHallsAndBeds(icuId: string, action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed', payload: any) {
+export async function manageHallsAndBeds(
+  icuId: string, 
+  action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'update-bed-extra-status', 
+  payload: any
+) {
     const icu = icus.find(i => i.id === icuId);
     if (!icu) return { error: 'ICU not found.' };
     if (!icu.halls) icu.halls = [];
@@ -238,6 +243,22 @@ export async function manageHallsAndBeds(icuId: string, action: 'add-hall' | 'de
                 return { error: 'Bed not found.' };
             }
             return { error: 'Hall not found.' };
+        
+        case 'update-bed-extra-status': {
+            const { hallId, bedId, isBooked, isUnavailable } = payload;
+            const hall = icu.halls.find(h => h.id === hallId);
+            if (hall) {
+                const bed = hall.beds.find(b => b.id === bedId);
+                if (bed) {
+                    if(isBooked !== undefined) bed.isBooked = isBooked;
+                    if(isUnavailable !== undefined) bed.isUnavailable = isUnavailable;
+                    revalidatePath(`/icus/${icuId}`);
+                    return { success: 'Bed status updated.' };
+                }
+                return { error: 'Bed not found.' };
+            }
+            return { error: 'Hall not found.' };
+        }
     }
     
     return { error: 'Invalid action.' };

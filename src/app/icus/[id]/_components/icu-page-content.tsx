@@ -3,18 +3,22 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
-import { getICUById } from '@/lib/actions';
+import { getICUById, manageHallsAndBeds } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Biohazard, Heart } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+
 
 export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit' }) {
   const [icu, setIcu] = useState<ICU>(initialIcu);
   const [accessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
+  const { toast } = useToast();
 
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
@@ -24,13 +28,17 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
         setIcu(fetchedIcu);
       }
     } catch (e) {
-      // Handle error, maybe show a toast
       console.error("Failed to refetch ICU data", e);
+      toast({ title: 'Error', description: 'Failed to refetch ICU data.', variant: 'destructive' });
     }
-  }, [icu.id]);
+  }, [icu.id, toast]);
   
   const handleBedClick = (bed: Bed) => {
     if (accessLevel === 'edit') {
+       if (bed.isBooked || bed.isUnavailable) {
+        // Don't open dialog for booked or unavailable beds
+        return;
+      }
       if (!bed.patient) {
         // Create a new empty patient object for the dialog
         const newPatient: Patient = {
@@ -48,10 +56,19 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const handleDialogChange = async (open: boolean) => {
     if (!open) {
       setSelectedBed(null);
-      // Refetch data when dialog closes to see updates
       await fetchICU();
     }
   }
+
+  const handleBedStatusChange = async (hallId: string, bedId: string, status: Partial<Bed>) => {
+    const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
+    if (result.success) {
+      toast({ title: 'Success', description: result.success });
+      await fetchICU();
+    } else {
+      toast({ title: 'Error', description: result.error, variant: 'destructive' });
+    }
+  };
 
   const defaultActiveHalls = icu.halls?.map(hall => hall.id) || [];
 
@@ -82,8 +99,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         key={bed.id} 
                         className={cn(
                             'transition-shadow relative overflow-hidden',
-                            accessLevel === 'edit' ? 'cursor-pointer hover:shadow-lg' : '',
-                            !bed.patient && 'bg-muted/50'
+                             accessLevel === 'edit' && !bed.isBooked && !bed.isUnavailable ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
+                            !bed.patient && 'bg-muted/50',
+                            (bed.isBooked || bed.isUnavailable) && 'bg-gray-200 opacity-70'
                         )}
                         onClick={() => handleBedClick(bed)}
                       >
@@ -116,7 +134,31 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                               <p><span className="font-semibold">Age:</span> {bed.patient.age}</p>
                             </div>
                           ) : (
-                            <p className="text-muted-foreground">Empty</p>
+                             <div className="space-y-2">
+                                <p className="text-muted-foreground">Empty</p>
+                                {accessLevel === 'edit' && (
+                                  <div className="space-y-2">
+                                    <div className="flex items-center space-x-2">
+                                        <Checkbox 
+                                            id={`booked-${bed.id}`} 
+                                            checked={bed.isBooked}
+                                            disabled={bed.isUnavailable}
+                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
+                                        />
+                                        <Label htmlFor={`booked-${bed.id}`} className={cn(bed.isUnavailable && 'text-muted-foreground')}>Booked</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <Checkbox 
+                                            id={`unavailable-${bed.id}`}
+                                            checked={bed.isUnavailable}
+                                            disabled={bed.isBooked}
+                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
+                                        />
+                                        <Label htmlFor={`unavailable-${bed.id}`} className={cn(bed.isBooked && 'text-muted-foreground')}>Unavailable</Label>
+                                    </div>
+                                  </div>
+                                )}
+                            </div>
                           )}
                         </CardContent>
                       </Card>

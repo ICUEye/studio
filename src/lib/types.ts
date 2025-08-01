@@ -24,6 +24,8 @@ export interface Bed {
   name?: string;
   patient?: Patient;
   status?: 'Isolation' | 'CPR' | null;
+  isBooked?: boolean;
+  isUnavailable?: boolean;
 }
 
 export interface Hall {
