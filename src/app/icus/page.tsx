@@ -2,10 +2,7 @@
 'use client';
 
 import { getICUs } from '@/lib/actions';
-import { ICUList } from './_components/icu-list';
-import { AddICUForm } from './_components/add-icu-form';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChangePasswordForm } from './_components/change-password-form';
 import { useEffect, useState } from 'react';
 import type { ICU } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -55,9 +52,11 @@ function ICUDashboard({ icus }: { icus: ICU[] }) {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {icus.map((icu) => (
                     <Card key={icu.id} className="hover:shadow-xl transition-shadow duration-300">
-                        <CardHeader>
-                            <CardTitle>{icu.name}</CardTitle>
-                        </CardHeader>
+                        <DialogTrigger asChild>
+                            <CardHeader className="cursor-pointer" onClick={() => openDialog(icu.id, 'view')}>
+                                <CardTitle>{icu.name}</CardTitle>
+                            </CardHeader>
+                        </DialogTrigger>
                         <CardContent>
                             <p className="text-sm text-muted-foreground mb-4">Select access level to view details.</p>
                         </CardContent>
