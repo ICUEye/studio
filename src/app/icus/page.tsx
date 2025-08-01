@@ -2,7 +2,7 @@
 'use client';
 
 import { getICUs } from '@/lib/actions';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useEffect, useState } from 'react';
 import type { ICU } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -10,12 +10,14 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useRouter } from 'next/navigation';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 function ICUDashboard({ icus }: { icus: ICU[] }) {
     const [password, setPassword] = useState('');
     const [selectedIcuId, setSelectedIcuId] = useState<string | null>(null);
     const [accessLevel, setAccessLevel] = useState<'view' | 'edit' | null>(null);
     const [error, setError] = useState('');
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
     const router = useRouter();
 
     const selectedIcu = icus.find(icu => icu.id === selectedIcuId);
@@ -30,6 +32,7 @@ function ICUDashboard({ icus }: { icus: ICU[] }) {
         const correctPassword = accessLevel === 'edit' ? selectedIcu.editPassword : selectedIcu.peakPassword;
 
         if (password === correctPassword) {
+            setIsDialogOpen(false);
             router.push(`/icus/${selectedIcu.id}?accessLevel=${accessLevel}`);
         } else {
             setError('Incorrect password.');
@@ -41,6 +44,7 @@ function ICUDashboard({ icus }: { icus: ICU[] }) {
         setAccessLevel(level);
         setError('');
         setPassword('');
+        setIsDialogOpen(true);
     }
     
     if (icus.length === 0) {
@@ -48,27 +52,25 @@ function ICUDashboard({ icus }: { icus: ICU[] }) {
     }
 
     return (
-        <Dialog onOpenChange={(isOpen) => { if (!isOpen) setSelectedIcuId(null) }}>
+        <Dialog open={isDialogOpen} onOpenChange={(isOpen) => { if (!isOpen) setSelectedIcuId(null); setIsDialogOpen(isOpen); }}>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {icus.map((icu) => (
-                    <Card key={icu.id} className="hover:shadow-xl transition-shadow duration-300">
-                        <DialogTrigger asChild>
-                            <CardHeader className="cursor-pointer" onClick={() => openDialog(icu.id, 'view')}>
-                                <CardTitle>{icu.name}</CardTitle>
-                            </CardHeader>
-                        </DialogTrigger>
-                        <CardContent>
-                            <p className="text-sm text-muted-foreground mb-4">Select access level to view details.</p>
-                        </CardContent>
-                        <CardFooter className="flex justify-end gap-2">
-                             <DialogTrigger asChild>
-                                <Button variant="outline" onClick={() => openDialog(icu.id, 'view')}>Peak</Button>
-                            </DialogTrigger>
-                            <DialogTrigger asChild>
-                                <Button onClick={() => openDialog(icu.id, 'edit')}>Edit</Button>
-                            </DialogTrigger>
-                        </CardFooter>
-                    </Card>
+                    <DropdownMenu key={icu.id}>
+                        <DropdownMenuTrigger asChild>
+                            <Card className="hover:shadow-xl transition-shadow duration-300 cursor-pointer">
+                                <CardHeader>
+                                    <CardTitle>{icu.name}</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <p className="text-sm text-muted-foreground">Click to select access level.</p>
+                                </CardContent>
+                            </Card>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem onClick={() => openDialog(icu.id, 'view')}>Peak Access</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openDialog(icu.id, 'edit')}>Edit Access</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 ))}
             </div>
             
@@ -122,10 +124,6 @@ export default function ICUsPage() {
                         <Card key={i} className="animate-pulse">
                             <CardHeader><Skeleton className="h-7 w-3/5" /></CardHeader>
                             <CardContent><Skeleton className="h-4 w-4/5" /></CardContent>
-                            <CardFooter className="flex justify-end gap-2">
-                                <Skeleton className="h-10 w-20" />
-                                <Skeleton className="h-10 w-20" />
-                            </CardFooter>
                         </Card>
                     ))}
                 </div>
