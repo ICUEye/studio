@@ -140,15 +140,15 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 {accessLevel === 'edit' ? (
                                   <div className="space-y-2 py-4 flex-grow flex flex-col justify-center items-center" onClick={(e) => e.stopPropagation()}>
                                     {bed.isBooked && (
-                                        <div className="flex flex-col items-center gap-2 text-blue-800">
+                                        <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className="flex flex-col items-center gap-2 text-blue-800 cursor-pointer">
                                             <Bookmark className="h-8 w-8" />
                                             <p className="font-semibold">Booked</p>
                                         </div>
                                     )}
                                     {bed.isUnavailable && (
-                                        <div className="flex flex-col items-center gap-2 text-gray-800">
+                                        <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className="flex flex-col items-center gap-2 text-gray-800 cursor-pointer">
                                             <Wrench className="h-8 w-8" />
-                                            <p className="font-semibold">Maintenance</p>
+                                            <p className="font-semibold">Unavailable</p>
                                         </div>
                                     )}
                                     {!bed.isBooked && !bed.isUnavailable && (
