@@ -88,7 +88,10 @@ export default function Header() {
             <div className="flex items-center gap-2">
                 {icuId && (
                   <HallsBedsManagementDialog icuId={icuId}>
-                    <Button variant="outline">Manage Halls &amp; Beds</Button>
+                    <Button variant="ghost" size="icon">
+                      <Settings />
+                      <span className="sr-only">Manage Halls &amp; Beds</span>
+                    </Button>
                   </HallsBedsManagementDialog>
                 )}
                  <Button asChild variant="ghost" size="icon">
