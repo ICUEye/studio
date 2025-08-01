@@ -159,13 +159,16 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   };
 
   const handleDialogClose = () => {
-    router.refresh();
+    fetchICU();
   };
 
   const defaultActiveHalls = icu.halls?.map(hall => hall.id) || [];
 
   return (
     <div className="container mx-auto py-8 px-4">
+      <div className="flex justify-end mb-4">
+        {accessLevel === 'edit' && <HallsBedsManagementDialog icuId={icu.id} onDialogClose={handleDialogClose} />}
+      </div>
       <div className="space-y-8">
         {!icu.halls || icu.halls.length === 0 ? (
           <Card>
@@ -222,16 +225,13 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         )}
                         <CardHeader className={cn('flex flex-col gap-2', bed.status && 'pl-10')}>
                            {bed.patient && (bed.patient.sofaScore || bed.patient.apacheScore) && (
-                                <>
-                                    <div className="flex justify-around text-xs font-semibold">
-                                        {bed.patient.sofaScore && <div>SOFA: <span className="text-primary font-bold">{bed.patient.sofaScore}</span></div>}
-                                        {bed.patient.apacheScore && <div>APACHE II: <span className="text-primary font-bold">{bed.patient.apacheScore}</span></div>}
-                                    </div>
-                                    <Separator className="my-1" />
-                                </>
+                                <div className="absolute top-2 right-2 flex flex-col items-end text-xs font-semibold">
+                                    {bed.patient.sofaScore && <div>SOFA: <span className="text-primary font-bold">{bed.patient.sofaScore}</span></div>}
+                                    {bed.patient.apacheScore && <div>APACHE II: <span className="text-primary font-bold">{bed.patient.apacheScore}</span></div>}
+                                </div>
                            )}
                            <div className="flex justify-between items-start">
-                                <CardTitle className="text-lg flex items-center gap-x-2 whitespace-nowrap">
+                                <CardTitle className="text-lg flex items-center gap-x-2 whitespace-nowrap pt-5">
                                   <span>{bed.name || `Bed ${bed.id}`}</span>
                                   {bed.patient && <span className="font-normal text-base">{bed.patient.name}</span>}
                                   {bed.patient && bed.patient.id && <span className="text-sm text-muted-foreground">{bed.patient.id}</span>}
