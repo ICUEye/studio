@@ -90,11 +90,13 @@ export function PatientDetailsDialog({
         admissionDate: admissionDate?.toISOString(),
     });
 
-    toast({
-        title: result.success ? "Success" : "Error",
-        description: result.success || result.error,
-        variant: result.success ? "default" : "destructive",
-    });
+    if (result.error) {
+        toast({
+            title: "Error",
+            description: result.error,
+            variant: "destructive",
+        });
+    }
 
     if (result.success) {
         onOpenChange(false);

@@ -28,10 +28,6 @@ export function ChangePasswordForm() {
   useEffect(() => {
     if (!state) return;
     if (state.success) {
-      toast({
-        title: "Success",
-        description: state.success,
-      });
       formRef.current?.reset();
     }
     if (state.error) {

@@ -50,22 +50,25 @@ function ICUListItem({ icu }: { icu: ICU }) {
 
     const handleDelete = async () => {
         const result = await deleteICU(icu.id);
-        toast({
-            title: result.success ? "Success" : "Error",
-            description: result.success || result.error,
-            variant: result.success ? "default" : "destructive",
-        });
+        if (result.error) {
+            toast({
+                title: "Error",
+                description: result.error,
+                variant: "destructive",
+            });
+        }
     }
 
     const handleUpdate = async (formData: FormData) => {
         const result = await updateICU(formData);
-        toast({
-            title: result.success ? "Success" : "Error",
-            description: result.success || result.error,
-            variant: result.success ? "default" : "destructive",
-        });
         if (result.success) {
             setIsEditOpen(false);
+        } else {
+             toast({
+                title: "Error",
+                description: result.error,
+                variant: "destructive",
+            });
         }
     }
 

@@ -133,7 +133,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const handleBedStatusChange = async (hallId: string, bedId: string, status: Partial<Bed>) => {
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
     if (result.success) {
-      toast({ title: 'Success', description: result.success });
       await fetchICU();
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
