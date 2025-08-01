@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from './ui/input';
 import { checkManagePassword } from '@/lib/actions';
 import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 function ManageICUsButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -87,7 +88,6 @@ export default function Header({ icuId, icuName, accessLevel }: HeaderProps) {
             {isIcuPage && <span className="text-xl font-semibold text-muted-foreground ml-2">/ {icuName}</span>}
           </h1>
         </Link>
-        <div className="flex-1" />
         <div className="flex items-center gap-4">
             {isEditPage ? (
             <Button asChild variant="ghost" size="icon" onClick={() => router.back()}>
@@ -100,10 +100,19 @@ export default function Header({ icuId, icuName, accessLevel }: HeaderProps) {
             <div className="flex items-center gap-2">
                 {accessLevel === 'edit' && icuId && (
                     <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose}>
-                        <Button variant="outline">
-                            <Settings className="mr-2 h-4 w-4" />
-                            Manage Halls & Beds
-                        </Button>
+                         <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="outline" size="icon">
+                                        <Settings className="h-4 w-4" />
+                                        <span className="sr-only">Manage Halls & Beds</span>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Manage Halls & Beds</p>
+                                </TooltipContent>
+                            </Tooltip>
+                         </TooltipProvider>
                     </HallsBedsManagementDialog>
                 )}
                  <Button asChild variant="ghost" size="icon">
