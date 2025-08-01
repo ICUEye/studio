@@ -188,9 +188,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     <AccordionTrigger className="text-2xl font-semibold hover:no-underline flex-1">
                       {hall.name}
                     </AccordionTrigger>
-                     {accessLevel === 'edit' && (
-                        <HallsBedsManagementDialog icuId={icu.id} onDialogClose={handleDialogClose} />
-                     )}
                 </div>
                 <AccordionContent className="pt-4">
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
