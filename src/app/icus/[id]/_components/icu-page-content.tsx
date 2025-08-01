@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart } from 'lucide-react';
+import { Biohazard, Heart, Bookmark, Wrench } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -100,7 +100,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         className={cn(
                             'transition-shadow relative overflow-hidden flex flex-col',
                              accessLevel === 'edit' && !bed.isBooked && !bed.isUnavailable ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
-                            !bed.patient && 'bg-muted/50',
+                            !bed.patient && !bed.isBooked && 'bg-muted/50',
                             bed.isBooked && 'bg-blue-200',
                             bed.isUnavailable && 'bg-gray-200 opacity-70'
                         )}
@@ -138,25 +138,41 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                              <div className="flex flex-col items-center justify-between h-full">
                                 { !bed.isBooked && !bed.isUnavailable && <p className="text-muted-foreground font-semibold mb-2">Empty Bed</p> }
                                 {accessLevel === 'edit' ? (
-                                  <div className="space-y-2 py-4" onClick={(e) => e.stopPropagation()}>
-                                    <div className="flex items-center space-x-2">
-                                        <Checkbox 
-                                            id={`booked-${bed.id}`} 
-                                            checked={bed.isBooked}
-                                            disabled={bed.isUnavailable}
-                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
-                                        />
-                                        <Label htmlFor={`booked-${bed.id}`} className={cn(bed.isUnavailable && 'text-muted-foreground')}>Booked</Label>
-                                    </div>
-                                    <div className="flex items-center space-x-2">
-                                        <Checkbox 
-                                            id={`unavailable-${bed.id}`}
-                                            checked={bed.isUnavailable}
-                                            disabled={bed.isBooked}
-                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
-                                        />
-                                        <Label htmlFor={`unavailable-${bed.id}`} className={cn(bed.isBooked && 'text-muted-foreground')}>Unavailable</Label>
-                                    </div>
+                                  <div className="space-y-2 py-4 flex-grow flex flex-col justify-center items-center" onClick={(e) => e.stopPropagation()}>
+                                    {bed.isBooked && (
+                                        <div className="flex flex-col items-center gap-2 text-blue-800">
+                                            <Bookmark className="h-8 w-8" />
+                                            <p className="font-semibold">Booked</p>
+                                        </div>
+                                    )}
+                                    {bed.isUnavailable && (
+                                        <div className="flex flex-col items-center gap-2 text-gray-800">
+                                            <Wrench className="h-8 w-8" />
+                                            <p className="font-semibold">Maintenance</p>
+                                        </div>
+                                    )}
+                                    {!bed.isBooked && !bed.isUnavailable && (
+                                        <>
+                                            <div className="flex items-center space-x-2">
+                                                <Checkbox 
+                                                    id={`booked-${bed.id}`} 
+                                                    checked={bed.isBooked}
+                                                    disabled={bed.isUnavailable}
+                                                    onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
+                                                />
+                                                <Label htmlFor={`booked-${bed.id}`} className={cn(bed.isUnavailable && 'text-muted-foreground')}>Booked</Label>
+                                            </div>
+                                            <div className="flex items-center space-x-2">
+                                                <Checkbox 
+                                                    id={`unavailable-${bed.id}`}
+                                                    checked={bed.isUnavailable}
+                                                    disabled={bed.isBooked}
+                                                    onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
+                                                />
+                                                <Label htmlFor={`unavailable-${bed.id}`} className={cn(bed.isBooked && 'text-muted-foreground')}>Unavailable</Label>
+                                            </div>
+                                        </>
+                                    )}
                                   </div>
                                 ) : (
                                   <p className="text-muted-foreground text-center">Empty</p>
