@@ -60,8 +60,10 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
   
   const handleAccess = async (e: React.FormEvent) => {
     e.preventDefault();
-    const icu = await getICUById(icuId);
-    if (password === icu?.managementPassword) {
+    setLoading(true);
+    const fetchedIcu = await getICUById(icuId);
+    setLoading(false);
+    if (password === fetchedIcu?.managementPassword) {
       setError('');
       setPassword('');
       setIsAuthenticated(true);
@@ -158,7 +160,9 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
                     autoFocus
                     />
                     {error && <p className="text-sm text-destructive">{error}</p>}
-                    <Button type="submit" className="w-full">Access</Button>
+                    <Button type="submit" className="w-full" disabled={loading}>
+                        {loading ? 'Verifying...' : 'Access'}
+                    </Button>
                 </form>
             </>
         ) : loading ? (
