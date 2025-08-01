@@ -84,6 +84,15 @@ export function PatientDetailsDialog({
         return;
     }
 
+    if (!/^\d{10}$/.test(patient.id)) {
+        toast({
+            title: "Error",
+            description: "Patient ID must be exactly 10 digits.",
+            variant: "destructive",
+        });
+        return;
+    }
+
     const result = await updatePatientDetails(icuId, bed.id, {
         ...patient,
         admissionDate: admissionDate?.toISOString(),

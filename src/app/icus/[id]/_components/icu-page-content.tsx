@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { HallsBedsManagementDialog } from './halls-beds-management-dialog';
+import { useRouter } from 'next/navigation';
 
 const NoAnticoagulantIcon = () => (
     <div className="relative">
@@ -89,6 +90,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const [accessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
+  const router = useRouter();
 
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
@@ -139,12 +141,25 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     }
   };
 
+  const handleDialogClose = () => {
+    router.refresh();
+  }
+
   const defaultActiveHalls = icu.halls?.map(hall => hall.id) || [];
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <div className="flex justify-between items-center mb-6">
-      </div>
+        <div className="flex justify-between items-center mb-6">
+            <h2 className="text-3xl font-bold">{icu.name}</h2>
+            {accessLevel === 'edit' && (
+                <HallsBedsManagementDialog icuId={icu.id} onDialogClose={handleDialogClose}>
+                    <Button variant="outline">
+                        <Settings className="mr-2 h-4 w-4" />
+                        Manage Halls & Beds
+                    </Button>
+                </HallsBedsManagementDialog>
+            )}
+        </div>
       
       <div className="space-y-8">
         {!icu.halls || icu.halls.length === 0 ? (
