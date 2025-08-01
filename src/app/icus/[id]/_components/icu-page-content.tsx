@@ -89,12 +89,15 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                       >
                          {bed.status && (
                              <div className={cn(
-                                'absolute left-0 top-0 bottom-0 w-8 flex items-center justify-center',
+                                'absolute left-0 top-0 bottom-0 w-8 flex flex-col items-center justify-start gap-4 py-4',
                                 bed.status === 'Isolation' && 'bg-yellow-400',
                                 bed.status === 'CPR' && 'bg-red-500'
                             )}>
                                 {bed.status === 'Isolation' && <Biohazard className="h-5 w-5 text-white" />}
                                 {bed.status === 'CPR' && <Heart className="h-5 w-5 text-white fill-white" />}
+                                <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-xs">
+                                    {bed.status}
+                                </span>
                             </div>
                         )}
                         <CardHeader className={cn(bed.status && 'pl-10')}>
