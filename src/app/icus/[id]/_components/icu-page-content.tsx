@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
 import { getICUById, manageHallsAndBeds } from '@/lib/actions';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,7 +53,7 @@ const PatientStatusIcons = ({ patient }: { patient: Patient }) => {
         }
     }, [patient]);
     
-    const icons = useMemo(() => [
+    const icons = [
         { condition: patient.vasopressors, icon: Syringe, tooltip: 'On Vasopressors', color: 'text-orange-500' },
         { condition: !patient.anticoagulant, icon: NoAnticoagulantIcon, tooltip: 'Not on Anticoagulant', color: 'text-blue-500' },
         { condition: !patient.feeding, icon: UtensilsCrossed, tooltip: 'Not on Feeding', color: 'text-indigo-500' },
@@ -61,7 +61,7 @@ const PatientStatusIcons = ({ patient }: { patient: Patient }) => {
         { condition: needsUpdate, icon: Clock, tooltip: 'Details not updated in 24 hours', color: 'text-red-500' },
         { condition: onVentilatorLong, icon: AirVent, tooltip: 'On ventilator for long time', color: 'text-purple-500' },
         { condition: patient.canBeTransferred, icon: ArrowRightLeft, tooltip: 'Can be Transfer', color: 'text-green-500' },
-    ].filter(item => item.condition), [patient, needsUpdate, onVentilatorLong]);
+    ].filter(item => item.condition);
 
     if (icons.length === 0) return null;
 

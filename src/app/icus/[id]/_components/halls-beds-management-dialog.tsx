@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { getICUById, manageHallsAndBeds, updateICU } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -70,7 +70,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
     }
   };
 
-  const defaultActiveHalls = useMemo(() => icu?.halls?.map(hall => hall.id) || [], [icu]);
+  const defaultActiveHalls = icu?.halls?.map(hall => hall.id) || [];
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed', payload: any) => {
     setLoading(true);
