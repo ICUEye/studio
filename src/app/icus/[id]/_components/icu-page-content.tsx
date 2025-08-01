@@ -8,11 +8,13 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent } from 'lucide-react';
+import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, Settings } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
+import { HallsBedsManagementDialog } from './halls-beds-management-dialog';
 
 const NoAnticoagulantIcon = () => (
     <div className="relative">
@@ -142,6 +144,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
   return (
     <div className="container mx-auto py-8 px-4">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold">{icu.name}</h1>
+        {accessLevel === 'edit' && <HallsBedsManagementDialog icuId={icu.id} onDialogClose={fetchICU} />}
+      </div>
       
       <div className="space-y-8">
         {!icu.halls || icu.halls.length === 0 ? (

@@ -1,15 +1,14 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut, Settings } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input } from './ui/input';
-import { checkManagePassword, getICUById } from '@/lib/actions';
-import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
+import { checkManagePassword } from '@/lib/actions';
 
 function ManageICUsButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -60,82 +59,13 @@ function ManageICUsButton() {
   );
 }
 
-function HallsBedsManagementButton({ icuId, onDialogClose }: { icuId: string; onDialogClose: () => void; }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [showManagementDialog, setShowManagementDialog] = useState(false);
-
-  const handleAccess = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const icu = await getICUById(icuId);
-    if (password === icu?.managementPassword) {
-      setError('');
-      setPassword('');
-      setIsOpen(false);
-      setShowManagementDialog(true);
-    } else {
-      setError('Incorrect password.');
-    }
-  };
-  
-  const handleDialogClose = () => {
-    setShowManagementDialog(false);
-    onDialogClose();
-  }
-
-  return (
-    <>
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogTrigger asChild>
-          <Button variant="outline" size="icon">
-            <Settings className="h-4 w-4" />
-            <span className="sr-only">Manage Halls & Beds</span>
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader className="text-center items-center">
-            <DialogTitle className="text-2xl font-headline mt-4">Enter Password</DialogTitle>
-            <DialogDescription>
-                To manage halls & beds.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleAccess} className="space-y-4">
-            <Input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              autoFocus
-              aria-label="Password for Halls and Beds Management"
-            />
-            {error && <p className="text-sm text-destructive text-center">{error}</p>}
-            <Button type="submit" className="w-full">Access</Button>
-          </form>
-        </DialogContent>
-      </Dialog>
-      {/* This is a controlled version of the dialog, that opens after password check */}
-      {showManagementDialog && <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose} />}
-    </>
-  );
-}
-
 export default function Header() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
 
   const isEditPage = pathname.startsWith('/icus/edit');
   const isIcuPage = pathname.startsWith('/icus/') && pathname.split('/').length > 2 && pathname !== '/icus/edit';
-  const icuId = isIcuPage ? pathname.split('/')[2] : null;
-  const accessLevel = searchParams.get('accessLevel');
   
-  const handleManagementDialogClose = () => {
-    // This is a bit of a hack to force a re-render of the page
-    // A more robust solution might involve a global state manager
-    router.refresh();
-  };
-
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -154,9 +84,6 @@ export default function Header() {
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
-                 {accessLevel === 'edit' && icuId && (
-                   <HallsBedsManagementButton icuId={icuId} onDialogClose={handleManagementDialogClose} />
-                 )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
                         <LogOut />
@@ -172,4 +99,3 @@ export default function Header() {
     </header>
   );
 }
-
