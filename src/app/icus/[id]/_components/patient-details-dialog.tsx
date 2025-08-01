@@ -129,7 +129,18 @@ export function PatientDetailsDialog({
                     </div>
                      <div>
                         <Label htmlFor="patient-id">Patient ID</Label>
-                        <Input id="patient-id" value={patient.id || ''} onChange={(e) => handleChange('id', e.target.value)} required />
+                        <Input 
+                            id="patient-id" 
+                            value={patient.id || ''} 
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (/^\d{0,10}$/.test(value)) {
+                                    handleChange('id', value);
+                                }
+                            }}
+                            maxLength={10}
+                            required 
+                        />
                     </div>
                      <div>
                         <Label htmlFor="admission-date">Admission Date</Label>
