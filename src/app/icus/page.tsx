@@ -34,7 +34,7 @@ export default function ICUsPage() {
   if (loading) {
       return (
         <div className="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
-            <h2 className="text-3xl font-bold tracking-tight mb-8 text-center font-headline">Available ICUs</h2>
+            
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {[...Array(4)].map((_, i) => (
                     <Card key={i} className="animate-pulse">
@@ -53,7 +53,7 @@ export default function ICUsPage() {
 
   return (
     <div className="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
-      <h2 className="text-3xl font-bold tracking-tight mb-8 text-center font-headline">Available ICUs</h2>
+      
       {icus.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {icus.map((icu) => (
