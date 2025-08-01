@@ -17,13 +17,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, Calculator } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { updatePatientDetails } from '@/lib/actions';
+import { ScoreCalculatorDialog } from './score-calculator-dialog';
 
 const getInitialPatientState = (patient?: Patient): Patient => {
     return patient || {
@@ -64,6 +65,8 @@ export function PatientDetailsDialog({
   );
   const { toast } = useToast();
   const isNewPatient = !bed.patient?.id;
+
+  const [calculatorType, setCalculatorType] = useState<'sofa' | 'apache' | null>(null);
 
   useEffect(() => {
     const initialState = getInitialPatientState(bed.patient);
@@ -119,150 +122,175 @@ export function PatientDetailsDialog({
     setPatient((prev) => (prev ? { ...prev, [field]: checked } : undefined!));
   };
 
+  const handleScoreCalculated = (scoreType: 'sofa' | 'apache', score: number) => {
+    if (scoreType === 'sofa') {
+        handleChange('sofaScore', score);
+    } else {
+        handleChange('apacheScore', score);
+    }
+    setCalculatorType(null);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
-          <DialogDescription>
-            {isNewPatient ? 'Fill in the patient details and click save.' : "View and edit the patient's information. Click save when you're done."}
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleSubmit}>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-4">
-                {/* Column 1 */}
-                <div className="space-y-4">
-                    <div>
-                        <Label htmlFor="patient-name">Patient Name</Label>
-                        <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
+    <>
+        <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+            <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
+            <DialogDescription>
+                {isNewPatient ? 'Fill in the patient details and click save.' : "View and edit the patient's information. Click save when you're done."}
+            </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit}>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-4">
+                    {/* Column 1 */}
+                    <div className="space-y-4">
+                        <div>
+                            <Label htmlFor="patient-name">Patient Name</Label>
+                            <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
+                        </div>
+                        <div>
+                            <Label htmlFor="patient-id">Patient ID</Label>
+                            <Input 
+                                id="patient-id" 
+                                value={patient.id || ''} 
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    if (/^\d{0,10}$/.test(value)) {
+                                        handleChange('id', value);
+                                    }
+                                }}
+                                maxLength={10}
+                                required 
+                            />
+                        </div>
+                        <div>
+                            <Label htmlFor="admission-date">Admission Date</Label>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                        "w-full justify-start text-left font-normal",
+                                        !admissionDate && "text-muted-foreground"
+                                    )}
+                                    >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {admissionDate ? format(admissionDate, "PPP") : <span>Pick a date</span>}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0">
+                                    <Calendar mode="single" selected={admissionDate} onSelect={setAdmissionDate} initialFocus />
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                        <div>
+                            <Label htmlFor="age">Age</Label>
+                            <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} />
+                        </div>
+                        <div>
+                            <Label htmlFor="gender">Gender</Label>
+                            <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)}>
+                                <SelectTrigger id="gender">
+                                    <SelectValue placeholder="Select gender" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Male">Male</SelectItem>
+                                    <SelectItem value="Female">Female</SelectItem>
+                                    <SelectItem value="Other">Other</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="flex items-center space-x-2 pt-4">
+                            <Checkbox id="isolation" checked={patient.isolationRequired} onCheckedChange={(checked) => handleCheckboxChange('isolationRequired', !!checked)} />
+                            <Label htmlFor="isolation">Isolation Required</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <Checkbox id="transfer" checked={patient.canBeTransferred} onCheckedChange={(checked) => handleCheckboxChange('canBeTransferred', !!checked)} />
+                            <Label htmlFor="transfer">Can be Transferred</Label>
+                        </div>
                     </div>
-                     <div>
-                        <Label htmlFor="patient-id">Patient ID</Label>
-                        <Input 
-                            id="patient-id" 
-                            value={patient.id || ''} 
-                            onChange={(e) => {
-                                const value = e.target.value;
-                                if (/^\d{0,10}$/.test(value)) {
-                                    handleChange('id', value);
-                                }
-                            }}
-                            maxLength={10}
-                            required 
-                        />
+
+                    {/* Column 2 */}
+                    <div className="space-y-4">
+                        <div>
+                            <Label htmlFor="sofa-score">Simplified SOFA Score</Label>
+                            <div className="flex items-center gap-2">
+                                <Input id="sofa-score" type="number" value={patient.sofaScore || ''} onChange={(e) => handleChange('sofaScore', e.target.value)} />
+                                <Button type="button" variant="outline" size="icon" onClick={() => setCalculatorType('sofa')}><Calculator className="h-4 w-4" /></Button>
+                            </div>
+                        </div>
+                        <div>
+                            <Label htmlFor="apache-score">APACHE II Score</Label>
+                            <div className="flex items-center gap-2">
+                                <Input id="apache-score" type="number" value={patient.apacheScore || ''} onChange={(e) => handleChange('apacheScore', e.target.value)} />
+                                <Button type="button" variant="outline" size="icon" onClick={() => setCalculatorType('apache')}><Calculator className="h-4 w-4" /></Button>
+                            </div>
+                        </div>
+                        <div>
+                            <Label htmlFor="oxygenation">Oxygenation Type</Label>
+                            <Select value={patient.oxygenationType} onValueChange={(value) => handleChange('oxygenationType', value)}>
+                                <SelectTrigger id="oxygenation">
+                                    <SelectValue placeholder="Select type" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Room Air">Room Air</SelectItem>
+                                    <SelectItem value="Nasal Cannula">Nasal Cannula</SelectItem>
+                                    <SelectItem value="High-Flow">High-Flow</SelectItem>
+                                    <SelectItem value="Ventilator">Ventilator</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div>
+                            <Label htmlFor="vasopressors">Vasopressors</Label>
+                            <Input id="vasopressors" value={patient.vasopressors || ''} onChange={(e) => handleChange('vasopressors', e.target.value)} />
+                        </div>
+                        <div>
+                            <Label htmlFor="feeding">Feeding</Label>
+                            <Input id="feeding" value={patient.feeding || ''} onChange={(e) => handleChange('feeding', e.target.value)} />
+                        </div>
+                        <div>
+                            <Label htmlFor="anticoagulant">Anticoagulant</Label>
+                            <Input id="anticoagulant" value={patient.anticoagulant || ''} onChange={(e) => handleChange('anticoagulant', e.target.value)} />
+                        </div>
                     </div>
-                     <div>
-                        <Label htmlFor="admission-date">Admission Date</Label>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                                <Button
-                                variant={"outline"}
-                                className={cn(
-                                    "w-full justify-start text-left font-normal",
-                                    !admissionDate && "text-muted-foreground"
-                                )}
-                                >
-                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                {admissionDate ? format(admissionDate, "PPP") : <span>Pick a date</span>}
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0">
-                                <Calendar mode="single" selected={admissionDate} onSelect={setAdmissionDate} initialFocus />
-                            </PopoverContent>
-                        </Popover>
-                    </div>
-                    <div>
-                        <Label htmlFor="age">Age</Label>
-                        <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} />
-                    </div>
-                    <div>
-                        <Label htmlFor="gender">Gender</Label>
-                        <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)}>
-                            <SelectTrigger id="gender">
-                                <SelectValue placeholder="Select gender" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="Male">Male</SelectItem>
-                                <SelectItem value="Female">Female</SelectItem>
-                                <SelectItem value="Other">Other</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                     <div className="flex items-center space-x-2 pt-4">
-                        <Checkbox id="isolation" checked={patient.isolationRequired} onCheckedChange={(checked) => handleCheckboxChange('isolationRequired', !!checked)} />
-                        <Label htmlFor="isolation">Isolation Required</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                        <Checkbox id="transfer" checked={patient.canBeTransferred} onCheckedChange={(checked) => handleCheckboxChange('canBeTransferred', !!checked)} />
-                        <Label htmlFor="transfer">Can be Transferred</Label>
+
+                    {/* Column 3 */}
+                    <div className="space-y-4">
+                        <div>
+                            <Label htmlFor="critical-values">Critical Values</Label>
+                            <Textarea id="critical-values" value={patient.criticalValues || ''} onChange={(e) => handleChange('criticalValues', e.target.value)} className="min-h-[80px]" />
+                        </div>
+                        <div>
+                            <Label htmlFor="diagnosis">Diagnosis</Label>
+                            <Textarea id="diagnosis" value={patient.diagnosis || ''} onChange={(e) => handleChange('diagnosis', e.target.value)} className="min-h-[80px]" />
+                        </div>
+                        <div>
+                            <Label htmlFor="plan">Plan</Label>
+                            <Textarea id="plan" value={patient.plan || ''} onChange={(e) => handleChange('plan', e.target.value)} className="min-h-[80px]" />
+                        </div>
+                        <div>
+                            <Label htmlFor="icu-fellow">ICU Fellow</Label>
+                            <Input id="icu-fellow" value={patient.icuFellow || ''} onChange={(e) => handleChange('icuFellow', e.target.value)} />
+                        </div>
                     </div>
                 </div>
 
-                {/* Column 2 */}
-                <div className="space-y-4">
-                     <div>
-                        <Label htmlFor="sofa-score">Simplified SOFA Score</Label>
-                        <Input id="sofa-score" type="number" value={patient.sofaScore || ''} onChange={(e) => handleChange('sofaScore', e.target.value)} />
-                    </div>
-                    <div>
-                        <Label htmlFor="apache-score">APACHE II Score</Label>
-                        <Input id="apache-score" type="number" value={patient.apacheScore || ''} onChange={(e) => handleChange('apacheScore', e.target.value)} />
-                    </div>
-                    <div>
-                        <Label htmlFor="oxygenation">Oxygenation Type</Label>
-                         <Select value={patient.oxygenationType} onValueChange={(value) => handleChange('oxygenationType', value)}>
-                            <SelectTrigger id="oxygenation">
-                                <SelectValue placeholder="Select type" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="Room Air">Room Air</SelectItem>
-                                <SelectItem value="Nasal Cannula">Nasal Cannula</SelectItem>
-                                <SelectItem value="High-Flow">High-Flow</SelectItem>
-                                <SelectItem value="Ventilator">Ventilator</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                     <div>
-                        <Label htmlFor="vasopressors">Vasopressors</Label>
-                        <Input id="vasopressors" value={patient.vasopressors || ''} onChange={(e) => handleChange('vasopressors', e.target.value)} />
-                    </div>
-                    <div>
-                        <Label htmlFor="feeding">Feeding</Label>
-                        <Input id="feeding" value={patient.feeding || ''} onChange={(e) => handleChange('feeding', e.target.value)} />
-                    </div>
-                     <div>
-                        <Label htmlFor="anticoagulant">Anticoagulant</Label>
-                        <Input id="anticoagulant" value={patient.anticoagulant || ''} onChange={(e) => handleChange('anticoagulant', e.target.value)} />
-                    </div>
-                </div>
-
-                {/* Column 3 */}
-                <div className="space-y-4">
-                    <div>
-                        <Label htmlFor="critical-values">Critical Values</Label>
-                        <Textarea id="critical-values" value={patient.criticalValues || ''} onChange={(e) => handleChange('criticalValues', e.target.value)} className="min-h-[80px]" />
-                    </div>
-                    <div>
-                        <Label htmlFor="diagnosis">Diagnosis</Label>
-                        <Textarea id="diagnosis" value={patient.diagnosis || ''} onChange={(e) => handleChange('diagnosis', e.target.value)} className="min-h-[80px]" />
-                    </div>
-                    <div>
-                        <Label htmlFor="plan">Plan</Label>
-                        <Textarea id="plan" value={patient.plan || ''} onChange={(e) => handleChange('plan', e.target.value)} className="min-h-[80px]" />
-                    </div>
-                     <div>
-                        <Label htmlFor="icu-fellow">ICU Fellow</Label>
-                        <Input id="icu-fellow" value={patient.icuFellow || ''} onChange={(e) => handleChange('icuFellow', e.target.value)} />
-                    </div>
-                </div>
-            </div>
-
-            <DialogFooter className="mt-6">
-                <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-                <Button type="submit">Save Changes</Button>
-            </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+                <DialogFooter className="mt-6">
+                    <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+                    <Button type="submit">Save Changes</Button>
+                </DialogFooter>
+            </form>
+        </DialogContent>
+        </Dialog>
+        {calculatorType && (
+            <ScoreCalculatorDialog
+                scoreType={calculatorType}
+                open={!!calculatorType}
+                onOpenChange={(open) => !open && setCalculatorType(null)}
+                onScoreCalculated={handleScoreCalculated}
+            />
+        )}
+    </>
   );
 }
