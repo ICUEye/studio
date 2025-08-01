@@ -4,13 +4,14 @@
 import { ArrowLeft, Eye, Lock, LogOut, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
-import { usePathname, useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input } from './ui/input';
-import { checkManagePassword } from '@/lib/actions';
+import { checkManagePassword, getICUById } from '@/lib/actions';
 import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import type { ICU } from '@/lib/types';
 
 function ManageICUsButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -61,18 +62,31 @@ function ManageICUsButton() {
   );
 }
 
-interface HeaderProps {
-    icuId?: string;
-    icuName?: string;
-    accessLevel?: 'view' | 'edit';
-}
 
-export default function Header({ icuId, icuName, accessLevel }: HeaderProps) {
+export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [icu, setIcu] = useState<ICU | null>(null);
 
   const isEditPage = pathname.startsWith('/icus/edit');
-  const isIcuPage = !!(icuId && icuName && accessLevel);
+  const icuId = pathname.startsWith('/icus/') && pathname.split('/')[2] !== 'edit' ? pathname.split('/')[2] : undefined;
+  const accessLevel = searchParams.get('accessLevel');
+  const isIcuPage = !!(icuId && accessLevel);
+
+  useEffect(() => {
+    async function fetchICU() {
+      if (icuId) {
+        const fetchedIcu = await getICUById(icuId);
+        setIcu(fetchedIcu || null);
+      } else {
+        setIcu(null);
+      }
+    }
+    fetchICU();
+  }, [icuId]);
+
 
   const handleDialogClose = () => {
     router.refresh();
@@ -81,13 +95,15 @@ export default function Header({ icuId, icuName, accessLevel }: HeaderProps) {
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/icus" className="flex items-center gap-2">
-          <Eye className="h-8 w-8 text-primary" />
-          <h1 className="text-2xl font-bold text-primary font-headline">
-            ICU Eye
-            {isIcuPage && <span className="text-xl font-semibold text-muted-foreground ml-2">/ {icuName}</span>}
-          </h1>
-        </Link>
+        <div className="flex items-center gap-2">
+            <Link href="/icus" className="flex items-center gap-2">
+                <Eye className="h-8 w-8 text-primary" />
+                <h1 className="text-2xl font-bold text-primary font-headline hidden sm:block">
+                    ICU Eye
+                </h1>
+            </Link>
+             {isIcuPage && icu && <span className="text-xl font-semibold text-muted-foreground">/ {icu.name}</span>}
+        </div>
         <div className="flex items-center gap-4">
             {isEditPage ? (
             <Button asChild variant="ghost" size="icon" onClick={() => router.back()}>
