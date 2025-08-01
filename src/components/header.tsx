@@ -1,6 +1,7 @@
+
 'use client';
 
-import { ArrowLeft, Eye } from 'lucide-react';
+import { ArrowLeft, Eye, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname } from 'next/navigation';
@@ -19,11 +20,18 @@ export default function Header() {
         </Link>
         <div className="flex-1" />
         <div className="flex items-center gap-4">
-            {isEditPage || isIcuPage ? (
+            {isEditPage ? (
             <Button asChild variant="ghost" size="icon">
                 <Link href="/icus">
                 <ArrowLeft />
                 <span className="sr-only">Back</span>
+                </Link>
+            </Button>
+            ) : isIcuPage ? (
+             <Button asChild variant="ghost" size="icon">
+                <Link href="/icus">
+                    <LogOut />
+                    <span className="sr-only">Logout</span>
                 </Link>
             </Button>
             ) : (
