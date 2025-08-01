@@ -214,7 +214,7 @@ export function PatientDetailsDialog({
                     {/* Column 2 */}
                     <div className="space-y-4">
                         <div>
-                            <Label htmlFor="sofa-score">Simplified SOFA Score</Label>
+                            <Label htmlFor="sofa-score">SOFA Score</Label>
                             <div className="flex items-center gap-2">
                                 <Input id="sofa-score" type="number" value={patient.sofaScore || ''} onChange={(e) => handleChange('sofaScore', e.target.value)} />
                                 <Button type="button" variant="outline" size="icon" onClick={() => setCalculatorType('sofa')}><Calculator className="h-4 w-4" /></Button>

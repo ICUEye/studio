@@ -20,7 +20,15 @@ interface ScoreCalculatorDialogProps {
 const gcsOptions = Array.from({ length: 13 }, (_, i) => i + 3);
 
 export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCalculated }: ScoreCalculatorDialogProps) {
-  const [sofaState, setSofaState] = useState({ respiratoryRate: '', hasAlteredMentation: false, systolicBP: '' });
+  const [sofaState, setSofaState] = useState({
+    pao2fio2: '',
+    platelets: '',
+    bilirubin: '',
+    map: '',
+    gcs: '15',
+    creatinine: '',
+    urineOutput: ''
+  });
   const [apacheState, setApacheState] = useState({
     temperature: '', heartRate: '', meanArterialPressure: '', ph: '', respiratoryRate: '',
     sodium: '', potassium: '', creatinine: '', hematocrit: '', whiteBloodCellCount: '',
@@ -29,10 +37,24 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
 
   const calculateSofaScore = () => {
     let score = 0;
-    if (Number(sofaState.respiratoryRate) >= 22) score++;
-    if (sofaState.hasAlteredMentation) score++;
-    if (Number(sofaState.systolicBP) <= 100) score++;
-    return score;
+    const getScore = (value: number, ranges: [number, number, number][]) => {
+      for (const [min, max, points] of ranges) {
+        if (value >= min && value <= max) return points;
+      }
+      return 0;
+    };
+
+    score += getScore(Number(sofaState.pao2fio2), [[0, 100, 4], [101, 200, 3], [201, 300, 2], [301, 400, 1], [401, Infinity, 0]]);
+    score += getScore(Number(sofaState.platelets), [[0, 20, 4], [21, 50, 3], [51, 100, 2], [101, 150, 1], [151, Infinity, 0]]);
+    score += getScore(Number(sofaState.bilirubin), [[12, Infinity, 4], [6, 11.9, 3], [2, 5.9, 2], [1.2, 1.9, 1], [0, 1.1, 0]]);
+    // Hypotension score is more complex, this is a simplified version based on MAP
+    score += getScore(Number(sofaState.map), [[0, 70, 1]]); // Simplified
+    score += (15 - Number(sofaState.gcs));
+    score += getScore(Number(sofaState.creatinine), [[5, Infinity, 4], [3.5, 4.9, 3], [2.0, 3.4, 2], [1.2, 1.9, 1], [0, 1.1, 0]]);
+    score += getScore(Number(sofaState.urineOutput), [[0, 200, 4], [201, 500, 3], [501, Infinity, 0]]);
+
+
+    return Math.round(score);
   };
 
   const calculateApacheScore = () => {
@@ -67,21 +89,25 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
   };
 
   const renderSofaCalculator = () => (
-    <div className="space-y-4">
-        <DialogTitle>Simplified SOFA Score</DialogTitle>
-      <div>
-        <Label htmlFor="respiratory-rate">Respiratory Rate (breaths/min)</Label>
-        <Input id="respiratory-rate" type="number" value={sofaState.respiratoryRate} onChange={e => setSofaState(s => ({ ...s, respiratoryRate: e.target.value }))} />
+    <ScrollArea className="h-96 pr-4">
+      <div className="grid grid-cols-2 gap-4">
+        <InputWithLabel label="PaO2/FiO2 ratio" id="pao2fio2" value={sofaState.pao2fio2} onChange={e => setSofaState(s => ({...s, pao2fio2: e.target.value}))} />
+        <InputWithLabel label="Platelets (x10^3/µL)" id="platelets" value={sofaState.platelets} onChange={e => setSofaState(s => ({...s, platelets: e.target.value}))} />
+        <InputWithLabel label="Bilirubin (mg/dL)" id="bilirubin" value={sofaState.bilirubin} onChange={e => setSofaState(s => ({...s, bilirubin: e.target.value}))} step="0.1" />
+        <InputWithLabel label="Mean Arterial Pressure" id="map" value={sofaState.map} onChange={e => setSofaState(s => ({...s, map: e.target.value}))} />
+        <div>
+          <Label htmlFor="gcs-sofa">Glasgow Coma Score</Label>
+          <Select value={sofaState.gcs} onValueChange={value => setSofaState(s => ({...s, gcs: value}))}>
+              <SelectTrigger id="gcs-sofa"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                  {gcsOptions.map(o => <SelectItem key={o} value={String(o)}>{o}</SelectItem>)}
+              </SelectContent>
+          </Select>
+        </div>
+        <InputWithLabel label="Creatinine (mg/dL)" id="creatinine-sofa" value={sofaState.creatinine} onChange={e => setSofaState(s => ({...s, creatinine: e.target.value}))} step="0.1" />
+        <InputWithLabel label="Urine Output (mL/day)" id="urine-output" value={sofaState.urineOutput} onChange={e => setSofaState(s => ({...s, urineOutput: e.target.value}))} />
       </div>
-      <div>
-        <Label htmlFor="systolic-bp">Systolic Blood Pressure (mmHg)</Label>
-        <Input id="systolic-bp" type="number" value={sofaState.systolicBP} onChange={e => setSofaState(s => ({ ...s, systolicBP: e.target.value }))} />
-      </div>
-      <div className="flex items-center space-x-2">
-        <Checkbox id="altered-mentation" checked={sofaState.hasAlteredMentation} onCheckedChange={checked => setSofaState(s => ({ ...s, hasAlteredMentation: !!checked }))} />
-        <Label htmlFor="altered-mentation">Altered Mentation (GCS &lt; 15)</Label>
-      </div>
-    </div>
+    </ScrollArea>
   );
 
   const renderApacheCalculator = () => (
@@ -126,7 +152,7 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md md:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{scoreType === 'sofa' ? 'Simplified SOFA Score' : 'APACHE II'} Score Calculator</DialogTitle>
+          <DialogTitle>{scoreType === 'sofa' ? 'SOFA Score' : 'APACHE II'} Score Calculator</DialogTitle>
         </DialogHeader>
         <div className="py-4">
             {scoreType === 'sofa' ? renderSofaCalculator() : renderApacheCalculator()}
@@ -139,5 +165,3 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
     </Dialog>
   );
 }
-
-    
