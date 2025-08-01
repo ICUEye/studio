@@ -86,7 +86,6 @@ export function PatientDetailsDialog({
 
     const result = await updatePatientDetails(icuId, bed.id, {
         ...patient,
-        id: patient.id || `p${Date.now()}`, // Assign a temporary ID if new
         admissionDate: admissionDate?.toISOString(),
     });
 
@@ -187,7 +186,7 @@ export function PatientDetailsDialog({
                     </div>
                     <div>
                         <Label htmlFor="apache-score">APACHE II Score</Label>
-                        <Input id="apacheScore" type="number" value={patient.apacheScore || ''} onChange={(e) => handleChange('apacheScore', e.target.value)} />
+                        <Input id="apache-score" type="number" value={patient.apacheScore || ''} onChange={(e) => handleChange('apacheScore', e.target.value)} />
                     </div>
                     <div>
                         <Label htmlFor="oxygenation">Oxygenation Type</Label>
