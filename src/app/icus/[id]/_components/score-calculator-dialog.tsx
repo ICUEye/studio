@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface ScoreCalculatorDialogProps {
   scoreType: 'sofa' | 'apache';
@@ -83,32 +84,34 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
   );
 
   const renderApacheCalculator = () => (
-    <div className="grid grid-cols-2 gap-4">
-      <InputWithLabel label="Temperature (°C)" id="temp" value={apacheState.temperature} onChange={e => setApacheState(s => ({...s, temperature: e.target.value}))} />
-      <InputWithLabel label="Heart Rate" id="hr" value={apacheState.heartRate} onChange={e => setApacheState(s => ({...s, heartRate: e.target.value}))} />
-      <InputWithLabel label="Mean Arterial Pressure" id="map" value={apacheState.meanArterialPressure} onChange={e => setApacheState(s => ({...s, meanArterialPressure: e.target.value}))} />
-      <InputWithLabel label="pH" id="ph" value={apacheState.ph} onChange={e => setApacheState(s => ({...s, ph: e.target.value}))} step="0.01" />
-      <InputWithLabel label="Respiratory Rate" id="rr" value={apacheState.respiratoryRate} onChange={e => setApacheState(s => ({...s, respiratoryRate: e.target.value}))} />
-      <InputWithLabel label="Sodium (mmol/L)" id="sodium" value={apacheState.sodium} onChange={e => setApacheState(s => ({...s, sodium: e.target.value}))} />
-      <InputWithLabel label="Potassium (mmol/L)" id="potassium" value={apacheState.potassium} onChange={e => setApacheState(s => ({...s, potassium: e.target.value}))} step="0.1" />
-      <InputWithLabel label="Creatinine (mg/dL)" id="creatinine" value={apacheState.creatinine} onChange={e => setApacheState(s => ({...s, creatinine: e.target.value}))} step="0.1" />
-      <InputWithLabel label="Hematocrit (%)" id="hct" value={apacheState.hematocrit} onChange={e => setApacheState(s => ({...s, hematocrit: e.target.value}))} step="0.1" />
-      <InputWithLabel label="WBC (1000s)" id="wbc" value={apacheState.whiteBloodCellCount} onChange={e => setApacheState(s => ({...s, whiteBloodCellCount: e.target.value}))} step="0.1" />
-      <InputWithLabel label="Age" id="age" value={apacheState.age} onChange={e => setApacheState(s => ({...s, age: e.target.value}))} />
-      <div>
-        <Label htmlFor="gcs">Glasgow Coma Score</Label>
-        <Select value={apacheState.glasgowComaScore} onValueChange={value => setApacheState(s => ({...s, glasgowComaScore: value}))}>
-            <SelectTrigger id="gcs"><SelectValue /></SelectTrigger>
-            <SelectContent>
-                {gcsOptions.map(o => <SelectItem key={o} value={String(o)}>{o}</SelectItem>)}
-            </SelectContent>
-        </Select>
+    <ScrollArea className="h-96 pr-4">
+      <div className="grid grid-cols-2 gap-4">
+        <InputWithLabel label="Temperature (°C)" id="temp" value={apacheState.temperature} onChange={e => setApacheState(s => ({...s, temperature: e.target.value}))} />
+        <InputWithLabel label="Heart Rate" id="hr" value={apacheState.heartRate} onChange={e => setApacheState(s => ({...s, heartRate: e.target.value}))} />
+        <InputWithLabel label="Mean Arterial Pressure" id="map" value={apacheState.meanArterialPressure} onChange={e => setApacheState(s => ({...s, meanArterialPressure: e.target.value}))} />
+        <InputWithLabel label="pH" id="ph" value={apacheState.ph} onChange={e => setApacheState(s => ({...s, ph: e.target.value}))} step="0.01" />
+        <InputWithLabel label="Respiratory Rate" id="rr" value={apacheState.respiratoryRate} onChange={e => setApacheState(s => ({...s, respiratoryRate: e.target.value}))} />
+        <InputWithLabel label="Sodium (mmol/L)" id="sodium" value={apacheState.sodium} onChange={e => setApacheState(s => ({...s, sodium: e.target.value}))} />
+        <InputWithLabel label="Potassium (mmol/L)" id="potassium" value={apacheState.potassium} onChange={e => setApacheState(s => ({...s, potassium: e.target.value}))} step="0.1" />
+        <InputWithLabel label="Creatinine (mg/dL)" id="creatinine" value={apacheState.creatinine} onChange={e => setApacheState(s => ({...s, creatinine: e.target.value}))} step="0.1" />
+        <InputWithLabel label="Hematocrit (%)" id="hct" value={apacheState.hematocrit} onChange={e => setApacheState(s => ({...s, hematocrit: e.target.value}))} step="0.1" />
+        <InputWithLabel label="WBC (1000s)" id="wbc" value={apacheState.whiteBloodCellCount} onChange={e => setApacheState(s => ({...s, whiteBloodCellCount: e.target.value}))} step="0.1" />
+        <InputWithLabel label="Age" id="age" value={apacheState.age} onChange={e => setApacheState(s => ({...s, age: e.target.value}))} />
+        <div>
+          <Label htmlFor="gcs">Glasgow Coma Score</Label>
+          <Select value={apacheState.glasgowComaScore} onValueChange={value => setApacheState(s => ({...s, glasgowComaScore: value}))}>
+              <SelectTrigger id="gcs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                  {gcsOptions.map(o => <SelectItem key={o} value={String(o)}>{o}</SelectItem>)}
+              </SelectContent>
+          </Select>
+        </div>
+        <div className="flex items-center space-x-2 col-span-2">
+          <Checkbox id="chronic" checked={apacheState.hasChronicHealthProblems} onCheckedChange={checked => setApacheState(s => ({...s, hasChronicHealthProblems: !!checked}))} />
+          <Label htmlFor="chronic">Chronic Health Problems</Label>
+        </div>
       </div>
-       <div className="flex items-center space-x-2 col-span-2">
-        <Checkbox id="chronic" checked={apacheState.hasChronicHealthProblems} onCheckedChange={checked => setApacheState(s => ({...s, hasChronicHealthProblems: !!checked}))} />
-        <Label htmlFor="chronic">Chronic Health Problems</Label>
-      </div>
-    </div>
+    </ScrollArea>
   );
   
   const InputWithLabel = ({label, id, ...props}: {label: string, id: string} & React.ComponentProps<typeof Input>) => (
@@ -122,7 +125,7 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md md:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{scoreType === 'sofa' ? 'qSOFA' : 'APACHE II'} Score Calculator</DialogTitle>
+          <DialogTitle>{scoreType === 'sofa' ? 'Simplified SOFA' : 'APACHE II'} Score Calculator</DialogTitle>
         </DialogHeader>
         <div className="py-4">
             {scoreType === 'sofa' ? renderSofaCalculator() : renderApacheCalculator()}
