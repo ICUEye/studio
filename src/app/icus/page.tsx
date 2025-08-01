@@ -17,6 +17,7 @@ import { Lock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ICU } from '@/lib/types';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 export default function ICUsPage() {
   const [icus, setIcus] = useState<ICU[]>([]);
@@ -78,6 +79,7 @@ function ICUCard({ icu }: { icu: ICU }) {
     const [isOpen, setIsOpen] = useState(false);
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const router = useRouter();
   
     const handleLogin = (e: React.FormEvent) => {
         e.preventDefault();
@@ -86,8 +88,8 @@ function ICUCard({ icu }: { icu: ICU }) {
             setError('');
             setPassword('');
             setIsOpen(false);
-            // Programmatically open the link in a new tab
-            window.open(`/icus/${icu.id}?accessLevel=${password === icu.editPassword ? 'edit' : 'view'}`, '_blank');
+            const accessLevel = password === icu.editPassword ? 'edit' : 'view';
+            router.push(`/icus/${icu.id}?accessLevel=${accessLevel}`);
         } else {
             setError('Incorrect password.');
         }
