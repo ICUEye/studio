@@ -98,7 +98,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                       <Card 
                         key={bed.id} 
                         className={cn(
-                            'transition-shadow relative overflow-hidden',
+                            'transition-shadow relative overflow-hidden flex flex-col',
                              accessLevel === 'edit' && !bed.isBooked && !bed.isUnavailable ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
                             !bed.patient && 'bg-muted/50',
                             (bed.isBooked || bed.isUnavailable) && 'bg-gray-200 opacity-70'
@@ -127,7 +127,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 <CardTitle className="text-lg">{bed.name || `Bed ${bed.id}`}</CardTitle>
                            </div>
                         </CardHeader>
-                        <CardContent className={cn(bed.status && 'pl-10')}>
+                        <CardContent className={cn('flex-grow flex flex-col justify-center', bed.status && 'pl-10')}>
                           {bed.patient ? (
                             <div>
                               <p><span className="font-semibold">Patient:</span> {bed.patient.name}</p>
@@ -135,9 +135,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                             </div>
                           ) : (
                              <div className="space-y-2">
-                                <p className="text-muted-foreground">Empty</p>
-                                {accessLevel === 'edit' && (
-                                  <div className="space-y-2">
+                                {accessLevel === 'edit' ? (
+                                  <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
                                     <div className="flex items-center space-x-2">
                                         <Checkbox 
                                             id={`booked-${bed.id}`} 
@@ -157,6 +156,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                         <Label htmlFor={`unavailable-${bed.id}`} className={cn(bed.isBooked && 'text-muted-foreground')}>Unavailable</Label>
                                     </div>
                                   </div>
+                                ) : (
+                                  <p className="text-muted-foreground text-center">Empty</p>
                                 )}
                             </div>
                           )}
