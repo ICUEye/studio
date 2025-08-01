@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { ICU } from '@/lib/types';
@@ -59,7 +60,9 @@ function ICUListItem({ icu }: { icu: ICU }) {
         }
     }
 
-    const handleUpdate = async (formData: FormData) => {
+    const handleUpdate = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
         const result = await updateICU(formData);
         if (result.success) {
             setIsEditOpen(false);
@@ -85,7 +88,7 @@ function ICUListItem({ icu }: { icu: ICU }) {
                     <DialogTitle>Edit ICU</DialogTitle>
                     <DialogDescription>Update the details for {icu.name}. Leave password fields blank to keep them unchanged.</DialogDescription>
                 </DialogHeader>
-                <form action={handleUpdate} className="space-y-4 py-4">
+                <form onSubmit={handleUpdate} className="space-y-4 py-4">
                     <input type="hidden" name="id" value={icu.id} />
                     <div className="space-y-2">
                         <Label htmlFor="name">ICU Name</Label>
