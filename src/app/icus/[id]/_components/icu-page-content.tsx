@@ -203,7 +203,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     {bed.status === 'CPR' && <Heart className="h-5 w-5 text-white fill-white" />}
                                 </div>
                                 <div className="flex-grow flex items-center justify-center">
-                                    <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-lg">
+                                    <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-xl">
                                         {bed.status}
                                     </span>
                                 </div>
@@ -216,7 +216,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                   {bed.patient && <span className="font-normal text-base">{bed.patient.name}</span>}
                                 </CardTitle>
                            </div>
-                           {bed.patient && bed.patient.id && <p className="text-sm text-muted-foreground -mt-1">ID: {bed.patient.id}</p>}
+                           {bed.patient && bed.patient.id && <p className="text-sm text-muted-foreground -mt-1">{bed.patient.id}</p>}
                            {bed.patient && <PatientStatusIcons patient={bed.patient} />}
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between', bed.status && 'pl-10')}>
