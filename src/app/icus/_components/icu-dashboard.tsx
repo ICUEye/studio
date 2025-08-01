@@ -9,63 +9,52 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from '@/components/ui/input';
 import { useRouter } from 'next/navigation';
 
-export function ICUDashboard({ icus }: { icus: ICU[] }) {
+function IcuCard({ icu }: { icu: ICU }) {
     const [password, setPassword] = useState('');
-    const [selectedIcuId, setSelectedIcuId] = useState<string | null>(null);
     const [error, setError] = useState('');
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const router = useRouter();
 
-    const selectedIcu = icus.find(icu => icu.id === selectedIcuId);
-
     const handleAccess = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!selectedIcu) {
-            setError('An unexpected error occurred.');
-            return;
-        }
 
         let level: 'view' | 'edit' | null = null;
-        if (password === selectedIcu.editPassword) {
+        if (password === icu.editPassword) {
             level = 'edit';
-        } else if (password === selectedIcu.peakPassword) {
+        } else if (password === icu.peakPassword) {
             level = 'view';
         }
         
         if (level) {
             setIsDialogOpen(false);
-            router.push(`/icus/${selectedIcu.id}?accessLevel=${level}`);
+            router.push(`/icus/${icu.id}?accessLevel=${level}`);
         } else {
             setError('Incorrect password.');
         }
     }
 
-    const openDialog = (icuId: string) => {
-        setSelectedIcuId(icuId);
-        setError('');
-        setPassword('');
-        setIsDialogOpen(true);
+    const onOpenChange = (open: boolean) => {
+        if (!open) {
+            setError('');
+            setPassword('');
+        }
+        setIsDialogOpen(open);
     }
 
     return (
-        <Dialog open={isDialogOpen} onOpenChange={(isOpen) => { if (!isOpen) setSelectedIcuId(null); setIsDialogOpen(isOpen); }}>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {icus.map((icu) => (
-                    <DialogTrigger asChild key={icu.id}>
-                        <Card onClick={() => openDialog(icu.id)} className="hover:shadow-xl transition-shadow duration-300 cursor-pointer">
-                            <CardHeader>
-                                <CardTitle>{icu.name}</CardTitle>
-                            </CardHeader>
-                        </Card>
-                    </DialogTrigger>
-                ))}
-            </div>
-            
+        <Dialog open={isDialogOpen} onOpenChange={onOpenChange}>
+            <DialogTrigger asChild>
+                <Card className="hover:shadow-xl transition-shadow duration-300 cursor-pointer">
+                    <CardHeader>
+                        <CardTitle>{icu.name}</CardTitle>
+                    </CardHeader>
+                </Card>
+            </DialogTrigger>
             <DialogContent className="sm:max-w-md">
                  <DialogHeader className="text-center items-center">
                     <DialogTitle className="text-2xl font-headline mt-4">Enter Password</DialogTitle>
                     <DialogDescription>
-                        To access {selectedIcu?.name}.
+                        To access {icu.name}.
                     </DialogDescription>
                 </DialogHeader>
                  <form onSubmit={handleAccess} className="space-y-4">
@@ -82,5 +71,16 @@ export function ICUDashboard({ icus }: { icus: ICU[] }) {
                 </form>
             </DialogContent>
         </Dialog>
+    );
+}
+
+
+export function ICUDashboard({ icus }: { icus: ICU[] }) {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {icus.map((icu) => (
+                <IcuCard key={icu.id} icu={icu} />
+            ))}
+        </div>
     );
 }
