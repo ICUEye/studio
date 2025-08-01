@@ -293,8 +293,19 @@ export function PatientDetailsDialog({
                             <Textarea id="plan" value={patient.plan || ''} onChange={(e) => handleChange('plan', e.target.value)} className="min-h-[80px]" />
                         </div>
                         <div>
-                            <Label htmlFor="icu-fellow">Dr. ICU Fellow</Label>
-                            <Input id="icu-fellow" value={patient.icuFellow || ''} onChange={(e) => handleChange('icuFellow', e.target.value)} required />
+                            <Label htmlFor="icu-fellow">ICU Fellow</Label>
+                            <div className="relative">
+                                <Input 
+                                    id="icu-fellow" 
+                                    value={patient.icuFellow || ''} 
+                                    onChange={(e) => handleChange('icuFellow', e.target.value)} 
+                                    required 
+                                    className="pl-9"
+                                />
+                                <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+                                    Dr.
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
