@@ -101,7 +101,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                             'transition-shadow relative overflow-hidden flex flex-col',
                              accessLevel === 'edit' && !bed.isBooked && !bed.isUnavailable ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
                             !bed.patient && 'bg-muted/50',
-                            (bed.isBooked || bed.isUnavailable) && 'bg-gray-200 opacity-70'
+                            bed.isBooked && 'bg-blue-200',
+                            bed.isUnavailable && 'bg-gray-200 opacity-70'
                         )}
                         onClick={() => handleBedClick(bed)}
                       >
@@ -134,10 +135,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                               <p><span className="font-semibold">Age:</span> {bed.patient.age}</p>
                             </div>
                           ) : (
-                             <div className="flex flex-col items-center justify-center h-full">
-                                <p className="text-muted-foreground font-semibold mb-4">Empty Bed</p>
+                             <div className="flex flex-col items-center justify-between h-full">
+                                <p className="text-muted-foreground font-semibold mb-2">Empty Bed</p>
                                 {accessLevel === 'edit' ? (
-                                  <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
+                                  <div className="space-y-2 py-4" onClick={(e) => e.stopPropagation()}>
                                     <div className="flex items-center space-x-2">
                                         <Checkbox 
                                             id={`booked-${bed.id}`} 
@@ -160,6 +161,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 ) : (
                                   <p className="text-muted-foreground text-center">Empty</p>
                                 )}
+                                <div/> 
                             </div>
                           )}
                         </CardContent>
