@@ -56,7 +56,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <h2 className="text-4xl font-bold tracking-tight mb-6 font-headline">{icu.name}</h2>
       
       <div className="space-y-8">
         {!icu.halls || icu.halls.length === 0 ? (
