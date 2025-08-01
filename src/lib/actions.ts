@@ -17,8 +17,8 @@ const icus: ICU[] = [
             id: 'h1', 
             name: 'Hall A', 
             beds: [
-                { id: 'b1', name: '1', patient: { id: '1234567890', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', lastUpdated: '2024-07-20T10:00:00Z', gender: 'Male', vasopressors: 'Norepinephrine', anticoagulant: '', isolationRequired: true, canBeTransferred: false }, status: 'Isolation' },
-                { id: 'b2', name: '2', patient: { id: '2345678901', name: 'Jane Smith', age: 48, admissionDate: '2024-07-10T15:30:00Z', lastUpdated: '2024-07-24T10:00:00Z', gender: 'Female', oxygenationType: 'Ventilator', canBeTransferred: true }, status: 'CPR' },
+                { id: 'b1', name: '1', patient: { id: '1234567890', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', lastUpdated: '2024-07-20T10:00:00Z', gender: 'Male', vasopressors: 'Norepinephrine', anticoagulant: '', isolationRequired: true, canBeTransferred: false, feeding: 'NG Tube' }, status: 'Isolation' },
+                { id: 'b2', name: '2', patient: { id: '2345678901', name: 'Jane Smith', age: 48, admissionDate: '2024-07-10T15:30:00Z', lastUpdated: '2024-07-24T10:00:00Z', gender: 'Female', oxygenationType: 'Ventilator', canBeTransferred: true, feeding: 'IV' }, status: 'CPR' },
                 { id: 'b3', name: '3', status: null, isBooked: false, isUnavailable: true }
             ] 
         },
@@ -26,7 +26,7 @@ const icus: ICU[] = [
             id: 'h2',
             name: 'Hall B',
             beds: [
-                { id: 'b4', name: '1', patient: { id: '3456789012', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', lastUpdated: '2024-07-21T08:00:00Z', gender: 'Male' }, status: null },
+                { id: 'b4', name: '1', patient: { id: '3456789012', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', lastUpdated: '2024-07-21T08:00:00Z', gender: 'Male', feeding: 'Oral' }, status: null },
                 { id: 'b5', name: '2', status: null, isBooked: true, isUnavailable: false }
             ]
         }
@@ -43,7 +43,7 @@ const icus: ICU[] = [
         id: 'h3',
         name: 'Heart Hall',
         beds: [
-          { id: 'b6', name: '1', patient: { id: '4567890123', name: 'Emily White', age: 55, admissionDate: '2024-07-23T12:00:00Z', lastUpdated: '2024-07-23T12:00:00Z', gender: 'Female' }, status: null },
+          { id: 'b6', name: '1', patient: { id: '4567890123', name: 'Emily White', age: 55, admissionDate: '2024-07-23T12:00:00Z', lastUpdated: '2024-07-23T12:00:00Z', gender: 'Female', feeding: '' }, status: null },
           { id: 'b7', name: '2', status: null }
         ]
       }
@@ -74,7 +74,7 @@ export async function updateManagePassword(prevState: ManagePasswordState, formD
   revalidatePath('/icus/edit');
   revalidatePath('/icus');
 
-  return { };
+  return { success: 'Password updated successfully' };
 }
 
 export async function getICUs(): Promise<ICU[]> {
@@ -109,7 +109,7 @@ export async function addICU(prevState: any, formData: FormData) {
   icus.push(newICU);
   revalidatePath('/icus/edit');
   revalidatePath('/icus');
-  return { };
+  return { success: true };
 }
 
 export async function updateICU(formData: FormData) {
@@ -133,7 +133,7 @@ export async function updateICU(formData: FormData) {
   revalidatePath('/icus/edit');
   revalidatePath('/icus');
   revalidatePath(`/icus/${id}`);
-  return { };
+  return { success: true };
 }
 
 export async function deleteICU(id: string) {
@@ -146,7 +146,7 @@ export async function deleteICU(id: string) {
   icus.splice(icuIndex, 1);
   revalidatePath('/icus/edit');
   revalidatePath('/icus');
-  return { };
+  return { success: true };
 }
 
 export async function updatePatientDetails(icuId: string, bedId: string, patientData: Patient) {

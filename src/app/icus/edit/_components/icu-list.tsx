@@ -60,16 +60,14 @@ function ICUListItem({ icu }: { icu: ICU }) {
         }
     }
 
-    const handleUpdate = async (event: React.FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
+    const formAction = async (formData: FormData) => {
         const result = await updateICU(formData);
-        if (result.success) {
+        if (result?.success) {
             setIsEditOpen(false);
         } else {
              toast({
                 title: "Error",
-                description: result.error,
+                description: result?.error,
                 variant: "destructive",
             });
         }
@@ -88,7 +86,7 @@ function ICUListItem({ icu }: { icu: ICU }) {
                     <DialogTitle>Edit ICU</DialogTitle>
                     <DialogDescription>Update the details for {icu.name}. Leave password fields blank to keep them unchanged.</DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleUpdate} className="space-y-4 py-4">
+                <form action={formAction} className="space-y-4 py-4">
                     <input type="hidden" name="id" value={icu.id} />
                     <div className="space-y-2">
                         <Label htmlFor="name">ICU Name</Label>
