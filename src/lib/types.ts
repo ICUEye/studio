@@ -1,10 +1,27 @@
 
-export interface Bed {
-  id: string;
-  patient?: {
+export interface Patient {
+    id: string;
     name: string;
     age: number;
-  };
+    admissionDate?: string;
+    gender?: 'Male' | 'Female' | 'Other';
+    criticalValues?: string;
+    sofaScore?: number | string;
+    apacheScore?: number | string;
+    isolationRequired?: boolean;
+    canBeTransferred?: boolean;
+    vasopressors?: string;
+    oxygenationType?: 'Room Air' | 'Nasal Cannula' | 'High-Flow' | 'Ventilator';
+    diagnosis?: string;
+    feeding?: string;
+    anticoagulant?: string;
+    icuFellow?: string;
+    plan?: string;
+}
+
+export interface Bed {
+  id: string;
+  patient?: Patient;
 }
 
 export interface Hall {

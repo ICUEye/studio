@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSearchParams } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { PatientDetailsDialog } from './_components/patient-details-dialog';
 
 // Helper component to resolve the params promise
 function ICUPageContent({ id }: { id: string }) {
@@ -17,6 +18,7 @@ function ICUPageContent({ id }: { id: string }) {
   const [accessLevel, setAccessLevel] = useState<'none' | 'view' | 'edit'>('none');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
 
   useEffect(() => {
     async function fetchICU() {
@@ -40,6 +42,12 @@ function ICUPageContent({ id }: { id: string }) {
     }
     fetchICU();
   }, [id, searchParams]);
+
+  const handleBedClick = (bed: Bed) => {
+    if (bed.patient && accessLevel === 'edit') {
+        setSelectedBed(bed);
+    }
+  }
 
   if (loading) {
     return (
@@ -107,7 +115,15 @@ function ICUPageContent({ id }: { id: string }) {
                 <AccordionContent>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pt-4">
                     {hall.beds.map((bed: Bed) => (
-                      <Card key={bed.id} className={bed.patient ? '' : 'bg-muted/50'}>
+                      <Card 
+                        key={bed.id} 
+                        className={cn(
+                            'transition-shadow',
+                            bed.patient ? 'hover:shadow-lg' : 'bg-muted/50',
+                            bed.patient && accessLevel === 'edit' && 'cursor-pointer'
+                        )}
+                        onClick={() => handleBedClick(bed)}
+                      >
                         <CardHeader>
                           <CardTitle className="text-lg">Bed {bed.id.replace('b', '')}</CardTitle>
                         </CardHeader>
@@ -136,6 +152,17 @@ function ICUPageContent({ id }: { id: string }) {
           <Button>Manage Halls & Beds</Button>
         </div>
       }
+
+      {selectedBed && accessLevel === 'edit' && (
+        <PatientDetailsDialog
+            icuId={icu.id}
+            bed={selectedBed}
+            open={!!selectedBed}
+            onOpenChange={(open) => {
+                if(!open) setSelectedBed(null);
+            }}
+        />
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 
 'use server';
 
-import type { ICU, ManagePasswordState } from '@/lib/types';
+import type { ICU, ManagePasswordState, Patient } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
 // In-memory store to simulate a database.
@@ -16,8 +16,8 @@ const icus: ICU[] = [
             id: 'h1', 
             name: 'Hall A', 
             beds: [
-                { id: 'b1', patient: { name: 'John Doe', age: 65 } },
-                { id: 'b2', patient: { name: 'Jane Smith', age: 48 } },
+                { id: 'b1', patient: { id: 'p1', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', gender: 'Male' } },
+                { id: 'b2', patient: { id: 'p2', name: 'Jane Smith', age: 48, admissionDate: '2024-07-22T15:30:00Z', gender: 'Female' } },
                 { id: 'b3' }
             ] 
         },
@@ -25,7 +25,7 @@ const icus: ICU[] = [
             id: 'h2',
             name: 'Hall B',
             beds: [
-                { id: 'b4', patient: { name: 'Peter Jones', age: 72 } },
+                { id: 'b4', patient: { id: 'p3', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', gender: 'Male' } },
                 { id: 'b5' }
             ]
         }
@@ -41,7 +41,7 @@ const icus: ICU[] = [
         id: 'h3',
         name: 'Heart Hall',
         beds: [
-          { id: 'b6', patient: { name: 'Emily White', age: 55 } },
+          { id: 'b6', patient: { id: 'p4', name: 'Emily White', age: 55, admissionDate: '2024-07-23T12:00:00Z', gender: 'Female' } },
           { id: 'b7' }
         ]
       }
@@ -143,4 +143,21 @@ export async function deleteICU(id: string) {
   revalidatePath('/icus/edit');
   revalidatePath('/icus');
   return { success: 'ICU deleted successfully.' };
+}
+
+export async function updatePatientDetails(icuId: string, bedId: string, patientData: Patient) {
+    const icu = icus.find(i => i.id === icuId);
+    if (!icu) return { error: 'ICU not found.' };
+
+    const hall = icu.halls?.find(h => h.beds.some(b => b.id === bedId));
+    if (!hall) return { error: 'Hall not found.' };
+
+    const bed = hall.beds.find(b => b.id === bedId);
+    if (!bed) return { error: 'Bed not found.' };
+
+    bed.patient = { ...bed.patient, ...patientData };
+
+    revalidatePath(`/icus/${icuId}`);
+
+    return { success: 'Patient details updated successfully.' };
 }
