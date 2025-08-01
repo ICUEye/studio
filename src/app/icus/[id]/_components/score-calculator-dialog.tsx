@@ -68,6 +68,7 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
 
   const renderSofaCalculator = () => (
     <div className="space-y-4">
+        <DialogTitle>Simplified SOFA Score</DialogTitle>
       <div>
         <Label htmlFor="respiratory-rate">Respiratory Rate (breaths/min)</Label>
         <Input id="respiratory-rate" type="number" value={sofaState.respiratoryRate} onChange={e => setSofaState(s => ({ ...s, respiratoryRate: e.target.value }))} />
@@ -125,7 +126,7 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md md:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{scoreType === 'sofa' ? 'Simplified SOFA' : 'APACHE II'} Score Calculator</DialogTitle>
+          <DialogTitle>{scoreType === 'sofa' ? 'Simplified SOFA Score' : 'APACHE II'} Score Calculator</DialogTitle>
         </DialogHeader>
         <div className="py-4">
             {scoreType === 'sofa' ? renderSofaCalculator() : renderApacheCalculator()}
@@ -138,3 +139,5 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
     </Dialog>
   );
 }
+
+    
