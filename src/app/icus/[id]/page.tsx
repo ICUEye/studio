@@ -15,12 +15,14 @@ export default function ICUPage({ params }: { params: { id: string } }) {
   const [accessLevel, setAccessLevel] = useState<'none' | 'view' | 'edit'>('none');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const id = params.id;
 
   useEffect(() => {
     async function fetchICU() {
+      if (!id) return;
       setLoading(true);
       try {
-        const fetchedIcu = await getICUById(params.id);
+        const fetchedIcu = await getICUById(id);
         setIcu(fetchedIcu);
         const passedAccessLevel = searchParams.get('accessLevel');
         if (passedAccessLevel === 'edit' || passedAccessLevel === 'view') {
@@ -36,7 +38,7 @@ export default function ICUPage({ params }: { params: { id: string } }) {
       setLoading(false);
     }
     fetchICU();
-  }, [params.id, searchParams]);
+  }, [id, searchParams]);
 
   if (loading) {
     return (
