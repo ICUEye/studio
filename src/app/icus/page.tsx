@@ -115,10 +115,6 @@ export default function ICUsPage() {
     return (
         <div className="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-start mb-8">
-                <div>
-                    <h2 className="text-3xl font-bold tracking-tight mb-2 font-headline">ICU Dashboard</h2>
-                    <p className="text-muted-foreground">Select an ICU to view its status.</p>
-                </div>
             </div>
 
             {loading && (
