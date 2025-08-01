@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, Save } from 'lucide-react';
+import { ArrowLeft, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname } from 'next/navigation';
@@ -17,18 +17,21 @@ export default function Header() {
           <Eye className="h-8 w-8 text-primary" />
           <h1 className="text-2xl font-bold text-primary font-headline">ICU Eye</h1>
         </Link>
-        {isEditPage || isIcuPage ? (
-          <Button asChild>
-            <Link href="/icus">
-              <Save className="mr-2 h-4 w-4" />
-              Save & Close
-            </Link>
-          </Button>
-        ) : (
-          <Button asChild variant="outline">
-            <Link href="/icus/edit">Manage ICUs</Link>
-          </Button>
-        )}
+        <div className="flex-1" />
+        <div className="flex items-center gap-4">
+            {isEditPage || isIcuPage ? (
+            <Button asChild variant="ghost" size="icon">
+                <Link href="/icus">
+                <ArrowLeft />
+                <span className="sr-only">Back</span>
+                </Link>
+            </Button>
+            ) : (
+            <Button asChild variant="outline">
+                <Link href="/icus/edit">Manage ICUs</Link>
+            </Button>
+            )}
+        </div>
       </div>
     </header>
   );

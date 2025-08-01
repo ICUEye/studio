@@ -82,9 +82,6 @@ export default function ICUPage({ params }: { params: { id: string } }) {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <div className="bg-accent/20 border-l-4 border-primary p-4 rounded-lg mb-8 shadow">
-        <p className="text-lg">Access Level: <span className="capitalize font-bold text-primary">{accessLevel} Mode</span></p>
-      </div>
       <h2 className="text-4xl font-bold tracking-tight mb-6 font-headline">{icu.name}</h2>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
