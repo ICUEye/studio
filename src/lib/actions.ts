@@ -1,6 +1,7 @@
+
 'use server';
 
-import type { ICU } from '@/lib/types';
+import type { ICU, ManagePasswordState } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
 // In-memory store to simulate a database.
@@ -11,6 +12,34 @@ const icus: ICU[] = [
 ];
 
 let nextId = 4;
+let managePassword = 'me';
+
+export async function getManagePassword() {
+    // In a real app, you'd check for authorization here.
+    // This is just a placeholder.
+    return managePassword;
+}
+
+export async function checkManagePassword(password: string) {
+    return { success: password === managePassword };
+}
+
+
+export async function updateManagePassword(prevState: ManagePasswordState, formData: FormData): Promise<ManagePasswordState> {
+  const newPassword = formData.get('newPassword') as string;
+  
+  if (!newPassword) {
+    return { error: 'New password cannot be empty.' };
+  }
+  
+  managePassword = newPassword;
+
+  // Revalidate to ensure pages that might use this see the change
+  revalidatePath('/icus/edit');
+  revalidatePath('/icus');
+
+  return { success: 'Management password updated successfully.' };
+}
 
 export async function getICUs(): Promise<ICU[]> {
   await new Promise((resolve) => setTimeout(resolve, 500));

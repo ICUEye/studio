@@ -1,10 +1,64 @@
 
 'use client';
 
-import { ArrowLeft, Eye, LogOut } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import React, { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import { Input } from './ui/input';
+import { checkManagePassword } from '@/lib/actions';
+
+function ManageICUsButton() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const router = useRouter();
+
+  const handleAccess = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { success } = await checkManagePassword(password);
+    if (success) {
+      setError('');
+      setPassword('');
+      setIsOpen(false);
+      router.push('/icus/edit');
+    } else {
+      setError('Incorrect password.');
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline">Manage ICUs</Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader className="text-center items-center">
+          <div className="mx-auto bg-primary/10 rounded-full p-3 w-fit">
+            <Lock className="text-primary h-8 w-8" />
+          </div>
+          <DialogTitle className="text-2xl font-headline mt-4">Management Access</DialogTitle>
+          <DialogDescription>Enter the password to manage ICUs.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleAccess} className="space-y-4">
+          <Input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
+            autoFocus
+            aria-label="Password for management access"
+          />
+          {error && <p className="text-sm text-destructive text-center">{error}</p>}
+          <Button type="submit" className="w-full">Unlock</Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 
 export default function Header() {
   const pathname = usePathname();
@@ -35,9 +89,7 @@ export default function Header() {
                 </Link>
             </Button>
             ) : (
-            <Button asChild variant="outline">
-                <Link href="/icus/edit">Manage ICUs</Link>
-            </Button>
+                <ManageICUsButton />
             )}
         </div>
       </div>

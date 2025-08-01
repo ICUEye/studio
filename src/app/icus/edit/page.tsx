@@ -1,10 +1,9 @@
+
 import { getICUs } from '@/lib/actions';
 import { ICUList } from './_components/icu-list';
 import { AddICUForm } from './_components/add-icu-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { X } from 'lucide-react';
+import { ChangePasswordForm } from './_components/change-password-form';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +36,15 @@ export default async function EditICUsPage() {
                 </CardHeader>
                 <CardContent>
                     <ICUList icus={icus} />
+                </CardContent>
+            </Card>
+
+            <Card className="shadow-lg">
+                <CardHeader>
+                    <CardTitle className="font-headline text-2xl">System Settings</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <ChangePasswordForm />
                 </CardContent>
             </Card>
         </div>
