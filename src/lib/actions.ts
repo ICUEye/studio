@@ -14,12 +14,6 @@ const icus: ICU[] = [
 let nextId = 4;
 let managePassword = 'me';
 
-export async function getManagePassword() {
-    // In a real app, you'd check for authorization here.
-    // This is just a placeholder.
-    return managePassword;
-}
-
 export async function checkManagePassword(password: string) {
     return { success: password === managePassword };
 }
