@@ -2,12 +2,13 @@
 'use client';
 
 import { useState, useEffect, use } from 'react';
-import type { ICU } from '@/lib/types';
+import type { ICU, Hall, Bed } from '@/lib/types';
 import { getICUById } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSearchParams } from 'next/navigation';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 // Helper component to resolve the params promise
 function ICUPageContent({ id }: { id: string }) {
@@ -80,58 +81,61 @@ function ICUPageContent({ id }: { id: string }) {
       );
   }
 
+  const defaultActiveHalls = icu.halls?.map(hall => hall.id) || [];
+
   return (
     <div className="container mx-auto py-8 px-4">
       <h2 className="text-4xl font-bold tracking-tight mb-6 font-headline">{icu.name}</h2>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Card className="shadow-lg">
+      <div className="space-y-8">
+        {!icu.halls || icu.halls.length === 0 ? (
+          <Card>
             <CardHeader>
-                <CardTitle>Halls</CardTitle>
-                <CardDescription>Halls within this ICU.</CardDescription>
+              <CardTitle>No Halls</CardTitle>
             </CardHeader>
             <CardContent>
-                <p className="text-muted-foreground">Hall details will be displayed here.</p>
+              <p className="text-muted-foreground">There are no halls configured for this ICU.</p>
             </CardContent>
-        </Card>
-        <Card className="shadow-lg col-span-1 lg:col-span-2">
-            <CardHeader>
-                <CardTitle>Beds</CardTitle>
-                <CardDescription>Patient and bed assignments.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Card>
+          </Card>
+        ) : (
+          <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
+            {icu.halls.map((hall: Hall) => (
+              <AccordionItem value={hall.id} key={hall.id}>
+                <AccordionTrigger className="text-2xl font-semibold hover:no-underline">
+                  {hall.name}
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pt-4">
+                    {hall.beds.map((bed: Bed) => (
+                      <Card key={bed.id} className={bed.patient ? '' : 'bg-muted/50'}>
                         <CardHeader>
-                            <CardTitle className="text-lg">Bed 1</CardTitle>
+                          <CardTitle className="text-lg">Bed {bed.id.replace('b', '')}</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p><span className="font-semibold">Patient:</span> John Doe</p>
-                            <p><span className="font-semibold">Age:</span> 65</p>
+                          {bed.patient ? (
+                            <div>
+                              <p><span className="font-semibold">Patient:</span> {bed.patient.name}</p>
+                              <p><span className="font-semibold">Age:</span> {bed.patient.age}</p>
+                            </div>
+                          ) : (
+                            <p className="text-muted-foreground">Empty</p>
+                          )}
                         </CardContent>
-                    </Card>
-                    <Card>
-                         <CardHeader>
-                            <CardTitle className="text-lg">Bed 2</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                             <p><span className="font-semibold">Patient:</span> Jane Smith</p>
-                            <p><span className="font-semibold">Age:</span> 48</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                           <CardTitle className="text-lg">Bed 3</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                           <p className="text-muted-foreground">Empty</p>
-                        </CardContent>
-                    </Card>
-                </div>
-            </CardContent>
-             {accessLevel === 'edit' && <CardFooter><Button>Manage Beds</Button></CardFooter>}
-        </Card>
+                      </Card>
+                    ))}
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        )}
       </div>
+
+       {accessLevel === 'edit' && 
+        <div className="mt-8">
+          <Button>Manage Halls & Beds</Button>
+        </div>
+      }
     </div>
   );
 }

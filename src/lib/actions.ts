@@ -6,8 +6,47 @@ import { revalidatePath } from 'next/cache';
 
 // In-memory store to simulate a database.
 const icus: ICU[] = [
-  { id: '1', name: 'General ICU', peakPassword: 'peak', editPassword: 'edit' },
-  { id: '2', name: 'Cardiac ICU', peakPassword: 'peak', editPassword: 'edit' },
+  { 
+    id: '1', 
+    name: 'General ICU', 
+    peakPassword: 'peak', 
+    editPassword: 'edit',
+    halls: [
+        { 
+            id: 'h1', 
+            name: 'Hall A', 
+            beds: [
+                { id: 'b1', patient: { name: 'John Doe', age: 65 } },
+                { id: 'b2', patient: { name: 'Jane Smith', age: 48 } },
+                { id: 'b3' }
+            ] 
+        },
+        {
+            id: 'h2',
+            name: 'Hall B',
+            beds: [
+                { id: 'b4', patient: { name: 'Peter Jones', age: 72 } },
+                { id: 'b5' }
+            ]
+        }
+    ]
+  },
+  { 
+    id: '2', 
+    name: 'Cardiac ICU', 
+    peakPassword: 'peak', 
+    editPassword: 'edit',
+    halls: [
+      {
+        id: 'h3',
+        name: 'Heart Hall',
+        beds: [
+          { id: 'b6', patient: { name: 'Emily White', age: 55 } },
+          { id: 'b7' }
+        ]
+      }
+    ]
+  },
   { id: '3', name: 'Neurological ICU', peakPassword: 'peak', editPassword: 'edit' },
 ];
 
@@ -37,7 +76,9 @@ export async function updateManagePassword(prevState: ManagePasswordState, formD
 
 export async function getICUs(): Promise<ICU[]> {
   await new Promise((resolve) => setTimeout(resolve, 500));
-  return JSON.parse(JSON.stringify(icus));
+  // Return a deep copy to avoid mutations affecting the original data.
+  // We only need top-level info for the list.
+  return JSON.parse(JSON.stringify(icus.map(({halls, ...rest}) => rest)));
 }
 
 export async function getICUById(id: string): Promise<ICU | undefined> {
@@ -60,6 +101,7 @@ export async function addICU(prevState: any, formData: FormData) {
     name,
     peakPassword,
     editPassword,
+    halls: [],
   };
 
   icus.push(newICU);
