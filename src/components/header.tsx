@@ -67,6 +67,10 @@ export default function Header() {
   const isEditPage = pathname.startsWith('/icus/edit');
   const isIcuPage = pathname.startsWith('/icus/') && pathname.split('/').length > 2 && !isEditPage;
   const icuId = isIcuPage ? pathname.split('/')[2] : '';
+
+  const handleDialogClose = () => {
+    router.refresh();
+  }
   
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -87,7 +91,7 @@ export default function Header() {
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
                 {icuId && (
-                  <HallsBedsManagementDialog icuId={icuId}>
+                  <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose}>
                     <Button variant="ghost" size="icon">
                       <Settings />
                       <span className="sr-only">Manage Halls &amp; Beds</span>

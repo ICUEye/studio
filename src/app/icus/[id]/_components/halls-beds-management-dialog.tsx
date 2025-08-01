@@ -40,10 +40,10 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   }, [icuId, toast]);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && isOpen) {
       fetchICU();
     }
-  }, [isAuthenticated, fetchICU]);
+  }, [isAuthenticated, fetchICU, isOpen]);
 
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
