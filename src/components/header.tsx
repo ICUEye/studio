@@ -60,6 +60,65 @@ function ManageICUsButton() {
   );
 }
 
+function HallsBedsManagementButton({ icuId, onDialogClose }: { icuId: string; onDialogClose: () => void; }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [showManagementDialog, setShowManagementDialog] = useState(false);
+
+  const handleAccess = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const icu = await getICUById(icuId);
+    if (password === icu?.managementPassword) {
+      setError('');
+      setPassword('');
+      setIsOpen(false);
+      setShowManagementDialog(true);
+    } else {
+      setError('Incorrect password.');
+    }
+  };
+  
+  const handleDialogClose = () => {
+    setShowManagementDialog(false);
+    onDialogClose();
+  }
+
+  return (
+    <>
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline" size="icon">
+            <Settings className="h-4 w-4" />
+            <span className="sr-only">Manage Halls & Beds</span>
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="text-center items-center">
+            <DialogTitle className="text-2xl font-headline mt-4">Enter Password</DialogTitle>
+            <DialogDescription>
+                To manage halls & beds.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleAccess} className="space-y-4">
+            <Input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              autoFocus
+              aria-label="Password for Halls and Beds Management"
+            />
+            {error && <p className="text-sm text-destructive text-center">{error}</p>}
+            <Button type="submit" className="w-full">Access</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+      {/* This is a controlled version of the dialog, that opens after password check */}
+      {showManagementDialog && <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose} />}
+    </>
+  );
+}
 
 export default function Header() {
   const pathname = usePathname();
@@ -96,7 +155,7 @@ export default function Header() {
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
                  {accessLevel === 'edit' && icuId && (
-                   <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleManagementDialogClose} />
+                   <HallsBedsManagementButton icuId={icuId} onDialogClose={handleManagementDialogClose} />
                  )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
@@ -113,3 +172,4 @@ export default function Header() {
     </header>
   );
 }
+

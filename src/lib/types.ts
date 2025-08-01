@@ -40,6 +40,7 @@ export interface ICU {
   name: string;
   peakPassword?: string;
   editPassword?: string;
+  managementPassword?: string;
   halls?: Hall[];
 }
 
@@ -47,3 +48,4 @@ export interface ManagePasswordState {
     success?: string | null;
     error?: string | null;
 }
+

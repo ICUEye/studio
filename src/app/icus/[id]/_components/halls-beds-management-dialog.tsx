@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState, useEffect, useMemo, ChangeEvent, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
-import { getICUById, manageHallsAndBeds } from '@/lib/actions';
+import { getICUById, manageHallsAndBeds, updateICU } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -23,6 +23,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
+  const formRef = useRef<HTMLFormElement>(null);
 
   const fetchICU = useCallback(async () => {
     setLoading(true);
@@ -87,6 +88,20 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
 
   const handleUpdateBedStatus = (hallId: string, bedId: string, status: Bed['status']) => {
     handleAction('update-bed-status', { hallId, bedId, status });
+  }
+
+  const handlePasswordUpdate = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const result = await updateICU(formData);
+    toast({
+        title: result.success ? "Success" : "Error",
+        description: result.success || result.error,
+        variant: result.success ? "default" : "destructive",
+    });
+    if (result.success) {
+        formRef.current?.reset();
+    }
   }
 
   return (
@@ -188,6 +203,17 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
                         </AccordionItem>
                     ))}
                 </Accordion>
+                 <div className="space-y-4 pt-4 border-t">
+                    <h3 className="font-semibold text-lg">Settings</h3>
+                     <form ref={formRef} onSubmit={handlePasswordUpdate} className="space-y-2 max-w-sm">
+                        <input type="hidden" name="id" value={icuId} />
+                        <Label htmlFor="managementPassword">Management Password</Label>
+                        <div className="flex gap-2">
+                           <Input id="managementPassword" name="managementPassword" type="password" placeholder="New management password" />
+                           <Button type="submit">Save Password</Button>
+                        </div>
+                    </form>
+                </div>
             </div>
             <DialogFooter>
                 <DialogClose asChild>
@@ -200,3 +226,4 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
     </Dialog>
   );
 }
+

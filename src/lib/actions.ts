@@ -11,6 +11,7 @@ const icus: ICU[] = [
     name: 'General ICU', 
     peakPassword: 'peak', 
     editPassword: 'edit',
+    managementPassword: 'Saja',
     halls: [
         { 
             id: 'h1', 
@@ -36,6 +37,7 @@ const icus: ICU[] = [
     name: 'Cardiac ICU', 
     peakPassword: 'peak', 
     editPassword: 'edit',
+    managementPassword: 'Saja',
     halls: [
       {
         id: 'h3',
@@ -47,7 +49,7 @@ const icus: ICU[] = [
       }
     ]
   },
-  { id: '3', name: 'Neurological ICU', peakPassword: 'peak', editPassword: 'edit', halls: [] },
+  { id: '3', name: 'Neurological ICU', peakPassword: 'peak', editPassword: 'edit', managementPassword: 'Saja', halls: [] },
 ];
 
 let nextId = 4;
@@ -101,6 +103,7 @@ export async function addICU(prevState: any, formData: FormData) {
     name,
     peakPassword,
     editPassword,
+    managementPassword: 'Saja',
     halls: [],
   };
 
@@ -115,6 +118,7 @@ export async function updateICU(formData: FormData) {
   const name = formData.get('name') as string;
   const peakPassword = formData.get('peakPassword') as string;
   const editPassword = formData.get('editPassword') as string;
+  const managementPassword = formData.get('managementPassword') as string;
 
   const icuIndex = icus.findIndex((icu) => icu.id === id);
 
@@ -125,6 +129,7 @@ export async function updateICU(formData: FormData) {
   if (name) icus[icuIndex].name = name;
   if (peakPassword) icus[icuIndex].peakPassword = peakPassword;
   if (editPassword) icus[icuIndex].editPassword = editPassword;
+  if (managementPassword) icus[icuIndex].managementPassword = managementPassword;
   
   revalidatePath('/icus/edit');
   revalidatePath('/icus');
@@ -263,3 +268,4 @@ export async function manageHallsAndBeds(
     
     return { error: 'Invalid action.' };
 }
+
