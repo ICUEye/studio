@@ -201,6 +201,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                   {bed.patient && <span className="font-normal text-base">{bed.patient.name}</span>}
                                 </CardTitle>
                            </div>
+                           {bed.patient && bed.patient.id && <p className="text-sm text-muted-foreground -mt-1">ID: {bed.patient.id}</p>}
                            {bed.patient && <PatientStatusIcons patient={bed.patient} />}
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between', bed.status && 'pl-10')}>
