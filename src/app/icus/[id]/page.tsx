@@ -9,8 +9,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSearchParams } from 'next/navigation';
 
-export default function ICUPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
-  const { id } = use(paramsPromise);
+// Helper component to resolve the params promise
+function ICUPageContent({ id }: { id: string }) {
   const searchParams = useSearchParams();
   const [icu, setIcu] = useState<ICU | null | undefined>(undefined);
   const [accessLevel, setAccessLevel] = useState<'none' | 'view' | 'edit'>('none');
@@ -108,4 +108,9 @@ export default function ICUPage({ params: paramsPromise }: { params: Promise<{ i
       </div>
     </div>
   );
+}
+
+export default function ICUPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  return <ICUPageContent id={id} />;
 }
