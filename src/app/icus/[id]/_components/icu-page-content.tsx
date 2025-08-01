@@ -127,14 +127,15 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 <CardTitle className="text-lg">{bed.name || `Bed ${bed.id}`}</CardTitle>
                            </div>
                         </CardHeader>
-                        <CardContent className={cn('flex-grow flex flex-col justify-center', bed.status && 'pl-10')}>
+                        <CardContent className={cn('flex-grow flex flex-col justify-between', bed.status && 'pl-10')}>
                           {bed.patient ? (
                             <div>
                               <p><span className="font-semibold">Patient:</span> {bed.patient.name}</p>
                               <p><span className="font-semibold">Age:</span> {bed.patient.age}</p>
                             </div>
                           ) : (
-                             <div className="space-y-2">
+                             <div className="flex flex-col items-center justify-center h-full">
+                                <p className="text-muted-foreground font-semibold mb-4">Empty Bed</p>
                                 {accessLevel === 'edit' ? (
                                   <div className="space-y-2" onClick={(e) => e.stopPropagation()}>
                                     <div className="flex items-center space-x-2">
