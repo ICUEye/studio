@@ -230,7 +230,7 @@ export function PatientDetailsDialog({
                         </div>
                         <div className="flex items-center space-x-2">
                             <Checkbox id="transfer" checked={patient.canBeTransferred} onCheckedChange={(checked) => handleCheckboxChange('canBeTransferred', !!checked)} />
-                            <Label htmlFor="transfer">Can be Transferred</Label>
+                            <Label htmlFor="transfer">Can be Transfer</Label>
                         </div>
                     </div>
 

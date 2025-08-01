@@ -60,7 +60,7 @@ const PatientStatusIcons = ({ patient }: { patient: Patient }) => {
         { condition: patient.isolationRequired, icon: Biohazard, tooltip: 'Isolation Required', color: 'text-yellow-500' },
         { condition: needsUpdate, icon: Clock, tooltip: 'Details not updated in 24 hours', color: 'text-red-500' },
         { condition: onVentilatorLong, icon: AirVent, tooltip: 'On ventilator for long time', color: 'text-purple-500' },
-        { condition: patient.canBeTransferred, icon: ArrowRightLeft, tooltip: 'Can be transferred', color: 'text-green-500' },
+        { condition: patient.canBeTransferred, icon: ArrowRightLeft, tooltip: 'Can be Transfer', color: 'text-green-500' },
     ].filter(item => item.condition), [patient, needsUpdate, onVentilatorLong]);
 
     if (icons.length === 0) return null;
