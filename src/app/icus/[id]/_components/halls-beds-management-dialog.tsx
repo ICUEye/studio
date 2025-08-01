@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo, ChangeEvent } from 'react';
@@ -19,6 +20,8 @@ export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
   const [newHallName, setNewHallName] = useState('');
   const [editingHallId, setEditingHallId] = useState<string | null>(null);
   const [editingHallName, setEditingHallName] = useState('');
+  const [editingBedId, setEditingBedId] = useState<string | null>(null);
+  const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -39,7 +42,7 @@ export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
   
   const defaultActiveHalls = useMemo(() => icu?.halls?.map(hall => hall.id) || [], [icu]);
 
-  const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status', payload: any) => {
+  const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed', payload: any) => {
     setLoading(true);
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
@@ -64,6 +67,14 @@ export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
       handleAction('rename-hall', { hallId, newName: editingHallName.trim() });
       setEditingHallId(null);
       setEditingHallName('');
+    }
+  }
+
+  const handleRenameBed = (hallId: string, bedId: string) => {
+    if (editingBedName.trim()) {
+      handleAction('rename-bed', { hallId, bedId, newName: editingBedName.trim() });
+      setEditingBedId(null);
+      setEditingBedName('');
     }
   }
 
@@ -121,10 +132,23 @@ export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
                             <AccordionContent className="space-y-4 pt-4">
                                 <h4 className="font-semibold">Beds</h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                                    {hall.beds.map((bed, index) => (
+                                    {hall.beds.map((bed) => (
                                         <div key={bed.id} className="border p-4 rounded-lg flex flex-col justify-between gap-2">
-                                            <div className="flex justify-between items-center">
-                                                <p className="font-semibold">Bed {index + 1}</p>
+                                            <div className="flex justify-between items-start gap-2">
+                                                {editingBedId === bed.id ? (
+                                                     <div className="flex items-center gap-2 flex-grow">
+                                                        <Input value={editingBedName} onChange={e => setEditingBedName(e.target.value)} className="h-8"/>
+                                                        <Button size="icon" className="h-8 w-8" onClick={() => handleRenameBed(hall.id, bed.id)}><Save className="h-4 w-4"/></Button>
+                                                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingBedId(null)}><X className="h-4 w-4"/></Button>
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex items-center gap-2">
+                                                        <p className="font-semibold">{bed.name || `Bed ${bed.id}`}</p>
+                                                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
+                                                            <Edit className="h-4 w-4" />
+                                                        </Button>
+                                                    </div>
+                                                )}
                                                 <Button size="sm" variant="destructive" onClick={() => handleAction('delete-bed', { hallId: hall.id, bedId: bed.id })}>
                                                     <Trash2 className="h-4 w-4" />
                                                 </Button>

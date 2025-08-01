@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useEffect, use } from 'react';
+import { useState, useEffect } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { getICUById } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -47,6 +48,21 @@ function ICUPageContent({ id }: { id: string }) {
   const handleBedClick = (bed: Bed) => {
     if (bed.patient && accessLevel === 'edit') {
         setSelectedBed(bed);
+    }
+  }
+  
+  const handleDialogChange = async (open: boolean) => {
+    if (!open) {
+      setSelectedBed(null);
+      // Refetch data when dialog closes to see updates
+      setLoading(true);
+      try {
+        const fetchedIcu = await getICUById(id);
+        setIcu(fetchedIcu);
+      } catch (e) {
+        setError('Failed to refresh ICU data.');
+      }
+      setLoading(false);
     }
   }
 
@@ -114,7 +130,7 @@ function ICUPageContent({ id }: { id: string }) {
                 </AccordionTrigger>
                 <AccordionContent>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pt-4">
-                    {hall.beds.map((bed: Bed, index: number) => (
+                    {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
                         className={cn(
@@ -137,7 +153,7 @@ function ICUPageContent({ id }: { id: string }) {
                         )}
                         <CardHeader className={cn(bed.status && 'pl-10')}>
                            <div className="flex justify-between items-start">
-                                <CardTitle className="text-lg">Bed {index + 1}</CardTitle>
+                                <CardTitle className="text-lg">{bed.name || `Bed ${bed.id}`}</CardTitle>
                            </div>
                         </CardHeader>
                         <CardContent className={cn(bed.status && 'pl-10')}>
@@ -165,9 +181,7 @@ function ICUPageContent({ id }: { id: string }) {
             icuId={icu.id}
             bed={selectedBed}
             open={!!selectedBed}
-            onOpenChange={(open) => {
-                if(!open) setSelectedBed(null);
-            }}
+            onOpenChange={handleDialogChange}
         />
       )}
     </div>
@@ -176,5 +190,7 @@ function ICUPageContent({ id }: { id: string }) {
 
 export default function ICUPage({ params }: { params: { id: string } }) {
   const { id } = params;
-  return <ICUPageContent id={id} />;
+  return (
+      <ICUPageContent id={id} />
+  );
 }
