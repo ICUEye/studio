@@ -136,7 +136,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                             </div>
                           ) : (
                              <div className="flex flex-col items-center justify-between h-full">
-                                <p className="text-muted-foreground font-semibold mb-2">Empty Bed</p>
+                                { !bed.isBooked && !bed.isUnavailable && <p className="text-muted-foreground font-semibold mb-2">Empty Bed</p> }
                                 {accessLevel === 'edit' ? (
                                   <div className="space-y-2 py-4" onClick={(e) => e.stopPropagation()}>
                                     <div className="flex items-center space-x-2">
