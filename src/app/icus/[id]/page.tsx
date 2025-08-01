@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, use } from 'react';
@@ -147,12 +146,6 @@ function ICUPageContent({ id }: { id: string }) {
           </Accordion>
         )}
       </div>
-
-       {accessLevel === 'edit' && 
-        <div className="mt-8">
-          <Button>Manage Halls & Beds</Button>
-        </div>
-      }
 
       {selectedBed && accessLevel === 'edit' && (
         <PatientDetailsDialog

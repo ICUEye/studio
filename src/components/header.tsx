@@ -1,10 +1,9 @@
-
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input } from './ui/input';
@@ -62,8 +61,10 @@ function ManageICUsButton() {
 
 export default function Header() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const isEditPage = pathname.startsWith('/icus/edit');
   const isIcuPage = pathname.startsWith('/icus/') && pathname.split('/').length > 2 && pathname !== '/icus/edit';
+  const accessLevel = searchParams.get('accessLevel');
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -82,12 +83,20 @@ export default function Header() {
                 </Link>
             </Button>
             ) : isIcuPage ? (
-             <Button asChild variant="ghost" size="icon">
-                <Link href="/icus">
-                    <LogOut />
-                    <span className="sr-only">Logout</span>
-                </Link>
-            </Button>
+            <div className="flex items-center gap-2">
+                 {accessLevel === 'edit' && (
+                    <Button variant="outline">
+                        <Settings className="mr-2 h-4 w-4" />
+                        Manage Halls & Beds
+                    </Button>
+                )}
+                 <Button asChild variant="ghost" size="icon">
+                    <Link href="/icus">
+                        <LogOut />
+                        <span className="sr-only">Logout</span>
+                    </Link>
+                </Button>
+            </div>
             ) : (
                 <ManageICUsButton />
             )}
