@@ -8,18 +8,11 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft } from 'lucide-react';
+import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-
-const VIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-v">
-        <path d="M6 3v11.75a4.25 4.25 0 0 0 8.5 0V3"/>
-        <path d="M18.5 3v11.75a4.25 4.25 0 0 1-8.5 0V3"/>
-    </svg>
-);
 
 const NoAnticoagulantIcon = () => (
     <div className="relative">
@@ -62,7 +55,7 @@ const PatientStatusIcons = ({ patient }: { patient: Patient }) => {
         { condition: !patient.anticoagulant, icon: NoAnticoagulantIcon, tooltip: 'Not on Anticoagulant', color: 'text-blue-500' },
         { condition: patient.isolationRequired, icon: Biohazard, tooltip: 'Isolation Required', color: 'text-yellow-500' },
         { condition: needsUpdate, icon: Clock, tooltip: 'Details not updated in 24 hours', color: 'text-red-500' },
-        { condition: onVentilatorLong, icon: VIcon, tooltip: 'On ventilator for long time', color: 'text-purple-500' },
+        { condition: onVentilatorLong, icon: AirVent, tooltip: 'On ventilator for long time', color: 'text-purple-500' },
         { condition: patient.canBeTransferred, icon: ArrowRightLeft, tooltip: 'Can be transferred', color: 'text-green-500' },
     ].filter(item => item.condition), [patient, needsUpdate, onVentilatorLong]);
 
