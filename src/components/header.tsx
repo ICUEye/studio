@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input } from './ui/input';
 import { checkManagePassword } from '@/lib/actions';
+import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
 
 function ManageICUsButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -62,8 +63,11 @@ function ManageICUsButton() {
 export default function Header() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const router = useRouter();
+
   const isEditPage = pathname.startsWith('/icus/edit');
   const isIcuPage = pathname.startsWith('/icus/') && pathname.split('/').length > 2 && pathname !== '/icus/edit';
+  const icuId = isIcuPage ? pathname.split('/')[2] : null;
   const accessLevel = searchParams.get('accessLevel');
 
   return (
@@ -76,20 +80,17 @@ export default function Header() {
         <div className="flex-1" />
         <div className="flex items-center gap-4">
             {isEditPage ? (
-            <Button asChild variant="ghost" size="icon">
+            <Button asChild variant="ghost" size="icon" onClick={() => router.back()}>
                 <Link href="/icus">
-                <ArrowLeft />
-                <span className="sr-only">Back</span>
+                    <ArrowLeft />
+                    <span className="sr-only">Back</span>
                 </Link>
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
-                 {accessLevel === 'edit' && (
-                    <Button variant="outline">
-                        <Settings className="mr-2 h-4 w-4" />
-                        Manage Halls & Beds
-                    </Button>
-                )}
+                 {accessLevel === 'edit' && icuId && (
+                   <HallsBedsManagementDialog icuId={icuId} />
+                 )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
                         <LogOut />

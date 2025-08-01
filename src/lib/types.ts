@@ -22,6 +22,7 @@ export interface Patient {
 export interface Bed {
   id: string;
   patient?: Patient;
+  status?: 'Isolation' | 'CPR' | null;
 }
 
 export interface Hall {

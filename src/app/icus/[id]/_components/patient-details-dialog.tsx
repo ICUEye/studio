@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Bed, Patient } from '@/lib/types';
@@ -21,7 +20,7 @@ import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { updatePatientDetails } from '@/lib/actions';
 
@@ -42,12 +41,15 @@ export function PatientDetailsDialog({
   );
   const { toast } = useToast();
 
+  useEffect(() => {
+    setPatient(bed.patient);
+    setAdmissionDate(bed.patient?.admissionDate ? new Date(bed.patient.admissionDate) : undefined);
+  }, [bed]);
+
   if (!patient) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Here you would typically use a server action to save the data
-    console.log('Saving patient data:', { icuId, bedId: bed.id, patient, admissionDate });
     const result = await updatePatientDetails(icuId, bed.id, {
         ...patient,
         admissionDate: admissionDate?.toISOString(),
@@ -208,4 +210,3 @@ export function PatientDetailsDialog({
     </Dialog>
   );
 }
-

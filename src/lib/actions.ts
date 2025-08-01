@@ -1,7 +1,7 @@
 
 'use server';
 
-import type { ICU, ManagePasswordState, Patient } from '@/lib/types';
+import type { ICU, ManagePasswordState, Patient, Hall, Bed } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
 // In-memory store to simulate a database.
@@ -16,17 +16,17 @@ const icus: ICU[] = [
             id: 'h1', 
             name: 'Hall A', 
             beds: [
-                { id: 'b1', patient: { id: 'p1', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', gender: 'Male' } },
-                { id: 'b2', patient: { id: 'p2', name: 'Jane Smith', age: 48, admissionDate: '2024-07-22T15:30:00Z', gender: 'Female' } },
-                { id: 'b3' }
+                { id: 'b1', patient: { id: 'p1', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', gender: 'Male' }, status: 'Isolation' },
+                { id: 'b2', patient: { id: 'p2', name: 'Jane Smith', age: 48, admissionDate: '2024-07-22T15:30:00Z', gender: 'Female' }, status: 'CPR' },
+                { id: 'b3', status: null }
             ] 
         },
         {
             id: 'h2',
             name: 'Hall B',
             beds: [
-                { id: 'b4', patient: { id: 'p3', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', gender: 'Male' } },
-                { id: 'b5' }
+                { id: 'b4', patient: { id: 'p3', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', gender: 'Male' }, status: null },
+                { id: 'b5', status: null }
             ]
         }
     ]
@@ -41,16 +41,18 @@ const icus: ICU[] = [
         id: 'h3',
         name: 'Heart Hall',
         beds: [
-          { id: 'b6', patient: { id: 'p4', name: 'Emily White', age: 55, admissionDate: '2024-07-23T12:00:00Z', gender: 'Female' } },
-          { id: 'b7' }
+          { id: 'b6', patient: { id: 'p4', name: 'Emily White', age: 55, admissionDate: '2024-07-23T12:00:00Z', gender: 'Female' }, status: null },
+          { id: 'b7', status: null }
         ]
       }
     ]
   },
-  { id: '3', name: 'Neurological ICU', peakPassword: 'peak', editPassword: 'edit' },
+  { id: '3', name: 'Neurological ICU', peakPassword: 'peak', editPassword: 'edit', halls: [] },
 ];
 
 let nextId = 4;
+let nextHallId = 4;
+let nextBedId = 8;
 let managePassword = 'me';
 
 export async function checkManagePassword(password: string) {
@@ -76,8 +78,6 @@ export async function updateManagePassword(prevState: ManagePasswordState, formD
 
 export async function getICUs(): Promise<ICU[]> {
   await new Promise((resolve) => setTimeout(resolve, 500));
-  // Return a deep copy to avoid mutations affecting the original data.
-  // We only need top-level info for the list.
   return JSON.parse(JSON.stringify(icus.map(({halls, ...rest}) => rest)));
 }
 
@@ -160,4 +160,63 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
     revalidatePath(`/icus/${icuId}`);
 
     return { success: 'Patient details updated successfully.' };
+}
+
+export async function manageHallsAndBeds(icuId: string, action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status', payload: any) {
+    const icu = icus.find(i => i.id === icuId);
+    if (!icu) return { error: 'ICU not found.' };
+    if (!icu.halls) icu.halls = [];
+
+    switch(action) {
+        case 'add-hall':
+            const newHall: Hall = { id: `h${nextHallId++}`, name: payload.name, beds: [] };
+            icu.halls.push(newHall);
+            revalidatePath(`/icus/${icuId}`);
+            return { success: 'Hall added successfully.' };
+
+        case 'delete-hall':
+            icu.halls = icu.halls.filter(h => h.id !== payload.hallId);
+            revalidatePath(`/icus/${icuId}`);
+            return { success: 'Hall deleted successfully.' };
+
+        case 'rename-hall':
+            const hallToRename = icu.halls.find(h => h.id === payload.hallId);
+            if (hallToRename) hallToRename.name = payload.newName;
+            revalidatePath(`/icus/${icuId}`);
+            return { success: 'Hall renamed successfully.' };
+
+        case 'add-bed':
+            const hallForNewBed = icu.halls.find(h => h.id === payload.hallId);
+            if (hallForNewBed) {
+                const newBed: Bed = { id: `b${nextBedId++}`, status: null };
+                hallForNewBed.beds.push(newBed);
+                revalidatePath(`/icus/${icuId}`);
+                return { success: 'Bed added successfully.' };
+            }
+            return { error: 'Hall not found.' };
+            
+        case 'delete-bed':
+             const hallForBedDeletion = icu.halls.find(h => h.id === payload.hallId);
+             if (hallForBedDeletion) {
+                hallForBedDeletion.beds = hallForBedDeletion.beds.filter(b => b.id !== payload.bedId);
+                revalidatePath(`/icus/${icuId}`);
+                return { success: 'Bed deleted successfully.' };
+            }
+            return { error: 'Hall not found.' };
+
+        case 'update-bed-status':
+            const hallForBedStatus = icu.halls.find(h => h.id === payload.hallId);
+            if (hallForBedStatus) {
+                const bedToUpdate = hallForBedStatus.beds.find(b => b.id === payload.bedId);
+                if (bedToUpdate) {
+                    bedToUpdate.status = payload.status;
+                    revalidatePath(`/icus/${icuId}`);
+                    return { success: 'Bed status updated.' };
+                }
+                return { error: 'Bed not found.' };
+            }
+            return { error: 'Hall not found.' };
+    }
+    
+    return { error: 'Invalid action.' };
 }

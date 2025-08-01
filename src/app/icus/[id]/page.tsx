@@ -3,13 +3,14 @@
 import { useState, useEffect, use } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { getICUById } from '@/lib/actions';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSearchParams } from 'next/navigation';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './_components/patient-details-dialog';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
+
 
 // Helper component to resolve the params promise
 function ICUPageContent({ id }: { id: string }) {
@@ -82,7 +83,6 @@ function ICUPageContent({ id }: { id: string }) {
           <Card className="w-full max-w-md shadow-2xl">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl font-headline mt-4">Access Denied</CardTitle>
-              <CardDescription>Please access this ICU through the main dashboard.</CardDescription>
             </CardHeader>
           </Card>
         </div>
@@ -118,14 +118,24 @@ function ICUPageContent({ id }: { id: string }) {
                       <Card 
                         key={bed.id} 
                         className={cn(
-                            'transition-shadow',
+                            'transition-shadow relative',
                             bed.patient ? 'hover:shadow-lg' : 'bg-muted/50',
                             bed.patient && accessLevel === 'edit' && 'cursor-pointer'
                         )}
                         onClick={() => handleBedClick(bed)}
                       >
+                         {bed.status && (
+                            <div className={cn(
+                                'absolute left-0 top-0 bottom-0 w-1.5 rounded-l-lg',
+                                bed.status === 'Isolation' && 'bg-green-500',
+                                bed.status === 'CPR' && 'bg-red-500'
+                            )}></div>
+                        )}
                         <CardHeader>
-                          <CardTitle className="text-lg">Bed {bed.id.replace('b', '')}</CardTitle>
+                           <div className="flex justify-between items-start">
+                                <CardTitle className="text-lg">Bed {bed.id.replace('b', '')}</CardTitle>
+                                {bed.status && <Badge variant={bed.status === 'CPR' ? 'destructive' : 'secondary'}>{bed.status}</Badge>}
+                           </div>
                         </CardHeader>
                         <CardContent>
                           {bed.patient ? (
@@ -161,7 +171,7 @@ function ICUPageContent({ id }: { id: string }) {
   );
 }
 
-export default function ICUPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function ICUPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   return <ICUPageContent id={id} />;
 }
