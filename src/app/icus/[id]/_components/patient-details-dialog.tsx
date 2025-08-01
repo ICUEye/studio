@@ -61,7 +61,7 @@ export function PatientDetailsDialog({
 }) {
   const [patient, setPatient] = useState<Patient>(() => getInitialPatientState(bed.patient));
   const [admissionDate, setAdmissionDate] = useState<Date | undefined>(
-    patient?.admissionDate ? new Date(patient.admissionDate) : undefined
+    patient?.admissionDate ? new Date(patient.admissionDate) : new Date()
   );
   const { toast } = useToast();
   const isNewPatient = !bed.patient?.id;
@@ -78,10 +78,10 @@ export function PatientDetailsDialog({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!patient.name || !patient.id) {
+    if (!patient.name || !patient.id || !admissionDate || !patient.diagnosis || !patient.age || !patient.gender || !patient.icuFellow) {
         toast({
             title: "Error",
-            description: "Patient name and ID are required.",
+            description: "Patient Name, ID, Admission Date, Diagnosis, Age, Gender, and ICU Fellow are required.",
             variant: "destructive",
         });
         return;
@@ -209,11 +209,11 @@ export function PatientDetailsDialog({
                         </div>
                         <div>
                             <Label htmlFor="age">Age</Label>
-                            <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} />
+                            <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required />
                         </div>
                         <div>
                             <Label htmlFor="gender">Gender</Label>
-                            <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)}>
+                            <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required>
                                 <SelectTrigger id="gender">
                                     <SelectValue placeholder="Select gender" />
                                 </SelectTrigger>
@@ -286,15 +286,15 @@ export function PatientDetailsDialog({
                         </div>
                         <div>
                             <Label htmlFor="diagnosis">Diagnosis</Label>
-                            <Textarea id="diagnosis" value={patient.diagnosis || ''} onChange={(e) => handleChange('diagnosis', e.target.value)} className="min-h-[80px]" />
+                            <Textarea id="diagnosis" value={patient.diagnosis || ''} onChange={(e) => handleChange('diagnosis', e.target.value)} className="min-h-[80px]" required />
                         </div>
                         <div>
                             <Label htmlFor="plan">Plan</Label>
                             <Textarea id="plan" value={patient.plan || ''} onChange={(e) => handleChange('plan', e.target.value)} className="min-h-[80px]" />
                         </div>
                         <div>
-                            <Label htmlFor="icu-fellow">ICU Fellow</Label>
-                            <Input id="icu-fellow" value={patient.icuFellow || ''} onChange={(e) => handleChange('icuFellow', e.target.value)} />
+                            <Label htmlFor="icu-fellow">Dr. ICU Fellow</Label>
+                            <Input id="icu-fellow" value={patient.icuFellow || ''} onChange={(e) => handleChange('icuFellow', e.target.value)} required />
                         </div>
                     </div>
                 </div>
