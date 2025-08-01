@@ -70,14 +70,12 @@ function ICUListItem({ icu }: { icu: ICU }) {
     }
 
   return (
-    <div className="border rounded-lg p-3 flex items-center justify-between hover:bg-muted/50 transition-colors">
-      <div>
-        <p className="font-semibold">{icu.name}</p>
-      </div>
-      <div className="flex gap-2">
+    <div className="border rounded-lg p-2 flex items-center justify-between hover:bg-muted/50 transition-colors">
+      <p className="font-semibold">{icu.name}</p>
+      <div className="flex gap-1">
         <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
             <DialogTrigger asChild>
-                <Button variant="outline" size="sm"><Pencil className="mr-2 h-4 w-4" /> Edit</Button>
+                <Button variant="outline" size="sm"><Pencil className="mr-1 h-3 w-3" /> Edit</Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
@@ -110,7 +108,7 @@ function ICUListItem({ icu }: { icu: ICU }) {
         
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="destructive" size="sm"><Trash2 className="mr-2 h-4 w-4" /> Delete</Button>
+            <Button variant="destructive" size="sm"><Trash2 className="mr-1 h-3 w-3" /> Delete</Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
