@@ -1,7 +1,6 @@
-
 'use client';
 
-import { Eye, X } from 'lucide-react';
+import { Eye, Save } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname } from 'next/navigation';
@@ -21,8 +20,8 @@ export default function Header() {
         {isEditPage || isIcuPage ? (
           <Button asChild>
             <Link href="/icus">
-              <X className="mr-2 h-4 w-4" />
-              Close
+              <Save className="mr-2 h-4 w-4" />
+              Save & Close
             </Link>
           </Button>
         ) : (
