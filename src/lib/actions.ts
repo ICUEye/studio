@@ -159,11 +159,6 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
     const bed = hall.beds.find(b => b.id === bedId);
     if (!bed) return { error: 'Bed not found.' };
 
-    const isNew = !bed.patient?.id;
-    if (isNew) {
-        patientData.id = Math.floor(1000000000 + Math.random() * 9000000000).toString();
-    }
-
     bed.patient = { ...bed.patient, ...patientData, lastUpdated: new Date().toISOString() };
     bed.isBooked = false; // When patient is added, it's no longer booked
     bed.isUnavailable = false; // Or unavailable
@@ -267,4 +262,5 @@ export async function manageHallsAndBeds(
     
     return { error: 'Invalid action.' };
 }
+
 

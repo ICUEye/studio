@@ -75,10 +75,10 @@ export function PatientDetailsDialog({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!patient.name) {
+    if (!patient.name || !patient.id) {
         toast({
             title: "Error",
-            description: "Patient name is required.",
+            description: "Patient name and ID are required.",
             variant: "destructive",
         });
         return;
@@ -129,7 +129,7 @@ export function PatientDetailsDialog({
                     </div>
                      <div>
                         <Label htmlFor="patient-id">Patient ID</Label>
-                        <Input id="patient-id" value={patient.id || ''} onChange={(e) => handleChange('id', e.target.value)} />
+                        <Input id="patient-id" value={patient.id || ''} onChange={(e) => handleChange('id', e.target.value)} required />
                     </div>
                      <div>
                         <Label htmlFor="admission-date">Admission Date</Label>
