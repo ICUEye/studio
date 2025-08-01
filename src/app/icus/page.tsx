@@ -65,9 +65,6 @@ function ICUDashboard({ icus }: { icus: ICU[] }) {
                             <CardHeader>
                                 <CardTitle>{icu.name}</CardTitle>
                             </CardHeader>
-                            <CardContent>
-                                <p className="text-sm text-muted-foreground">Click to access.</p>
-                            </CardContent>
                         </Card>
                     </DialogTrigger>
                 ))}
