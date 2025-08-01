@@ -114,7 +114,7 @@ function ICUPageContent({ id }: { id: string }) {
                 </AccordionTrigger>
                 <AccordionContent>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pt-4">
-                    {hall.beds.map((bed: Bed) => (
+                    {hall.beds.map((bed: Bed, index: number) => (
                       <Card 
                         key={bed.id} 
                         className={cn(
@@ -137,7 +137,7 @@ function ICUPageContent({ id }: { id: string }) {
                         )}
                         <CardHeader className={cn(bed.status && 'pl-10')}>
                            <div className="flex justify-between items-start">
-                                <CardTitle className="text-lg">Bed {bed.id.replace('b', '')}</CardTitle>
+                                <CardTitle className="text-lg">Bed {index + 1}</CardTitle>
                            </div>
                         </CardHeader>
                         <CardContent className={cn(bed.status && 'pl-10')}>

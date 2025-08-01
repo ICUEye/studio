@@ -40,6 +40,7 @@ export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
   const defaultActiveHalls = useMemo(() => icu?.halls?.map(hall => hall.id) || [], [icu]);
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status', payload: any) => {
+    setLoading(true);
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
       toast({ title: 'Success', description: result.success });
@@ -48,6 +49,7 @@ export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
     }
+    setLoading(false);
   };
 
   const handleAddHall = () => {
@@ -119,11 +121,11 @@ export function HallsBedsManagementDialog({ icuId }: { icuId: string }) {
                             <AccordionContent className="space-y-4 pt-4">
                                 <h4 className="font-semibold">Beds</h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                                    {hall.beds.map(bed => (
+                                    {hall.beds.map((bed, index) => (
                                         <div key={bed.id} className="border p-4 rounded-lg flex flex-col justify-between gap-2">
                                             <div className="flex justify-between items-center">
-                                                <p className="font-semibold">Bed {bed.id.replace('b', '')}</p>
-                                                <Button size="sm" variant="destructive-outline" onClick={() => handleAction('delete-bed', { hallId: hall.id, bedId: bed.id })}>
+                                                <p className="font-semibold">Bed {index + 1}</p>
+                                                <Button size="sm" variant="destructive" onClick={() => handleAction('delete-bed', { hallId: hall.id, bedId: bed.id })}>
                                                     <Trash2 className="h-4 w-4" />
                                                 </Button>
                                             </div>

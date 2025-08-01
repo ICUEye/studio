@@ -181,9 +181,12 @@ export async function manageHallsAndBeds(icuId: string, action: 'add-hall' | 'de
 
         case 'rename-hall':
             const hallToRename = icu.halls.find(h => h.id === payload.hallId);
-            if (hallToRename) hallToRename.name = payload.newName;
-            revalidatePath(`/icus/${icuId}`);
-            return { success: 'Hall renamed successfully.' };
+            if (hallToRename) {
+                hallToRename.name = payload.newName;
+                revalidatePath(`/icus/${icuId}`);
+                return { success: 'Hall renamed successfully.' };
+            }
+            return { error: 'Hall not found.' };
 
         case 'add-bed':
             const hallForNewBed = icu.halls.find(h => h.id === payload.hallId);
