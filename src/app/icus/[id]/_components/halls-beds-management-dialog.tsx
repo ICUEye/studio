@@ -115,6 +115,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
     const formData = new FormData(event.currentTarget);
     const result = await updateICU(formData);
     if (result.success) {
+        toast({ title: "Success", description: "Password updated successfully." });
         formRef.current?.reset();
     } else {
         toast({
@@ -178,19 +179,18 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
                         <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
                             {icu?.halls?.map((hall) => (
                                 <AccordionItem value={hall.id} key={hall.id}>
-                                    <div className="flex justify-between items-center py-4">
+                                    <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-4">
+                                        <span>{hall.name}</span>
+                                    </AccordionTrigger>
+                                    <div className="flex justify-between items-center py-4 -mt-16 pr-4">
                                     {editingHallId === hall.id ? (
-                                        <div className="flex items-center gap-2 flex-grow">
+                                        <div className="flex items-center gap-2 flex-grow ml-4">
                                             <Input value={editingHallName} onChange={e => setEditingHallName(e.target.value)} className="h-8"/>
                                             <Button size="icon" className="h-8 w-8" onClick={() => handleRenameHall(hall.id)}><Save className="h-4 w-4"/></Button>
                                             <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingHallId(null)}><X className="h-4 w-4"/></Button>
                                         </div>
                                     ) : (
-                                        <>
-                                        <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-0">
-                                            <span>{hall.name}</span>
-                                        </AccordionTrigger>
-                                        <div className="flex items-center gap-2 ml-4">
+                                        <div className="flex items-center gap-2 ml-auto">
                                             <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingHallId(hall.id); setEditingHallName(hall.name);}}>
                                                 <Edit className="h-4 w-4" />
                                             </Button>
@@ -198,7 +198,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
                                                 <Trash2 className="h-4 w-4" />
                                             </Button>
                                         </div>
-                                        </>
                                     )}
                                     </div>
                                     <AccordionContent className="space-y-4">

@@ -105,11 +105,9 @@ export default function Header() {
         </div>
         <div className="flex items-center gap-4">
             {isEditPage ? (
-            <Button asChild variant="ghost" size="icon" onClick={() => router.back()}>
-                <Link href="/icus">
-                    <ArrowLeft />
-                    <span className="sr-only">Back</span>
-                </Link>
+            <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                <ArrowLeft />
+                <span className="sr-only">Back</span>
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
