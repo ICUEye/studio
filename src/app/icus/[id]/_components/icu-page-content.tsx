@@ -8,7 +8,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed } from 'lucide-react';
+import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Settings } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -225,9 +225,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         )}
                         <CardHeader className={cn('flex flex-col gap-2', bed.status && 'pl-10')}>
                            {bed.patient && (bed.patient.sofaScore || bed.patient.apacheScore) && (
-                                <div className="absolute top-2 right-2 flex flex-col items-end text-xs font-semibold">
-                                    {bed.patient.sofaScore && <div>SOFA: <span className="text-primary font-bold">{bed.patient.sofaScore}</span></div>}
-                                    {bed.patient.apacheScore && <div>APACHE II: <span className="text-primary font-bold">{bed.patient.apacheScore}</span></div>}
+                                <div className="absolute top-2 right-2 h-16 w-16 flex flex-col items-center justify-center text-xs font-semibold border-2 border-primary rounded-full">
+                                    {bed.patient.sofaScore && <div>SOFA: <span className="font-bold">{bed.patient.sofaScore}</span></div>}
+                                    {bed.patient.apacheScore && <div>APACHE II: <span className="font-bold">{bed.patient.apacheScore}</span></div>}
                                 </div>
                            )}
                            <div className="flex justify-between items-start">
