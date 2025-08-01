@@ -14,11 +14,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const [icu, setIcu] = useState<ICU>(initialIcu);
   const [accessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
-  const [loading, setLoading] = useState(false);
 
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
-    setLoading(true);
     try {
       const fetchedIcu = await getICUById(icu.id);
       if(fetchedIcu) {
@@ -28,7 +26,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
       // Handle error, maybe show a toast
       console.error("Failed to refetch ICU data", e);
     }
-    setLoading(false);
   }, [icu.id]);
   
   const handleBedClick = (bed: Bed) => {
@@ -55,29 +52,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     }
   }
 
-  if (loading) {
-     return (
-        <div className="container mx-auto py-8 px-4 flex justify-center">
-            <Card className="w-full max-w-4xl animate-pulse">
-                <CardHeader>
-                    <Skeleton className="h-8 w-3/4" />
-                    <Skeleton className="h-4 w-1/2 mt-2" />
-                </CardHeader>
-                <CardContent className="space-y-4 mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                        <Skeleton className="h-10 w-full" />
-                        <Skeleton className="h-20 w-full" />
-                    </div>
-                     <div className="space-y-4">
-                        <Skeleton className="h-10 w-full" />
-                        <Skeleton className="h-20 w-full" />
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
-    );
-  }
-
   const defaultActiveHalls = icu.halls?.map(hall => hall.id) || [];
 
   return (
@@ -101,8 +75,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                 <AccordionTrigger className="text-2xl font-semibold hover:no-underline">
                   {hall.name}
                 </AccordionTrigger>
-                <AccordionContent>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pt-4">
+                <AccordionContent className="pt-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
