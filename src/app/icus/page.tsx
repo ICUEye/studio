@@ -1,131 +1,36 @@
 
-'use client';
-
 import { getICUs } from '@/lib/actions';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useEffect, useState } from 'react';
-import type { ICU } from '@/lib/types';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { useRouter } from 'next/navigation';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { ICUDashboard } from './_components/icu-dashboard';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
-function ICUDashboard({ icus }: { icus: ICU[] }) {
-    const [password, setPassword] = useState('');
-    const [selectedIcuId, setSelectedIcuId] = useState<string | null>(null);
-    const [accessLevel, setAccessLevel] = useState<'view' | 'edit' | null>(null);
-    const [error, setError] = useState('');
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
-    const router = useRouter();
+export const dynamic = 'force-dynamic';
 
-    const selectedIcu = icus.find(icu => icu.id === selectedIcuId);
+export default async function ICUsPage() {
+  const icus = await getICUs();
 
-    const handleAccess = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!selectedIcu) {
-            setError('An unexpected error occurred.');
-            return;
-        }
-
-        let level: 'view' | 'edit' | null = null;
-        if (password === selectedIcu.editPassword) {
-            level = 'edit';
-        } else if (password === selectedIcu.peakPassword) {
-            level = 'view';
-        }
-        
-        if (level) {
-            setIsDialogOpen(false);
-            router.push(`/icus/${selectedIcu.id}?accessLevel=${level}`);
-        } else {
-            setError('Incorrect password.');
-        }
-    }
-
-    const openDialog = (icuId: string) => {
-        setSelectedIcuId(icuId);
-        setAccessLevel(null); // Reset access level
-        setError('');
-        setPassword('');
-        setIsDialogOpen(true);
-    }
-    
-    if (icus.length === 0) {
-        return <div className="text-center text-muted-foreground py-12">No ICUs available. Go to "Manage ICUs" to add one.</div>
-    }
-
-    return (
-        <Dialog open={isDialogOpen} onOpenChange={(isOpen) => { if (!isOpen) setSelectedIcuId(null); setIsDialogOpen(isOpen); }}>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {icus.map((icu) => (
-                    <DialogTrigger asChild key={icu.id}>
-                        <Card onClick={() => openDialog(icu.id)} className="hover:shadow-xl transition-shadow duration-300 cursor-pointer">
-                            <CardHeader>
-                                <CardTitle>{icu.name}</CardTitle>
-                            </CardHeader>
-                        </Card>
-                    </DialogTrigger>
-                ))}
-            </div>
-            
-            <DialogContent className="sm:max-w-md">
-                 <DialogHeader className="text-center items-center">
-                    <DialogTitle className="text-2xl font-headline mt-4">Enter Password</DialogTitle>
-                    <DialogDescription>
-                        To access {selectedIcu?.name}.
-                    </DialogDescription>
-                </DialogHeader>
-                 <form onSubmit={handleAccess} className="space-y-4">
-                    <Input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Password"
-                        autoFocus
-                        aria-label="Password for ICU access"
-                    />
-                    {error && <p className="text-sm text-destructive text-center">{error}</p>}
-                    <Button type="submit" className="w-full">Access</Button>
-                </form>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-
-export default function ICUsPage() {
-    const [icus, setIcus] = useState<ICU[] | null>(null);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        async function loadICUs() {
-            setLoading(true);
-            const fetchedICUs = await getICUs();
-            setIcus(fetchedICUs);
-            setLoading(false);
-        }
-        loadICUs();
-    }, []);
-
-    return (
-        <div className="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-start mb-8">
-            </div>
-
-            {loading && (
-                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {[1, 2, 3].map(i => (
-                        <Card key={i} className="animate-pulse">
-                            <CardHeader><Skeleton className="h-7 w-3/5" /></CardHeader>
-                            <CardContent><Skeleton className="h-4 w-4/5" /></CardContent>
-                        </Card>
-                    ))}
-                </div>
-            )}
-
-            {!loading && icus && <ICUDashboard icus={icus} />}
+  return (
+    <div className="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex justify-between items-center mb-8">
+          <div className="flex-1">
+            <h2 className="text-3xl font-bold tracking-tight mb-2 font-headline">ICUs</h2>
+            <p className="text-muted-foreground">Select an ICU to view its status.</p>
+          </div>
         </div>
-    );
+        
+        {icus.length > 0 ? (
+          <ICUDashboard icus={icus} />
+        ) : (
+          <Card>
+            <CardHeader>
+                <CardTitle>No ICUs Available</CardTitle>
+                <CardDescription>
+                    There are no ICUs configured in the system. Please go to the management page to add one.
+                </CardDescription>
+            </CardHeader>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
 }
