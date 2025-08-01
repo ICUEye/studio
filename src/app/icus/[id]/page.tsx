@@ -84,26 +84,52 @@ function ICUPageContent({ id }: { id: string }) {
     <div className="container mx-auto py-8 px-4">
       <h2 className="text-4xl font-bold tracking-tight mb-6 font-headline">{icu.name}</h2>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <Card className="shadow-lg">
             <CardHeader>
-                <CardTitle>Patient Vitals</CardTitle>
-                <CardDescription>Real-time monitoring of patient status.</CardDescription>
+                <CardTitle>Halls</CardTitle>
+                <CardDescription>Halls within this ICU.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-muted-foreground">Patient vitals will be displayed here.</p>
+                <p className="text-muted-foreground">Hall details will be displayed here.</p>
             </CardContent>
-            {accessLevel === 'edit' && <CardFooter><Button>Edit Vitals</Button></CardFooter>}
         </Card>
-        <Card className="shadow-lg">
+        <Card className="shadow-lg col-span-1 lg:col-span-2">
             <CardHeader>
-                <CardTitle>Medication Schedule</CardTitle>
-                <CardDescription>Current medication regimen and history.</CardDescription>
+                <CardTitle>Beds</CardTitle>
+                <CardDescription>Patient and bed assignments.</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-muted-foreground">Medication schedule will be shown here.</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-lg">Bed 1</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p><span className="font-semibold">Patient:</span> John Doe</p>
+                            <p><span className="font-semibold">Age:</span> 65</p>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                         <CardHeader>
+                            <CardTitle className="text-lg">Bed 2</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                             <p><span className="font-semibold">Patient:</span> Jane Smith</p>
+                            <p><span className="font-semibold">Age:</span> 48</p>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                           <CardTitle className="text-lg">Bed 3</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                           <p className="text-muted-foreground">Empty</p>
+                        </CardContent>
+                    </Card>
+                </div>
             </CardContent>
-             {accessLevel === 'edit' && <CardFooter><Button>Update Schedule</Button></CardFooter>}
+             {accessLevel === 'edit' && <CardFooter><Button>Manage Beds</Button></CardFooter>}
         </Card>
       </div>
     </div>
