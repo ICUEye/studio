@@ -96,9 +96,32 @@ export function PatientDetailsDialog({
         return;
     }
 
+    const sofaScore = patient.sofaScore !== '' ? Number(patient.sofaScore) : undefined;
+    if (sofaScore !== undefined && (sofaScore < 0 || sofaScore > 24)) {
+        toast({
+            title: "Error",
+            description: "SOFA score must be between 0 and 24.",
+            variant: "destructive",
+        });
+        return;
+    }
+
+    const apacheScore = patient.apacheScore !== '' ? Number(patient.apacheScore) : undefined;
+    if (apacheScore !== undefined && (apacheScore < 0 || apacheScore > 71)) {
+        toast({
+            title: "Error",
+            description: "APACHE II score must be between 0 and 71.",
+            variant: "destructive",
+        });
+        return;
+    }
+
+
     const result = await updatePatientDetails(icuId, bed.id, {
         ...patient,
         admissionDate: admissionDate?.toISOString(),
+        sofaScore: sofaScore,
+        apacheScore: apacheScore,
     });
 
     if (result.error) {
