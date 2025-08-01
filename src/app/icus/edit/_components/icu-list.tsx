@@ -36,7 +36,7 @@ export function ICUList({ icus }: { icus: ICU[] }) {
     }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       {icus.map((icu) => (
         <ICUListItem key={icu.id} icu={icu} />
       ))}
@@ -70,10 +70,9 @@ function ICUListItem({ icu }: { icu: ICU }) {
     }
 
   return (
-    <div className="border rounded-lg p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
+    <div className="border rounded-lg p-3 flex items-center justify-between hover:bg-muted/50 transition-colors">
       <div>
         <p className="font-semibold">{icu.name}</p>
-        <p className="text-sm text-muted-foreground">ID: {icu.id}</p>
       </div>
       <div className="flex gap-2">
         <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
