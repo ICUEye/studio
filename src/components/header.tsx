@@ -9,7 +9,6 @@ import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input } from './ui/input';
 import { checkManagePassword, getICUById } from '@/lib/actions';
-import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
 import type { ICU } from '@/lib/types';
 
 function ManageICUsButton() {
@@ -85,11 +84,6 @@ export default function Header() {
     }
     fetchICU();
   }, [icuId]);
-
-
-  const handleDialogClose = () => {
-    router.refresh();
-  }
   
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -111,9 +105,6 @@ export default function Header() {
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
-                {accessLevel === 'edit' && icuId && (
-                    <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose} />
-                )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
                         <LogOut />

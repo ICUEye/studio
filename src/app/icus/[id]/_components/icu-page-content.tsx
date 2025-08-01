@@ -3,12 +3,12 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
-import { getICUById, manageHallsAndBeds } from '@/lib/actions';
+import { getICUById, manageHallsAndBeds, addICU } from '@/lib/actions';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, Settings, UtensilsCrossed } from 'lucide-react';
+import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -16,6 +16,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Button } from '@/components/ui/button';
 import { HallsBedsManagementDialog } from './halls-beds-management-dialog';
 import { useRouter } from 'next/navigation';
+import { Plus } from 'lucide-react';
 
 const NoAnticoagulantIcon = () => (
     <div className="relative">
@@ -105,6 +106,20 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
       toast({ title: 'Error', description: 'Failed to refetch ICU data.', variant: 'destructive' });
     }
   }, [icu.id, toast]);
+
+  useEffect(() => {
+    if (accessLevel === 'edit' && (!icu.halls || icu.halls.length === 0)) {
+        const addInitialHall = async () => {
+            const result = await manageHallsAndBeds(icu.id, 'add-hall', { name: 'Hall A' });
+            if (result.success) {
+                await fetchICU();
+            } else {
+                toast({ title: 'Error', description: 'Failed to create initial hall.', variant: 'destructive' });
+            }
+        };
+        addInitialHall();
+    }
+  }, [icu.id, icu.halls, accessLevel, fetchICU, toast]);
   
   const handleBedClick = (bed: Bed) => {
     if (accessLevel === 'edit') {
@@ -157,16 +172,25 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
               <CardTitle>No Halls</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground">There are no halls configured for this ICU.</p>
+              {accessLevel === 'edit' ? (
+                <p className="text-muted-foreground">Creating an initial hall for this ICU...</p>
+              ) : (
+                <p className="text-muted-foreground">There are no halls configured for this ICU.</p>
+              )}
             </CardContent>
           </Card>
         ) : (
           <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
             {icu.halls.map((hall: Hall) => (
               <AccordionItem value={hall.id} key={hall.id}>
-                <AccordionTrigger className="text-2xl font-semibold hover:no-underline">
-                  {hall.name}
-                </AccordionTrigger>
+                 <div className="flex items-center w-full">
+                    <AccordionTrigger className="text-2xl font-semibold hover:no-underline flex-1">
+                      {hall.name}
+                    </AccordionTrigger>
+                     {accessLevel === 'edit' && (
+                        <HallsBedsManagementDialog icuId={icu.id} onDialogClose={handleDialogClose} />
+                     )}
+                </div>
                 <AccordionContent className="pt-4">
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
                     {hall.beds.map((bed: Bed) => (
