@@ -165,7 +165,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                   {hall.name}
                 </AccordionTrigger>
                 <AccordionContent className="pt-4">
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
                     {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
