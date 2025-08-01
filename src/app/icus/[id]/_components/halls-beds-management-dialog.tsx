@@ -12,8 +12,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Plus, Trash2, Edit, Save, X, Settings } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { icuId: string, onDialogClose?: () => void, children: React.ReactNode }) {
+export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: string, onDialogClose?: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -127,7 +128,19 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        {children}
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="outline" size="icon">
+                        <Settings className="h-4 w-4" />
+                        <span className="sr-only">Manage Halls & Beds</span>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Manage Halls & Beds</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
       </DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         {!isAuthenticated ? (
@@ -262,3 +275,5 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     </Dialog>
   );
 }
+
+    

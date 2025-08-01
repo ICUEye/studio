@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut, Settings } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -10,7 +10,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from './ui/input';
 import { checkManagePassword, getICUById } from '@/lib/actions';
 import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import type { ICU } from '@/lib/types';
 
 function ManageICUsButton() {
@@ -115,21 +114,7 @@ export default function Header() {
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
                 {accessLevel === 'edit' && icuId && (
-                    <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose}>
-                         <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button variant="outline" size="icon">
-                                        <Settings className="h-4 w-4" />
-                                        <span className="sr-only">Manage Halls & Beds</span>
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Manage Halls & Beds</p>
-                                </TooltipContent>
-                            </Tooltip>
-                         </TooltipProvider>
-                    </HallsBedsManagementDialog>
+                    <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose} />
                 )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
@@ -146,3 +131,5 @@ export default function Header() {
     </header>
   );
 }
+
+    
