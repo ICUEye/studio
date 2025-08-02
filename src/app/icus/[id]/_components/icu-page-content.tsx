@@ -264,10 +264,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     <div/>
                 </CardHeader>
                 <CardContent>
-                    <div className="text-xl font-bold space-y-1">
-                        <div className="flex items-center gap-2"><CheckCircle className="h-5 w-5 text-green-500"/>{emptyBeds} Empty Beds</div>
-                        <div className="flex items-center gap-2"><XCircle className="h-5 w-5 text-red-500"/>{unavailableBeds} Unavailable Beds</div>
-                        <div className="flex items-center gap-2"><Bookmark className="h-5 w-5 text-blue-500"/>{bookedBeds} Booked Beds</div>
+                    <div className="text-xl space-y-1">
+                        <div className="flex items-center gap-2"><BedIcon className="h-5 w-5 text-green-500"/><span>Empty Beds</span> <span>{emptyBeds}</span></div>
+                        <div className="flex items-center gap-2"><Wrench className="h-5 w-5 text-red-500"/><span>Unavailable Beds</span> <span>{unavailableBeds}</span></div>
+                        <div className="flex items-center gap-2"><Bookmark className="h-5 w-5 text-blue-500"/><span>Booked Beds</span> <span>{bookedBeds}</span></div>
                     </div>
                 </CardContent>
             </Card>
