@@ -15,22 +15,125 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { usePathname } from 'next/navigation';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
+function AddHallDialog({ onAddHall }: { onAddHall: (name: string) => Promise<boolean> }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [newHallName, setNewHallName] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!newHallName.trim()) return;
+        setIsSubmitting(true);
+        const success = await onAddHall(newHallName.trim());
+        setIsSubmitting(false);
+        if (success) {
+            setNewHallName('');
+            setIsOpen(false);
+        }
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>
+                <Button><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Add New Hall</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleSubmit}>
+                    <div className="py-4">
+                        <Label htmlFor="new-hall-name">Hall Name</Label>
+                        <Input
+                            id="new-hall-name"
+                            value={newHallName}
+                            onChange={(e) => setNewHallName(e.target.value)}
+                            placeholder="Enter hall name"
+                            autoFocus
+                        />
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button type="button" variant="outline" disabled={isSubmitting}>Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit" disabled={isSubmitting || !newHallName.trim()}>
+                            {isSubmitting ? 'Adding...' : 'Add Hall'}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function RenameHallDialog({ hall, onRenameHall, children }: { hall: Hall, onRenameHall: (hallId: string, newName: string) => Promise<boolean>, children: ReactNode }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [editingHallName, setEditingHallName] = useState(hall.name);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        if (isOpen) {
+            setEditingHallName(hall.name);
+            // The timeout ensures the input is rendered before we try to focus it
+            setTimeout(() => inputRef.current?.focus(), 0);
+        }
+    }, [isOpen, hall.name]);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editingHallName.trim()) return;
+        setIsSubmitting(true);
+        const success = await onRenameHall(hall.id, editingHallName.trim());
+        setIsSubmitting(false);
+        if (success) {
+            setIsOpen(false);
+        }
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>{children}</DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Rename Hall</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleSubmit}>
+                    <div className="py-4">
+                        <Label htmlFor="rename-hall-name">Hall Name</Label>
+                        <Input
+                            id="rename-hall-name"
+                            ref={inputRef}
+                            value={editingHallName}
+                            onChange={(e) => setEditingHallName(e.target.value)}
+                            placeholder="Enter hall name"
+                        />
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                           <Button type="button" variant="outline" disabled={isSubmitting}>Cancel</Button>
+                        </DialogClose>
+                        <Button type="submit" disabled={isSubmitting || !editingHallName.trim()}>
+                            {isSubmitting ? 'Saving...' : 'Save Changes'}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+
 export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { icuId: string, onDialogClose?: () => void, children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [error, setError] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [icu, setIcu] = useState<ICU | null>(null);
   const [loading, setLoading] = useState(false);
-  const [newHallName, setNewHallName] = useState('');
-  const [isAddHallDialogOpen, setIsAddHallDialogOpen] = useState(false);
-  const [isRenameHallDialogOpen, setIsRenameHallDialogOpen] = useState(false);
-  const [hallToRename, setHallToRename] = useState<Hall | null>(null);
-  const [editingHallName, setEditingHallName] = useState('');
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
-  const renameHallInputRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname();
   const isManagerPage = pathname.endsWith('/edit');
 
@@ -59,12 +162,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     }
   }, [isAuthenticated, fetchICU]);
 
-  useEffect(() => {
-    if (isRenameHallDialogOpen && hallToRename && renameHallInputRef.current) {
-        renameHallInputRef.current.focus();
-    }
-  }, [isRenameHallDialogOpen, hallToRename]);
-
   const handleOpenChange = (open: boolean) => {
     if (isManagerPage) return; // Prevent closing on manager page
     setIsOpen(open);
@@ -80,38 +177,26 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
 
   const defaultActiveHalls = icu?.halls?.map(hall => hall.id) || [];
 
-  const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall', payload: any) => {
+  const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall', payload: any): Promise<boolean> => {
     setLoading(true);
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
       await fetchICU();
+      setLoading(false);
+      return true;
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
+      setLoading(false);
+      return false;
     }
-    setLoading(false);
-    return result;
   };
 
-  const handleAddHall = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (newHallName.trim()) {
-      const result = await handleAction('add-hall', { name: newHallName.trim() });
-      if (result.success) {
-        setNewHallName('');
-        setIsAddHallDialogOpen(false);
-      }
-    }
+  const handleAddHall = async (name: string) => {
+    return handleAction('add-hall', { name });
   };
   
-  const handleRenameHall = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (hallToRename && editingHallName.trim()) {
-      const result = await handleAction('rename-hall', { hallId: hallToRename.id, newName: editingHallName.trim() });
-      if(result.success) {
-        setHallToRename(null);
-        setIsRenameHallDialogOpen(false);
-      }
-    }
+  const handleRenameHall = async (hallId: string, newName: string) => {
+    return handleAction('rename-hall', { hallId, newName });
   }
 
   const handleRenameBed = (hallId: string, bedId: string) => {
@@ -145,34 +230,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
      <div className="space-y-6 py-4">
         <div className="space-y-4">
             <h3 className="font-semibold text-lg">Halls</h3>
-             <Dialog open={isAddHallDialogOpen} onOpenChange={setIsAddHallDialogOpen}>
-                <DialogTrigger asChild>
-                    <Button><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Add New Hall</DialogTitle>
-                    </DialogHeader>
-                    <form onSubmit={handleAddHall}>
-                        <div className="py-4">
-                            <Label htmlFor="new-hall-name">Hall Name</Label>
-                            <Input
-                                id="new-hall-name"
-                                value={newHallName}
-                                onChange={(e) => setNewHallName(e.target.value)}
-                                placeholder="Enter hall name"
-                                autoFocus
-                            />
-                        </div>
-                        <DialogFooter>
-                             <DialogClose asChild>
-                                <Button type="button" variant="outline">Cancel</Button>
-                             </DialogClose>
-                             <Button type="submit">Add Hall</Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            <AddHallDialog onAddHall={handleAddHall} />
 
             <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
                 {icu?.halls?.map((hall) => (
@@ -203,9 +261,11 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
-                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setHallToRename(hall); setEditingHallName(hall.name); setIsRenameHallDialogOpen(true); }}>
-                                    <Edit className="h-4 w-4" />
-                                </Button>
+                                <RenameHallDialog hall={hall} onRenameHall={handleRenameHall}>
+                                    <Button size="icon" variant="ghost" className="h-8 w-8">
+                                        <Edit className="h-4 w-4" />
+                                    </Button>
+                                </RenameHallDialog>
                                  <AlertDialog>
                                     <AlertDialogTrigger asChild>
                                         <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
@@ -307,29 +367,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                 </form>
             </div>
         </div>
-        <Dialog open={isRenameHallDialogOpen} onOpenChange={(open) => { setIsRenameHallDialogOpen(open); if (!open) setHallToRename(null); }}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Rename Hall</DialogTitle>
-                </DialogHeader>
-                <form onSubmit={handleRenameHall}>
-                    <div className="py-4">
-                        <Label htmlFor="rename-hall-name">Hall Name</Label>
-                        <Input
-                            id="rename-hall-name"
-                            ref={renameHallInputRef}
-                            value={editingHallName}
-                            onChange={(e) => setEditingHallName(e.target.value)}
-                            placeholder="Enter hall name"
-                        />
-                    </div>
-                    <DialogFooter>
-                        <Button type="button" variant="outline" onClick={() => { setIsRenameHallDialogOpen(false); setHallToRename(null); }}>Cancel</Button>
-                        <Button type="submit">Save Changes</Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
     </div>
   );
 
