@@ -239,11 +239,26 @@ export function PatientDetailsDialog({
             <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit}>
-                <div className="space-y-4 pt-4">
+                <div className="space-y-4">
                     <div className="flex flex-row gap-4 items-end">
                         <div className="space-y-2 flex-grow">
                             <Label htmlFor="patient-name">Patient Name</Label>
                             <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
+                        </div>
+                        <div className="space-y-2 w-32">
+                            <Label htmlFor="patient-id">Patient ID</Label>
+                            <Input 
+                                id="patient-id" 
+                                value={patient.id || ''} 
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    if (/^\d{0,10}$/.test(value)) {
+                                        handleChange('id', value);
+                                    }
+                                }}
+                                maxLength={10}
+                                required
+                            />
                         </div>
                          <div className="space-y-2 w-28">
                             <Label htmlFor="gender">Gender</Label>
@@ -260,21 +275,6 @@ export function PatientDetailsDialog({
                         <div className="space-y-2 w-20">
                             <Label htmlFor="age">Age</Label>
                             <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required />
-                        </div>
-                        <div className="space-y-2 w-32">
-                            <Label htmlFor="patient-id">Patient ID</Label>
-                            <Input 
-                                id="patient-id" 
-                                value={patient.id || ''} 
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    if (/^\d{0,10}$/.test(value)) {
-                                        handleChange('id', value);
-                                    }
-                                }}
-                                maxLength={10}
-                                required
-                            />
                         </div>
                     </div>
                     <div className="flex flex-row gap-4">
@@ -431,5 +431,3 @@ export function PatientDetailsDialog({
     </>
   );
 }
-
-    
