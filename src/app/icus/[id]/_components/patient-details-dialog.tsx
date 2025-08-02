@@ -238,7 +238,7 @@ export function PatientDetailsDialog({
             <DialogHeader>
             <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
             <DialogDescription>
-                {isNewPatient ? 'Fill in the patient details and click save.' : "View and edit the patient's information. Click save when you're done."}
+                {isNewPatient ? 'Fill in the patient details and click save.' : ''}
             </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit}>
@@ -434,3 +434,5 @@ export function PatientDetailsDialog({
     </>
   );
 }
+
+    
