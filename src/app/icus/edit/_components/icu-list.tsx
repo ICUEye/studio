@@ -50,16 +50,8 @@ function ICUListItem({ icu, onIcuChange }: { icu: ICU, onIcuChange: () => void }
     const [isEditOpen, setIsEditOpen] = React.useState(false);
 
     const handleDelete = async () => {
-        const result = await deleteICU(icu.id);
-        if (result.error) {
-            toast({
-                title: "Error",
-                description: result.error,
-                variant: "destructive",
-            });
-        } else {
-            onIcuChange();
-        }
+        await deleteICU(icu.id);
+        onIcuChange();
     }
 
     const formAction = async (formData: FormData) => {
