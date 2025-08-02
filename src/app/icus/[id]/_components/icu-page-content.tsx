@@ -296,7 +296,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                             <div className="flex justify-between items-start gap-x-2">
                                 <CardTitle className={cn('font-semibold', isMinimized ? 'text-base' : 'text-lg')}>{bed.name || `Bed ${bed.id}`}</CardTitle>
                                 {bed.patient && (bed.patient.sofaScore !== undefined || bed.patient.apacheScore !== undefined) && !isMinimized && (
-                                    <div className="flex flex-col items-end gap-y-1 text-xs shrink-0">
+                                    <div className="flex items-center gap-2 text-xs shrink-0">
                                         {bed.patient.apacheScore !== undefined && <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap">APACHE II: <span className="font-bold">{bed.patient.apacheScore === '' ? 0 : bed.patient.apacheScore}</span></div>}
                                         {(bed.patient.sofaScore !== undefined && bed.patient.sofaScore !== null) && <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap">SOFA: <span className="font-bold">{bed.patient.sofaScore === '' ? 0 : bed.patient.sofaScore}</span></div>}
                                     </div>
