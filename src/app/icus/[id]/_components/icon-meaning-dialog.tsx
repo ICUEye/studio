@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Info, UtensilsCrossed, Biohazard, Clock, AirVent, ArrowRightLeft } from 'lucide-react';
-import { NoVasopressorsIcon, NoAnticoagulantIcon } from './icu-page-content';
+import { NoVasopressorsIcon, NoAnticoagulantIcon } from './shared-icons';
 import { cn } from '@/lib/utils';
 
 const iconList = [

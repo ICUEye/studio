@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search, Expand, Shrink, Info } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search, Expand, Shrink, Info } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -17,28 +17,7 @@ import { MultiSelect } from '@/components/ui/multi-select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { IconMeaningDialog } from './icon-meaning-dialog';
-
-export const NoAnticoagulantIcon = () => (
-    <div className="relative">
-        <Droplet className="h-5 w-5" />
-        <div className="absolute inset-0 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-destructive-foreground">
-                <line x1="1" y1="1" x2="23" y2="23" />
-            </svg>
-        </div>
-    </div>
-)
-
-export const NoVasopressorsIcon = () => (
-    <div className="relative">
-        <Syringe className="h-5 w-5" />
-        <div className="absolute inset-0 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-destructive-foreground">
-                <line x1="1" y1="1" x2="23" y2="23" />
-            </svg>
-        </div>
-    </div>
-);
+import { NoAnticoagulantIcon, NoVasopressorsIcon } from './shared-icons';
 
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
