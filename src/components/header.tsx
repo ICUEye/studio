@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock, Wrench, Save } from 'lucide-react';
+import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock, Wrench, Save, Printer } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -198,6 +198,20 @@ function HeaderActions() {
                         </Tooltip>
                     </TooltipProvider>
                 )}
+                 <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
+                                <Link href={`/icus/${icuId}/print?${searchParams.toString()}`} target="_blank">
+                                    <Printer className="h-4 w-4" />
+                                </Link>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Print Summary</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
                 <Button asChild variant="destructive" size="icon" className="h-9 w-9 px-2">
                     <Link href="/icus">
                         <LogOut />
@@ -284,7 +298,7 @@ export default function Header() {
   }
 
   return (
-    <header className="bg-card border-b shadow-sm sticky top-0 z-40">
+    <header className="bg-card border-b shadow-sm sticky top-0 z-40 print:hidden">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2">
             <Link href="/icus" className="flex items-center gap-2">
