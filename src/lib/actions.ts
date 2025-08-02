@@ -113,7 +113,6 @@ export async function addICU(prevState: any, formData: FormData) {
 
   icus.push(newICU);
   revalidatePath('/icus', 'layout');
-  revalidatePath('/icus/[id]', 'page');
   return { success: true };
 }
 
@@ -149,7 +148,6 @@ export async function deleteICU(id: string) {
 
   icus.splice(icuIndex, 1);
   revalidatePath('/icus', 'layout');
-  revalidatePath(`/icus/${id}`, 'page');
   return { success: true };
 }
 
@@ -194,14 +192,12 @@ export async function manageHallsAndBeds(
             }
             icu.halls.push(newHall);
             revalidatePath(`/icus/${icuId}`, 'page');
-            revalidatePath(`/icus/${icuId}/edit`, 'page');
             return { success: true, hallId: newHall.id };
         }
 
         case 'delete-hall':
             icu.halls = icu.halls.filter(h => h.id !== payload.hallId);
             revalidatePath(`/icus/${icuId}`, 'page');
-            revalidatePath(`/icus/${icuId}/edit`, 'page');
             return { success: true };
 
         case 'rename-hall':
@@ -209,7 +205,6 @@ export async function manageHallsAndBeds(
             if (hallToRename) {
                 hallToRename.name = payload.newName;
                 revalidatePath(`/icus/${icuId}`, 'page');
-                revalidatePath(`/icus/${icuId}/edit`, 'page');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -220,7 +215,6 @@ export async function manageHallsAndBeds(
                 const newBed: Bed = { id: `b${nextBedId++}`, name: payload.name || `${hallForNewBed.beds.length + 1}`, status: null };
                 hallForNewBed.beds.push(newBed);
                 revalidatePath(`/icus/${icuId}`, 'page');
-                revalidatePath(`/icus/${icuId}/edit`, 'page');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -230,7 +224,6 @@ export async function manageHallsAndBeds(
              if (hallForBedDeletion) {
                 hallForBedDeletion.beds = hallForBedDeletion.beds.filter(b => b.id !== payload.bedId);
                 revalidatePath(`/icus/${icuId}`, 'page');
-                revalidatePath(`/icus/${icuId}/edit`, 'page');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -255,7 +248,6 @@ export async function manageHallsAndBeds(
                 if (bedToRename) {
                     bedToRename.name = payload.newName;
                     revalidatePath(`/icus/${icuId}`, 'page');
-                    revalidatePath(`/icus/${icuId}/edit`, 'page');
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -286,7 +278,6 @@ export async function manageHallsAndBeds(
                     bed.patient = undefined;
                 });
                 revalidatePath(`/icus/${icuId}`, 'page');
-                revalidatePath(`/icus/${icuId}/edit`, 'page');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -307,7 +298,6 @@ export async function manageHallsAndBeds(
             icu.halls = reorderedHalls;
 
             revalidatePath(`/icus/${icuId}`, 'page');
-            revalidatePath(`/icus/${icuId}/edit`, 'page');
             return { success: true };
         }
     }
