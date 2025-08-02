@@ -263,7 +263,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                 </div>
                 <AccordionContent className="pt-4">
                   <div className={cn("grid gap-4", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(160px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
-                    {hall.beds.filter(bed => !isMinimized || (!bed.isBooked && !bed.isUnavailable)).map((bed: Bed) => (
+                    {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
                         className={cn(
@@ -350,7 +350,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 </div>
                             )}
                         </CardHeader>
-                        <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', !isMinimized && bed.status && 'pl-10', isMinimized && "hidden")}>
+                        <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', !isMinimized && bed.status && 'pl-10', isMinimized && !bed.patient && "p-2")}>
                           {bed.patient ? (
                            <>
                                <div className="text-xs space-y-1 mt-1">
@@ -445,4 +445,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     
 
     
+
 
