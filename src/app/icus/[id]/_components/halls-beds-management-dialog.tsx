@@ -178,7 +178,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   };
   
 
-  const defaultActiveHalls = icu?.halls?.map(hall => hall.id) || [];
+  const defaultActiveHalls = (icu?.halls && icu.halls.length > 0) ? icu.halls.map(hall => hall.id) : [];
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any): Promise<boolean> => {
     setLoading(true);
