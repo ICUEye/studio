@@ -2,7 +2,7 @@
 
 'use client';
 
-import { getICUById, checkManagePassword } from '@/lib/actions';
+import { getICUById } from '@/lib/actions';
 import { notFound, useRouter, useSearchParams } from 'next/navigation';
 import { HallsBedsManagementDialog } from '../_components/halls-beds-management-dialog';
 import { useEffect, useState } from 'react';
@@ -43,12 +43,13 @@ export default function ICUManagerPage({ params }: { params: { id: string } }) {
   }, [searchParams]);
 
   const checkPassword = async (pass: string) => {
-    const { success } = await checkManagePassword(pass);
+    if (!icu) return false;
+    const success = pass === icu.supervisorPassword;
     if(success) {
       setIsAuthenticated(true);
       setError('');
     } else {
-      setError('Incorrect Admin password.');
+      setError('Incorrect Supervisor password.');
       setIsAuthenticated(false);
     }
     return success;
@@ -77,10 +78,10 @@ export default function ICUManagerPage({ params }: { params: { id: string } }) {
         <div className="container mx-auto flex items-center justify-center py-12">
            <div className="w-full max-w-md">
             <form onSubmit={handleAccess} className="space-y-4 border p-8 rounded-lg shadow-lg">
-                <h2 className="text-2xl font-bold text-center">Admin Access Required</h2>
-                <p className="text-muted-foreground text-center">Enter the Admin password to manage this ICU.</p>
+                <h2 className="text-2xl font-bold text-center">Supervisor Access Required</h2>
+                <p className="text-muted-foreground text-center">Enter the Supervisor password to manage this ICU.</p>
                 <div className="space-y-2">
-                    <Label htmlFor="password">Admin Password</Label>
+                    <Label htmlFor="password">Supervisor Password</Label>
                     <Input
                         id="password"
                         type="password"

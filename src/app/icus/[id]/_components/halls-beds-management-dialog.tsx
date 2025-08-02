@@ -211,9 +211,9 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                 <h3 className="font-semibold text-lg">Settings</h3>
                 <form ref={formRef} onSubmit={handlePasswordUpdate} className="space-y-2 max-w-sm">
                     <input type="hidden" name="id" value={icuId} />
-                    <Label htmlFor="managementPassword">Management Password</Label>
+                    <Label htmlFor="supervisorPassword">Supervisor Password</Label>
                     <div className="flex gap-2">
-                    <Input id="managementPassword" name="managementPassword" type="password" placeholder="New management password" />
+                    <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="New supervisor password" />
                     <Button type="submit">Save Password</Button>
                     </div>
                 </form>

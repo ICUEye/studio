@@ -42,6 +42,7 @@ export interface ICU {
   name: string;
   peakPassword?: string;
   editPassword?: string;
+  supervisorPassword?: string;
   halls?: Hall[];
 }
 
