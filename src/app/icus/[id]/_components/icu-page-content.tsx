@@ -256,7 +256,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </AccordionTrigger>
                 </div>
                 <AccordionContent className="pt-4">
-                  <div className={cn("grid gap-4", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(180px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
+                  <div className={cn("grid gap-2", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(140px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
                     {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
@@ -298,12 +298,12 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     <CardTitle className={cn('font-semibold', isMinimized ? 'text-base' : 'text-lg')}>{bed.name || `Bed ${bed.id}`}</CardTitle>
                                 </div>
                                 {bed.patient && (
-                                     <div className={cn("flex items-center gap-1 text-xs shrink-0")}>
-                                        <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap">
-                                            <span className="font-bold">{bed.patient.apacheScore === '' ? 0 : bed.patient.apacheScore}</span>
-                                        </div>
+                                    <div className={cn("flex items-center shrink-0", isMinimized ? "gap-1 flex-col" : "gap-1 text-xs")}>
                                         <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap">
                                             <span className="font-bold">{bed.patient.sofaScore === '' ? 0 : bed.patient.sofaScore}</span>
+                                        </div>
+                                        <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap">
+                                            <span className="font-bold">{bed.patient.apacheScore === '' ? 0 : bed.patient.apacheScore}</span>
                                         </div>
                                     </div>
                                 )}
@@ -333,12 +333,12 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                    {isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                                 </div>
                                {bed.patient.criticalValues && (
-                                   <div className={cn("text-center pt-1 flex-grow flex items-end justify-center", isMinimized && "pb-1")}>
-                                       <div className="inline-block border border-red-600 text-red-600 rounded-full px-3 py-1 text-sm font-semibold truncate max-w-full">
-                                           {bed.patient.criticalValues}
-                                       </div>
-                                   </div>
-                               )}
+                                    <div className={cn("text-center pt-1 flex-grow flex items-end justify-center", isMinimized && "pb-1")}>
+                                        <div className="inline-block border border-red-600 text-red-600 rounded-full px-3 py-1 text-sm font-semibold truncate max-w-full">
+                                            {bed.patient.criticalValues.split(',')[0]}
+                                        </div>
+                                    </div>
+                                )}
                            </>
                           ) : (
                              <div className="flex flex-col items-center justify-between h-full">
