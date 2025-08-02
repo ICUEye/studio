@@ -8,13 +8,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search, Rows, Columns } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { MultiSelect } from '@/components/ui/multi-select';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 const NoAnticoagulantIcon = () => (
     <div className="relative">
@@ -103,6 +104,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const { toast } = useToast();
   const [hallFilter, setHallFilter] = useState<string[]>(initialIcu.halls?.map(h => h.id) || []);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isMinimized, setIsMinimized] = useState(false);
 
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
@@ -223,6 +225,18 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             />
           </div>
         )}
+         <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="outline" size="icon" onClick={() => setIsMinimized(!isMinimized)}>
+                        {isMinimized ? <Rows className="h-4 w-4" /> : <Columns className="h-4 w-4" />}
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
       </div>
       <div className="space-y-8">
         {!icu.halls || icu.halls.length === 0 ? (
@@ -248,7 +262,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </AccordionTrigger>
                 </div>
                 <AccordionContent className="pt-4">
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
+                  <div className={cn("grid gap-4", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(160px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
                     {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
@@ -271,7 +285,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     {bed.status === 'Isolation' && <Biohazard className="h-5 w-5 text-white" />}
                                     {bed.status === 'CPR' && <Heart className="h-5 w-5 text-white fill-white" />}
                                 </div>
-                                <div className="flex-grow flex items-center justify-center">
+                                <div className={cn("flex-grow flex items-center justify-center", isMinimized && "hidden")}>
                                     <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-xl">
                                         {bed.status}
                                     </span>
@@ -292,14 +306,14 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 <div className="text-base font-semibold flex items-center gap-x-2">
                                   {bed.patient && <span>{bed.patient.name}</span>}
                                 </div>
-                                {bed.patient && bed.patient.id && <span className="text-sm text-muted-foreground">{bed.patient.id}</span>}
+                                {bed.patient && bed.patient.id && !isMinimized && <span className="text-sm text-muted-foreground">{bed.patient.id}</span>}
                            </div>
                            {bed.patient && <PatientStatusIcons patient={bed.patient} />}
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', bed.status && 'pl-10')}>
                           {bed.patient ? (
                            <>
-                               <div className="text-xs space-y-1 mt-1">
+                               <div className={cn("text-xs space-y-1 mt-1", isMinimized && "hidden")}>
                                    {bed.patient.oxygenationType && (
                                        <div>
                                            <span className="font-semibold">Oxygen:</span> {bed.patient.oxygenationType}
