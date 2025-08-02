@@ -250,9 +250,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="space-y-8">
-      <ScrollArea className="w-full whitespace-nowrap">
-        <div className="flex space-x-4 pb-4">
-            <Card className="min-w-[200px]">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Occupied / Total</CardTitle>
                     <Users className="h-4 w-4 text-muted-foreground" />
@@ -261,11 +260,11 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     <div className="text-4xl font-bold">{occupiedBeds} / {totalBeds}</div>
                 </CardContent>
             </Card>
-            <Card className="min-w-[240px]">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <Card>
+                <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium">Bed Status</CardTitle>
                 </CardHeader>
-                <CardContent className="pt-2 flex items-center justify-center">
+                <CardContent>
                     <div className="grid grid-cols-3 items-center text-xs w-full text-center gap-2">
                         <div className="flex flex-col items-center gap-1">
                             <BedIcon className="h-5 w-5 text-green-500"/>
@@ -285,7 +284,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </div>
                 </CardContent>
             </Card>
-            <Card className="min-w-[240px]">
+            <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">High Risk Patients</CardTitle>
                     <AlertTriangle className="h-4 w-4 text-muted-foreground" />
@@ -301,7 +300,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </div>
                 </CardContent>
             </Card>
-            <Card className="min-w-[180px]">
+            <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">On Ventilator</CardTitle>
                     <AirVent className="h-4 w-4 text-muted-foreground" />
@@ -310,7 +309,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     <div className="text-2xl font-bold">{onVentilator}</div>
                 </CardContent>
             </Card>
-            <Card className="min-w-[180px]">
+            <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Isolation Required</CardTitle>
                     <Biohazard className="h-4 w-4 text-muted-foreground" />
@@ -320,7 +319,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                 </CardContent>
             </Card>
         </div>
-        </ScrollArea>
         {!icu.halls || icu.halls.length === 0 ? (
           <Card>
             <CardHeader>
@@ -526,5 +524,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
 
 
+
+    
 
     
