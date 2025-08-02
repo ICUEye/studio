@@ -34,7 +34,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const isManagerPage = pathname.endsWith('/edit');
 
 
-  const fetchICU = useCallback(async (options?: { focusOnRenameHallInputId?: string; }) => {
+  const fetchICU = useCallback(async (options?: { focusOnRenameHallInputId?: string; dontChangeFocus?: boolean }) => {
     setLoading(true);
     try {
       const fetchedIcu = await getICUById(icuId);
@@ -43,7 +43,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
     } finally {
         setLoading(false);
-        if (options?.focusOnRenameHallInputId) {
+        if (options?.focusOnRenameHallInputId && !options?.dontChangeFocus) {
             setEditingHallId(options.focusOnRenameHallInputId);
             setTimeout(() => {
                 const input = document.getElementById(`rename-hall-input-${options.focusOnRenameHallInputId}`);
@@ -92,6 +92,8 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     if (result.success) {
       if (action === 'rename-hall') {
           await fetchICU({ focusOnRenameHallInputId: payload.hallId });
+      } else if (action === 'add-hall') {
+          await fetchICU({ dontChangeFocus: true });
       } else {
           await fetchICU();
       }
