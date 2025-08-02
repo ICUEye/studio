@@ -31,7 +31,7 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
             setNeedsUpdate(true); // if never updated, it needs an update.
         }
 
-        const isOnlyVentilator = Array.isArray(patient.oxygenationType) && patient.oxygenationType.length === 1 && patient.oxygenationType[0] === 'Ventilator';
+        const isOnlyVentilator = Array.isArray(patient.oxygenationType) && patient.oxygenationType.includes('Ventilator');
 
         if (isOnlyVentilator && patient.intubationDate) {
             const intubationDate = new Date(patient.intubationDate);
@@ -57,7 +57,7 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
 
     return (
         <TooltipProvider>
-            <div className={cn("flex flex-wrap gap-1 mt-1", isMinimized ? "gap-1.5 justify-center" : "gap-2")}>
+            <div className={cn("flex flex-wrap gap-1", isMinimized ? "gap-1.5 justify-center" : "gap-2")}>
                 {icons.map(({ icon: Icon, tooltip, color }, index) => (
                     <Tooltip key={index}>
                         <TooltipTrigger asChild>
@@ -89,7 +89,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const searchTerm = searchParams.get('search') || '';
 
   const hallFilterParams = searchParams.get('halls');
-  const hallFilter = hallFilterParams ? hallFilterParams.split(',') : (initialIcu.halls?.map(h => h.id) || []);
+  const hallOptions = initialIcu.halls?.map(h => ({ label: h.name, value: h.id })) || [];
+  const hallFilter = hallFilterParams ? hallFilterParams.split(',') : hallOptions.map(h => h.value);
 
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
@@ -212,7 +213,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </AccordionTrigger>
                 </div>
                 <AccordionContent className="pt-4">
-                  <div className={cn("grid gap-1", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(100px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
+                  <div className={cn("grid gap-1", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
                     {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
@@ -226,12 +227,12 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         onClick={() => handleBedClick(bed)}
                       >
                          {!isMinimized && bed.status && (
-                             <div className={cn(
+                            <div className={cn(
                                 'absolute left-0 top-0 bottom-0 w-8 flex flex-col items-center justify-start py-4',
                                 bed.status === 'Isolation' && 'bg-yellow-400',
                                 bed.status === 'CPR' && 'bg-red-500'
                             )}>
-                                <div className="flex-shrink-0">
+                                <div className="flex-shrink-0 pt-1">
                                     {bed.status === 'Isolation' && <Biohazard className="h-5 w-5 text-white" />}
                                     {bed.status === 'CPR' && <Heart className="h-5 w-5 text-white fill-white" />}
                                 </div>
@@ -259,7 +260,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     </div>
                                     {bed.patient && !isMinimized && 
                                         <>
-                                            {bed.patient.id && <span className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</span>}
+                                            {bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
                                             <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />
                                         </>
                                     }
@@ -364,3 +365,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
+
+    

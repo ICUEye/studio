@@ -75,7 +75,9 @@ export default function Header() {
   const [icu, setIcu] = useState<ICU | null>(null);
 
   const isEditPage = pathname.startsWith('/icus/edit');
-  const icuId = pathname.startsWith('/icus/') && pathname.split('/')[2] !== 'edit' ? pathname.split('/[2]') : undefined;
+  const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)$/);
+  const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
+  
   const accessLevel = searchParams.get('accessLevel');
   const isIcuPage = !!(icuId && accessLevel);
   
@@ -125,13 +127,13 @@ export default function Header() {
   }
 
   const hallFilterParams = searchParams.get('halls');
-  const hallFilter = hallFilterParams ? hallFilterParams.split(',') : (icu?.halls?.map(h => h.id) || []);
+  
+  const hallOptions = icu?.halls?.map(hall => ({ label: hall.name, value: hall.id })) || [];
+  const hallFilter = hallFilterParams ? hallFilterParams.split(',') : hallOptions.map(h => h.value);
 
   const handleHallFilterChange = (selectedHalls: string[]) => {
     router.replace(`${pathname}?${createQueryString('halls', selectedHalls.join(','))}`);
   }
-
-  const hallOptions = icu?.halls?.map(hall => ({ label: hall.name, value: hall.id })) || [];
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -236,3 +238,5 @@ export default function Header() {
     </header>
   );
 }
+
+    

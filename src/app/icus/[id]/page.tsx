@@ -15,7 +15,11 @@ export default async function ICUPage({ params, searchParams }: { params: { id: 
     notFound();
   }
 
-  if (accessLevel !== 'edit' && accessLevel !== 'view') {
+  const validAccessLevels = ['view', 'edit'];
+  const hasValidAccess = typeof accessLevel === 'string' && validAccessLevels.includes(accessLevel);
+
+
+  if (!hasValidAccess) {
        return (
         <div className="container mx-auto py-8 px-4 flex justify-center items-center min-h-[calc(100vh-10rem)]">
           <Card className="w-full max-w-md shadow-2xl">
@@ -31,3 +35,5 @@ export default async function ICUPage({ params, searchParams }: { params: { id: 
       <ICUPageContent initialIcu={icu} initialAccessLevel={accessLevel as 'view' | 'edit'} />
   );
 }
+
+    
