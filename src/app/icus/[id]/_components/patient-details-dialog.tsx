@@ -89,7 +89,9 @@ export function PatientDetailsDialog({
   const isNewPatient = !bed.patient?.id;
 
   const [isEditing, setIsEditing] = useState(isNewPatient || accessLevel === 'view');
-  
+  const [isAdmissionDateOpen, setIsAdmissionDateOpen] = useState(false);
+  const [isIntubationDateOpen, setIsIntubationDateOpen] = useState(false);
+
   useEffect(() => {
     if (accessLevel === 'view') {
         setIsEditing(false);
@@ -302,7 +304,7 @@ export function PatientDetailsDialog({
                     <div className="flex flex-row gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="admission-date">Admission Date</Label>
-                            <Popover>
+                            <Popover open={isAdmissionDateOpen} onOpenChange={setIsAdmissionDateOpen}>
                                 <PopoverTrigger asChild>
                                     <Button
                                     variant={"outline"}
@@ -317,7 +319,7 @@ export function PatientDetailsDialog({
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-auto p-0">
-                                    <Calendar mode="single" selected={admissionDate} onSelect={setAdmissionDate} initialFocus />
+                                    <Calendar mode="single" selected={admissionDate} onSelect={(date) => { setAdmissionDate(date); setIsAdmissionDateOpen(false); }} initialFocus />
                                 </PopoverContent>
                             </Popover>
                         </div>
@@ -374,7 +376,7 @@ export function PatientDetailsDialog({
                             {isVentilatorSelected && (
                             <div className="space-y-2">
                                 <Label htmlFor="intubation-date">Intubation Date</Label>
-                                <Popover>
+                                <Popover open={isIntubationDateOpen} onOpenChange={setIsIntubationDateOpen}>
                                     <PopoverTrigger asChild>
                                         <Button
                                         variant={"outline"}
@@ -392,7 +394,7 @@ export function PatientDetailsDialog({
                                         <Calendar 
                                             mode="single" 
                                             selected={patient.intubationDate ? new Date(patient.intubationDate) : undefined} 
-                                            onSelect={(date) => handleChange('intubationDate', date?.toISOString())} 
+                                            onSelect={(date) => { handleChange('intubationDate', date?.toISOString()); setIsIntubationDateOpen(false); }} 
                                             initialFocus 
                                         />
                                     </PopoverContent>
