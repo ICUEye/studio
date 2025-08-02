@@ -6,7 +6,7 @@ import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Ed
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { getICUById } from '@/lib/actions';
 import type { ICU } from '@/lib/types';
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
@@ -23,10 +23,19 @@ function SearchDialog() {
     const searchParams = useSearchParams();
     const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
     const [isOpen, setIsOpen] = useState(false);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         setSearchTerm(searchParams.get('search') || '');
     }, [searchParams]);
+
+    useEffect(() => {
+        if (isOpen) {
+            setTimeout(() => {
+                inputRef.current?.focus();
+            }, 100);
+        }
+    }, [isOpen]);
 
     const createQueryString = (name: string, value: string) => {
         const params = new URLSearchParams(searchParams.toString())
@@ -80,11 +89,11 @@ function SearchDialog() {
                         </Label>
                         <div className="relative">
                              <Input
+                                ref={inputRef}
                                 id="search-input"
                                 placeholder="Patient name or ID..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                autoFocus
                             />
                             {searchTerm && (
                                 <Button
@@ -441,3 +450,5 @@ export default function Header() {
     </header>
   );
 }
+
+    
