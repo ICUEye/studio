@@ -23,7 +23,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const [loading, setLoading] = useState(false);
   const [newHallName, setNewHallName] = useState('');
   const [isAddHallDialogOpen, setIsAddHallDialogOpen] = useState(false);
-  const [editingHallId, setEditingHallId] = useState<string | null>(null);
+  const [hallToRename, setHallToRename] = useState<Hall | null>(null);
   const [editingHallName, setEditingHallName] = useState('');
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
   const [editingBedName, setEditingBedName] = useState('');
@@ -43,13 +43,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
     } finally {
         setLoading(false);
-        if (options?.focusOnRenameHallInputId && !options?.dontChangeFocus) {
-            setEditingHallId(options.focusOnRenameHallInputId);
-            setTimeout(() => {
-                const input = document.getElementById(`rename-hall-input-${options.focusOnRenameHallInputId}`);
-                if (input) (input as HTMLInputElement).focus();
-            }, 0);
-        }
     }
   }, [icuId, toast]);
 
@@ -66,10 +59,10 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   }, [isAuthenticated, fetchICU]);
 
   useEffect(() => {
-    if (editingHallId && renameHallInputRef.current) {
+    if (hallToRename && renameHallInputRef.current) {
         renameHallInputRef.current.focus();
     }
-  }, [editingHallId]);
+  }, [hallToRename]);
 
   const handleOpenChange = (open: boolean) => {
     if (isManagerPage) return; // Prevent closing on manager page
@@ -90,13 +83,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     setLoading(true);
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
-      if (action === 'rename-hall') {
-          await fetchICU({ focusOnRenameHallInputId: payload.hallId });
-      } else if (action === 'add-hall') {
-          await fetchICU({ dontChangeFocus: true });
-      } else {
-          await fetchICU();
-      }
+      await fetchICU({ dontChangeFocus: true });
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
     }
@@ -112,10 +99,11 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     }
   };
   
-  const handleRenameHall = (hallId: string) => {
-    if (editingHallName.trim()) {
-      handleAction('rename-hall', { hallId, newName: editingHallName.trim() });
-      setEditingHallId(null);
+  const handleRenameHall = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (hallToRename && editingHallName.trim()) {
+      handleAction('rename-hall', { hallId: hallToRename.id, newName: editingHallName.trim() });
+      setHallToRename(null);
     }
   }
 
@@ -186,13 +174,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                             <span>{hall.name}</span>
                         </AccordionTrigger>
                         <div className="flex justify-between items-center py-4 -mt-16 pr-4">
-                        {editingHallId === hall.id ? (
-                            <div className="flex items-center gap-2 flex-grow ml-4">
-                                <Input id={`rename-hall-input-${hall.id}`} value={editingHallName} onChange={e => setEditingHallName(e.target.value)} className="h-8"/>
-                                <Button size="icon" className="h-8 w-8" onClick={() => handleRenameHall(hall.id)}><Save className="h-4 w-4"/></Button>
-                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingHallId(null)}><X className="h-4 w-4"/></Button>
-                            </div>
-                        ) : (
                             <div className="flex items-center gap-2 ml-auto">
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
@@ -215,14 +196,13 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
-                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingHallId(hall.id); setEditingHallName(hall.name);}}>
+                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setHallToRename(hall); setEditingHallName(hall.name);}}>
                                     <Edit className="h-4 w-4" />
                                 </Button>
                                 <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleAction('delete-hall', { hallId: hall.id }); }}>
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
                             </div>
-                        )}
                         </div>
                         <AccordionContent className="space-y-4">
                             <h4 className="font-semibold">Beds</h4>
@@ -286,6 +266,29 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                 </form>
             </div>
         </div>
+        <Dialog open={!!hallToRename} onOpenChange={(open) => !open && setHallToRename(null)}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Rename Hall</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleRenameHall}>
+                    <div className="py-4">
+                        <Label htmlFor="rename-hall-name">Hall Name</Label>
+                        <Input
+                            id="rename-hall-name"
+                            ref={renameHallInputRef}
+                            value={editingHallName}
+                            onChange={(e) => setEditingHallName(e.target.value)}
+                            placeholder="Enter hall name"
+                        />
+                    </div>
+                    <DialogFooter>
+                            <Button type="button" variant="outline" onClick={() => setHallToRename(null)}>Cancel</Button>
+                            <Button type="submit">Save Changes</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     </div>
   );
 
@@ -325,3 +328,5 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     </Dialog>
   );
 }
+
+    
