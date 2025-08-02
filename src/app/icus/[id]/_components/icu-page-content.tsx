@@ -31,9 +31,10 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
             setNeedsUpdate(true); // if never updated, it needs an update.
         }
 
-        const isOnlyVentilator = Array.isArray(patient.oxygenationType) && patient.oxygenationType.includes('Ventilator');
+        const onVentilator = Array.isArray(patient.oxygenationType) && patient.oxygenationType.includes('Ventilator');
+        const onTracheostomy = Array.isArray(patient.oxygenationType) && patient.oxygenationType.includes('Tracheostomy');
 
-        if (isOnlyVentilator && patient.intubationDate) {
+        if (onVentilator && !onTracheostomy && patient.intubationDate) {
             const intubationDate = new Date(patient.intubationDate);
             const now = new Date();
             const diffDays = (now.getTime() - intubationDate.getTime()) / (1000 * 60 * 60 * 24);
