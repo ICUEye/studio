@@ -48,8 +48,8 @@ export function AddICUForm() {
                 <Input id="supervisorPassword" name="supervisorPassword" type="password" required />
             </div>
             <div className="space-y-2">
-                <Label htmlFor="peakPassword">Peak Password (View-only)</Label>
-                <Input id="peakPassword" name="peakPassword" type="password" required />
+                <Label htmlFor="peekPassword">Peek Password (View-only)</Label>
+                <Input id="peekPassword" name="peekPassword" type="password" required />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="editPassword">Edit Password (Full access)</Label>

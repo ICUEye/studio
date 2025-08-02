@@ -40,7 +40,7 @@ export interface Hall {
 export interface ICU {
   id: string;
   name: string;
-  peakPassword?: string;
+  peekPassword?: string;
   editPassword?: string;
   supervisorPassword?: string;
   halls?: Hall[];

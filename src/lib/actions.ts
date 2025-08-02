@@ -10,7 +10,7 @@ const icus: ICU[] = [
   { 
     id: '1', 
     name: 'General ICU', 
-    peakPassword: 'peak', 
+    peekPassword: 'peek', 
     editPassword: 'edit',
     supervisorPassword: 'supervisor1',
     halls: [
@@ -36,7 +36,7 @@ const icus: ICU[] = [
   { 
     id: '2', 
     name: 'Cardiac ICU', 
-    peakPassword: 'peak', 
+    peekPassword: 'peek', 
     editPassword: 'edit',
     supervisorPassword: 'supervisor2',
     halls: [
@@ -50,7 +50,7 @@ const icus: ICU[] = [
       }
     ]
   },
-  { id: '3', name: 'Neurological ICU', peakPassword: 'peak', editPassword: 'edit', supervisorPassword: 'supervisor3', halls: [] },
+  { id: '3', name: 'Neurological ICU', peekPassword: 'peek', editPassword: 'edit', supervisorPassword: 'supervisor3', halls: [] },
 ];
 
 let nextId = 4;
@@ -91,19 +91,19 @@ export async function getICUById(id: string): Promise<ICU | undefined> {
 
 export async function addICU(prevState: any, formData: FormData) {
   const name = formData.get('name') as string;
-  const peakPassword = formData.get('peakPassword') as string;
+  const peekPassword = formData.get('peekPassword') as string;
   const editPassword = formData.get('editPassword') as string;
   const supervisorPassword = formData.get('supervisorPassword') as string;
 
 
-  if (!name || !peakPassword || !editPassword || !supervisorPassword) {
+  if (!name || !peekPassword || !editPassword || !supervisorPassword) {
     return { error: 'All fields are required.' };
   }
 
   const newICU: ICU = {
     id: String(nextId++),
     name,
-    peakPassword,
+    peekPassword,
     editPassword,
     supervisorPassword,
     halls: [],
@@ -118,7 +118,7 @@ export async function addICU(prevState: any, formData: FormData) {
 export async function updateICU(formData: FormData) {
   const id = formData.get('id') as string;
   const name = formData.get('name') as string;
-  const peakPassword = formData.get('peakPassword') as string;
+  const peekPassword = formData.get('peekPassword') as string;
   const editPassword = formData.get('editPassword') as string;
   const supervisorPassword = formData.get('supervisorPassword') as string;
 
@@ -129,7 +129,7 @@ export async function updateICU(formData: FormData) {
   }
 
   if (name) icus[icuIndex].name = name;
-  if (peakPassword) icus[icuIndex].peakPassword = peakPassword;
+  if (peekPassword) icus[icuIndex].peekPassword = peekPassword;
   if (editPassword) icus[icuIndex].editPassword = editPassword;
   if (supervisorPassword) icus[icuIndex].supervisorPassword = supervisorPassword;
   

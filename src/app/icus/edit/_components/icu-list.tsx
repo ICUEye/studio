@@ -97,8 +97,8 @@ function ICUListItem({ icu }: { icu: ICU }) {
                         <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="peakPassword">New Peak Password</Label>
-                        <Input id="peakPassword" name="peakPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
+                        <Label htmlFor="peekPassword">New Peek Password</Label>
+                        <Input id="peekPassword" name="peekPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="editPassword">New Edit Password</Label>

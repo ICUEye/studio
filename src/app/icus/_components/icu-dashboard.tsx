@@ -21,7 +21,7 @@ function IcuCard({ icu }: { icu: ICU }) {
         let level: 'view' | 'edit' | null = null;
         if (password === icu.editPassword) {
             level = 'edit';
-        } else if (password === icu.peakPassword) {
+        } else if (password === icu.peekPassword) {
             level = 'view';
         }
         
