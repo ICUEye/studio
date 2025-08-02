@@ -283,12 +283,18 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     {bed.patient && !isMinimized && bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
                                 </div>
                                 {bed.patient && (
-                                    <div className={cn("flex items-center shrink-0", isMinimized ? "gap-1 flex-col" : "gap-1 text-xs")}>
+                                    <div className={cn("flex items-center shrink-0", isMinimized ? "gap-1 flex-col text-xs" : "gap-1 text-xs")}>
                                         <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap", getSofaScoreColor(bed.patient.sofaScore))}>
-                                            <span className="font-bold">{bed.patient.sofaScore === '' ? 0 : bed.patient.sofaScore}</span>
+                                            <span className="font-bold">
+                                                {!isMinimized && 'SOFA: '}
+                                                {bed.patient.sofaScore === '' ? 0 : bed.patient.sofaScore}
+                                            </span>
                                         </div>
                                         <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap", getApacheScoreColor(bed.patient.apacheScore))}>
-                                            <span className="font-bold">{bed.patient.apacheScore === '' ? 0 : bed.patient.apacheScore}</span>
+                                            <span className="font-bold">
+                                                 {!isMinimized && 'APACHE: '}
+                                                 {bed.patient.apacheScore === '' ? 0 : bed.patient.apacheScore}
+                                            </span>
                                         </div>
                                     </div>
                                 )}
