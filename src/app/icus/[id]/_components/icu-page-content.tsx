@@ -159,7 +159,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const unavailableBeds = allBeds.filter(b => b.isUnavailable).length;
   const bookedBeds = allBeds.filter(b => b.isBooked).length;
   const onVentilator = allBeds.filter(b => b.patient && Array.isArray(b.patient.oxygenationType) && b.patient.oxygenationType.includes('Ventilator')).length;
-  const isolationRequired = allBeds.filter(bed => bed.status === 'Isolation').length;
+  const isolationBeds = allBeds.filter(bed => bed.status === 'Isolation').length;
+  const isolationPatients = allBeds.filter(bed => bed.patient?.isolationRequired).length;
   const highSofaScore = allBeds.filter(b => b.patient && Number(b.patient.sofaScore) > 9).length;
   const highApacheScore = allBeds.filter(b => b.patient && Number(b.patient.apacheScore) > 24).length;
 
@@ -329,11 +330,18 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             </Card>
             <Card className="flex-grow min-w-[140px]">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
-                    <CardTitle className="text-xs font-medium">Isolation Required</CardTitle>
+                    <CardTitle className="text-xs font-medium">Isolation</CardTitle>
                     <Biohazard className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent className="p-2">
-                    <div className="text-2xl font-bold text-center">{isolationRequired}</div>
+                    <div className="flex justify-between items-center text-xs">
+                        <span className="font-bold">Patients:</span>
+                        <span className="font-bold text-yellow-600">{isolationPatients}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-xs">
+                        <span className="font-bold">Beds:</span>
+                        <span className="font-bold text-yellow-600">{isolationBeds}</span>
+                    </div>
                 </CardContent>
             </Card>
         </div>
