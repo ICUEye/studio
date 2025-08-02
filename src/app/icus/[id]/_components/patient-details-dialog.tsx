@@ -234,7 +234,7 @@ export function PatientDetailsDialog({
   return (
     <>
         <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
             <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
             <DialogDescription>
@@ -247,6 +247,22 @@ export function PatientDetailsDialog({
                         <div className="space-y-2 flex-grow">
                             <Label htmlFor="patient-name">Patient Name</Label>
                             <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
+                        </div>
+                         <div className="space-y-2 w-28">
+                            <Label htmlFor="gender">Gender</Label>
+                            <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required>
+                                <SelectTrigger id="gender">
+                                    <SelectValue placeholder="Select" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Male">Male</SelectItem>
+                                    <SelectItem value="Female">Female</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                         <div className="space-y-2 w-20">
+                            <Label htmlFor="age">Age</Label>
+                            <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required />
                         </div>
                         <div className="space-y-2 w-32">
                             <Label htmlFor="patient-id">Patient ID</Label>
@@ -262,22 +278,6 @@ export function PatientDetailsDialog({
                                 maxLength={10}
                                 required
                             />
-                        </div>
-                        <div className="space-y-2 w-20">
-                            <Label htmlFor="age">Age</Label>
-                            <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required />
-                        </div>
-                        <div className="space-y-2 w-28">
-                            <Label htmlFor="gender">Gender</Label>
-                            <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required>
-                                <SelectTrigger id="gender">
-                                    <SelectValue placeholder="Select" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Male">Male</SelectItem>
-                                    <SelectItem value="Female">Female</SelectItem>
-                                </SelectContent>
-                            </Select>
                         </div>
                     </div>
                     <div className="flex flex-row gap-4">
@@ -316,19 +316,21 @@ export function PatientDetailsDialog({
                             </div>
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div className="space-y-2">
+                    <div className="flex flex-row gap-4">
+                        <div className="space-y-2 flex-1">
                             <Label htmlFor="vasopressors">Vasopressors</Label>
                             <Input id="vasopressors" value={patient.vasopressors || ''} onChange={(e) => handleChange('vasopressors', e.target.value)} />
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-2 flex-1">
                             <Label htmlFor="feeding">Feeding</Label>
                             <Input id="feeding" value={patient.feeding || ''} onChange={(e) => handleChange('feeding', e.target.value)} />
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-2 flex-1">
                             <Label htmlFor="anticoagulant">Anticoagulant</Label>
                             <Input id="anticoagulant" value={patient.anticoagulant || ''} onChange={(e) => handleChange('anticoagulant', e.target.value)} />
                         </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="icu-fellow">ICU Fellow</Label>
                             <div className="relative">
