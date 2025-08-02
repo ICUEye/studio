@@ -16,6 +16,7 @@ import { Input } from './ui/input';
 import { ManageICUsButton } from './manage-icus-button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Label } from './ui/label';
+import { HelpDialog } from '@/app/icus/[id]/_components/help-dialog';
 
 function SearchDialog() {
     const router = useRouter();
@@ -239,6 +240,9 @@ function HeaderActions() {
                     </TooltipProvider>
                     <div className="h-9 w-9">
                         <IconMeaningDialog />
+                    </div>
+                    <div className="h-9 w-9">
+                        <HelpDialog />
                     </div>
                      {accessLevel === 'edit' && icuId && (
                         <TooltipProvider>
