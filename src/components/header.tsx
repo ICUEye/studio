@@ -314,6 +314,12 @@ export default function Header() {
                 <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
             </div>
             )}
+            {icu && isIcuManagerPage && (
+                 <div className="flex items-center gap-2">
+                    <span className="text-muted-foreground">/</span>
+                    <h2 className="text-xl font-semibold text-foreground">ICU Manager: {icu.name}</h2>
+                </div>
+            )}
         </div>
         <div className="flex items-center gap-4">
             <HeaderActions />
