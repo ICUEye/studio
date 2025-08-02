@@ -13,10 +13,12 @@ export default function ICUManagerPage({ params }: { params: { id: string } }) {
   const [icu, setIcu] = useState<ICU | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const { id } = params;
 
   useEffect(() => {
+    if (!id) return;
     async function fetchIcu() {
-      const fetchedIcu = await getICUById(params.id);
+      const fetchedIcu = await getICUById(id);
       if (!fetchedIcu) {
         notFound();
       }
@@ -24,7 +26,7 @@ export default function ICUManagerPage({ params }: { params: { id: string } }) {
       setLoading(false);
     }
     fetchIcu();
-  }, [params.id]);
+  }, [id]);
 
 
   if (loading) {
@@ -48,7 +50,7 @@ export default function ICUManagerPage({ params }: { params: { id: string } }) {
         </Button>
         <h1 className="text-3xl font-bold">ICU Manager: {icu.name}</h1>
       </div>
-      <HallsBedsManagementDialog icuId={params.id} onDialogClose={() => router.refresh()}>
+      <HallsBedsManagementDialog icuId={id} onDialogClose={() => router.refresh()}>
         <div className="p-4 border-2 border-dashed rounded-lg text-center">
             <p className="text-muted-foreground">The management interface is now within this component.</p>
             <p>Clicking this will not open a new dialog as it is already presented.</p>
