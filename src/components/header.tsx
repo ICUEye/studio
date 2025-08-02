@@ -6,22 +6,14 @@ import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
-import { checkManagePassword, getICUById } from '@/lib/actions';
+import { getICUById } from '@/lib/actions';
 import type { ICU } from '@/lib/types';
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { cn } from '@/lib/utils';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { Input } from './ui/input';
+import { ManageICUsButton } from './manage-icus-button';
 
-
-function ManageICUsButton() {
-  return (
-    <Button asChild variant="outline">
-      <Link href="/login">Manage ICUs</Link>
-    </Button>
-  );
-}
 
 function HeaderActions() {
     const pathname = usePathname();
@@ -270,7 +262,7 @@ export default function Header() {
                     ICU Eye
                 </h1>
             </Link>
-            {icu && !isIcusEditPage && !isIcuManagerPage && (
+            {icu && !isIcusEditPage && !isIcuManagerPage && !isLoginPage && (
                 <div className="flex items-center gap-2">
                 <span className="text-muted-foreground">/</span>
                 <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
@@ -280,6 +272,12 @@ export default function Header() {
                  <div className="flex items-center gap-2">
                     <span className="text-muted-foreground">/</span>
                     <h2 className="text-xl font-semibold text-foreground">Management Login</h2>
+                </div>
+            )}
+             {isIcusEditPage && (
+                 <div className="flex items-center gap-2">
+                    <span className="text-muted-foreground">/</span>
+                    <h2 className="text-xl font-semibold text-foreground">ICU Management</h2>
                 </div>
             )}
             {icu && isIcuManagerPage && (

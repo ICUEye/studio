@@ -4,10 +4,18 @@ import { ICUList } from './_components/icu-list';
 import { AddICUForm } from './_components/add-icu-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChangePasswordForm } from './_components/change-password-form';
+import { redirect } from 'next/navigation';
+import { checkManagePassword } from '@/lib/actions';
+
 
 export const dynamic = 'force-dynamic';
 
-export default async function EditICUsPage() {
+export default async function EditICUsPage({ searchParams }: { searchParams: { [key: string]: string | string[] | undefined }}) {
+  const password = searchParams?.password;
+  if (typeof password !== 'string' || !(await checkManagePassword(password)).success) {
+    redirect('/icus?error=auth');
+  }
+
   const icus = await getICUs();
 
   return (
