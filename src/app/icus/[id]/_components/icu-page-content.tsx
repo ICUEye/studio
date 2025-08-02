@@ -285,7 +285,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     {bed.status === 'Isolation' && <Biohazard className="h-5 w-5 text-white" />}
                                     {bed.status === 'CPR' && <Heart className="h-5 w-5 text-white fill-white" />}
                                 </div>
-                                <div className={cn("flex-grow flex items-center justify-center", isMinimized && "hidden")}>
+                                <div className={"flex-grow flex items-center justify-center"}>
                                     <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-xl">
                                         {bed.status}
                                     </span>
