@@ -34,7 +34,8 @@ function HeaderActions() {
     const viewMode = searchParams.get('view') || 'detailed';
     const isMinimized = viewMode === 'compact';
     const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
-    const showHighScoresOnly = searchParams.get('showHighScoresOnly') === 'true';
+    const showHighSofaOnly = searchParams.get('showHighSofaOnly') === 'true';
+    const showHighApacheOnly = searchParams.get('showHighApacheOnly') === 'true';
     const searchTerm = searchParams.get('search') || '';
 
     const [icu, setIcu] = useState<ICU | null>(null);
@@ -69,8 +70,12 @@ function HeaderActions() {
         router.replace(`${pathname}?${createQueryString('showCriticalOnly', !showCriticalOnly ? 'true' : '')}`);
     }
 
-     const toggleHighScoresFilter = () => {
-        router.replace(`${pathname}?${createQueryString('showHighScoresOnly', !showHighScoresOnly ? 'true' : '')}`);
+    const toggleHighSofaFilter = () => {
+        router.replace(`${pathname}?${createQueryString('showHighSofaOnly', !showHighSofaOnly ? 'true' : '')}`);
+    }
+
+    const toggleHighApacheFilter = () => {
+        router.replace(`${pathname}?${createQueryString('showHighApacheOnly', !showHighApacheOnly ? 'true' : '')}`);
     }
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -141,12 +146,24 @@ function HeaderActions() {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="outline" size="icon" onClick={toggleHighScoresFilter} data-active={showHighScoresOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
-                                <ShieldAlert className="h-4 w-4" />
+                            <Button variant="outline" size="sm" onClick={toggleHighSofaFilter} data-active={showHighSofaOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                                <ShieldAlert className="h-4 w-4" /> SOFA &gt; 9
                             </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                            <p>{showHighScoresOnly ? 'Show All Patients' : 'Show High-Score Patients Only'}</p>
+                            <p>{showHighSofaOnly ? 'Show All SOFA Scores' : 'Show SOFA > 9 Only'}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+                 <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="sm" onClick={toggleHighApacheFilter} data-active={showHighApacheOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                                <ShieldAlert className="h-4 w-4" /> APACHE &gt; 24
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{showHighApacheOnly ? 'Show All APACHE Scores' : 'Show APACHE > 24 Only'}</p>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
