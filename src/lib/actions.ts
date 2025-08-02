@@ -55,7 +55,7 @@ const icus: ICU[] = [
 let nextId = 4;
 let nextHallId = 4;
 let nextBedId = 8;
-let managePassword = 'MasterPASS';
+let managePassword = 'me';
 
 export async function checkManagePassword(password: string) {
     return { success: password === managePassword };
