@@ -7,45 +7,40 @@ import type { ICU } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { getICUById } from '@/lib/actions';
-import { useToast } from '@/hooks/use-toast';
+import { getICUById, authenticateICU } from '@/lib/actions';
 import { ICUDetailsDialog } from './icu-details-dialog';
 
-function IcuCard({ icu, onIcuUpdated }: { icu: ICU, onIcuUpdated: () => void; }) {
+function IcuCard({ icu, onIcuUpdated }: { icu: Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>, onIcuUpdated: () => void; }) {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
     const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
     const [selectedIcu, setSelectedIcu] = useState<ICU | null>(null);
     const [accessLevel, setAccessLevel] = useState<'view' | 'edit'>('view');
-    const { toast } = useToast();
+    const [sessionToken, setSessionToken] = useState<string | null>(null);
 
     const handleAccess = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        let level: 'view' | 'edit' | null = null;
-        if (password === icu.editPassword) {
-            level = 'edit';
-        } else if (password === icu.peekPassword) {
-            level = 'view';
-        }
-        
-        if (level) {
-            try {
-                const fullIcu = await getICUById(icu.id);
-                if (fullIcu) {
-                    setSelectedIcu(fullIcu);
-                    setAccessLevel(level);
-                    setIsAuthDialogOpen(false);
-                    setIsDetailsDialogOpen(true);
-                } else {
-                     setError('Could not fetch ICU details.');
-                }
-            } catch {
-                setError('Could not fetch ICU details.');
+        const authResult = await authenticateICU(icu.id, password);
+
+        if (authResult.success && authResult.token) {
+            const { icu: fullIcu, accessLevel, error } = await getICUById(icu.id, authResult.token);
+            if (error) {
+                setError(error);
+                return;
+            }
+            if (fullIcu && accessLevel) {
+                setSelectedIcu(fullIcu);
+                setAccessLevel(accessLevel);
+                setSessionToken(authResult.token);
+                setIsAuthDialogOpen(false);
+                setIsDetailsDialogOpen(true);
+            } else {
+                 setError('Could not fetch ICU details.');
             }
         } else {
-            setError('Incorrect password.');
+            setError(authResult.error || 'Incorrect password.');
         }
     }
 
@@ -60,6 +55,7 @@ function IcuCard({ icu, onIcuUpdated }: { icu: ICU, onIcuUpdated: () => void; })
     const onDetailsOpenChange = (open: boolean) => {
         if (!open) {
             setSelectedIcu(null);
+            setSessionToken(null);
             onIcuUpdated();
         }
         setIsDetailsDialogOpen(open);
@@ -97,10 +93,11 @@ function IcuCard({ icu, onIcuUpdated }: { icu: ICU, onIcuUpdated: () => void; })
                 </DialogContent>
             </Dialog>
 
-            {selectedIcu && (
+            {selectedIcu && sessionToken && (
                 <ICUDetailsDialog 
                     icu={selectedIcu}
                     accessLevel={accessLevel}
+                    token={sessionToken}
                     open={isDetailsDialogOpen}
                     onOpenChange={onDetailsOpenChange}
                 />
@@ -110,7 +107,7 @@ function IcuCard({ icu, onIcuUpdated }: { icu: ICU, onIcuUpdated: () => void; })
 }
 
 
-export function ICUDashboard({ icus, onIcuUpdated }: { icus: ICU[], onIcuUpdated: () => void }) {
+export function ICUDashboard({ icus, onIcuUpdated }: { icus: Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>[], onIcuUpdated: () => void }) {
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {icus.map((icu) => (

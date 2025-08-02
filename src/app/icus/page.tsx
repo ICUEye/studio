@@ -9,7 +9,7 @@ import type { ICU } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ICUsPage() {
-  const [icus, setIcus] = useState<ICU[]>([]);
+  const [icus, setIcus] = useState<Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchIcus = useCallback(async () => {

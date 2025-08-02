@@ -57,12 +57,54 @@ let nextHallId = 4;
 let nextBedId = 8;
 let adminPassword = 'Saja';
 
+// This is a simulation of a session store. In a real app, use a secure session management library.
+const sessionStore: { [key: string]: { accessLevel: 'view' | 'edit', timestamp: number } } = {};
+const SESSION_TTL = 5 * 60 * 1000; // 5 minutes
+
+function createToken(icuId: string, accessLevel: 'view' | 'edit'): string {
+    const token = `${icuId}-${accessLevel}-${Date.now()}`;
+    sessionStore[token] = { accessLevel, timestamp: Date.now() };
+    return token;
+}
+
+function validateToken(token: string): { accessLevel: 'view' | 'edit' } | null {
+    const session = sessionStore[token];
+    if (!session) return null;
+    
+    if (Date.now() - session.timestamp > SESSION_TTL) {
+        delete sessionStore[token];
+        return null;
+    }
+    return { accessLevel: session.accessLevel };
+}
+
+
 export async function checkAdminPassword(prevState: any, formData: FormData) {
     const password = formData.get('password') as string;
     if (password === adminPassword) {
         return { success: true };
     }
     return { success: false, error: 'Incorrect password. Please try again.' };
+}
+
+export async function authenticateICU(icuId: string, password: string): Promise<{ success: boolean; error?: string; token?: string }> {
+    const icu = icus.find((i) => i.id === icuId);
+    if (!icu) {
+        return { success: false, error: 'ICU not found.' };
+    }
+    let accessLevel: 'view' | 'edit' | null = null;
+    if (password === icu.editPassword) {
+        accessLevel = 'edit';
+    } else if (password === icu.peekPassword) {
+        accessLevel = 'view';
+    }
+
+    if (accessLevel) {
+        const token = createToken(icuId, accessLevel);
+        return { success: true, token };
+    }
+
+    return { success: false, error: 'Incorrect password.' };
 }
 
 
@@ -80,15 +122,26 @@ export async function updateAdminPassword(prevState: ManagePasswordState, formDa
   return { success: 'Password updated successfully' };
 }
 
-export async function getICUs(): Promise<ICU[]> {
+export async function getICUs(): Promise<Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>[]> {
   await new Promise((resolve) => setTimeout(resolve, 500));
-  return JSON.parse(JSON.stringify(icus.map(({halls, ...rest}) => rest)));
+  return JSON.parse(JSON.stringify(icus.map(({halls, peekPassword, editPassword, supervisorPassword, ...rest}) => rest)));
 }
 
-export async function getICUById(id: string): Promise<ICU | undefined> {
-    await new Promise((resolve) => setTimeout(resolve, 200));
+export async function getICUById(id: string, token: string): Promise<{ icu?: ICU, accessLevel?: 'view' | 'edit', error?: string }> {
+    const session = validateToken(token);
+    if (!session) {
+        return { error: 'Invalid or expired session.' };
+    }
+    
     const icu = icus.find((icu) => icu.id === id);
-    return icu ? JSON.parse(JSON.stringify(icu)) : undefined;
+    if (!icu) {
+        return { error: 'ICU not found.' };
+    }
+
+    // Don't send passwords to the client
+    const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
+
+    return { icu: JSON.parse(JSON.stringify(secureIcu)), accessLevel: session.accessLevel };
 }
 
 export async function addICU(prevState: any, formData: FormData) {
@@ -112,7 +165,7 @@ export async function addICU(prevState: any, formData: FormData) {
   };
 
   icus.push(newICU);
-  revalidatePath('/icus', 'layout');
+  revalidatePath('/icus');
   return { success: true };
 }
 
@@ -134,7 +187,8 @@ export async function updateICU(formData: FormData) {
   if (editPassword) icus[icuIndex].editPassword = editPassword;
   if (supervisorPassword) icus[icuIndex].supervisorPassword = supervisorPassword;
   
-  revalidatePath('/icus', 'layout');
+  revalidatePath('/icus');
+  revalidatePath(`/icus/${id}`);
   return { success: true };
 }
 
@@ -146,7 +200,7 @@ export async function deleteICU(id: string) {
   }
 
   icus.splice(icuIndex, 1);
-  revalidatePath('/icus', 'layout');
+  revalidatePath('/icus');
   return { success: true };
 }
 
@@ -164,7 +218,7 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
     bed.isBooked = false; // When patient is added, it's no longer booked
     bed.isUnavailable = false; // Or unavailable
 
-    revalidatePath('/icus', 'layout');
+    revalidatePath(`/icus`);
 
     return { success: true };
 }
@@ -190,20 +244,20 @@ export async function manageHallsAndBeds(
                 newHall.beds.push({ id: `b${nextBedId++}`, name: '2', status: null });
             }
             icu.halls.push(newHall);
-            revalidatePath('/icus', 'layout');
+            revalidatePath('/icus');
             return { success: true, hallId: newHall.id };
         }
 
         case 'delete-hall':
             icu.halls = icu.halls.filter(h => h.id !== payload.hallId);
-            revalidatePath('/icus', 'layout');
+            revalidatePath('/icus');
             return { success: true };
 
         case 'rename-hall':
             const hallToRename = icu.halls.find(h => h.id === payload.hallId);
             if (hallToRename) {
                 hallToRename.name = payload.newName;
-                revalidatePath('/icus', 'layout');
+                revalidatePath('/icus');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -213,7 +267,7 @@ export async function manageHallsAndBeds(
             if (hallForNewBed) {
                 const newBed: Bed = { id: `b${nextBedId++}`, name: payload.name || `${hallForNewBed.beds.length + 1}`, status: null };
                 hallForNewBed.beds.push(newBed);
-                revalidatePath('/icus', 'layout');
+                revalidatePath('/icus');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -222,7 +276,7 @@ export async function manageHallsAndBeds(
              const hallForBedDeletion = icu.halls.find(h => h.id === payload.hallId);
              if (hallForBedDeletion) {
                 hallForBedDeletion.beds = hallForBedDeletion.beds.filter(b => b.id !== payload.bedId);
-                revalidatePath('/icus', 'layout');
+                revalidatePath('/icus');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -233,7 +287,7 @@ export async function manageHallsAndBeds(
                 const bedToUpdate = hallForBedStatus.beds.find(b => b.id === payload.bedId);
                 if (bedToUpdate) {
                     bedToUpdate.status = payload.status;
-                    revalidatePath('/icus', 'layout');
+                    revalidatePath('/icus');
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -246,7 +300,7 @@ export async function manageHallsAndBeds(
                 const bedToRename = hallToFind.beds.find(b => b.id === payload.bedId);
                 if (bedToRename) {
                     bedToRename.name = payload.newName;
-                    revalidatePath('/icus', 'layout');
+                    revalidatePath('/icus');
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -261,7 +315,7 @@ export async function manageHallsAndBeds(
                 if (bed) {
                     if(isBooked !== undefined) bed.isBooked = isBooked;
                     if(isUnavailable !== undefined) bed.isUnavailable = isUnavailable;
-                    revalidatePath('/icus', 'layout');
+                    revalidatePath('/icus');
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -276,7 +330,7 @@ export async function manageHallsAndBeds(
                 hall.beds.forEach(bed => {
                     bed.patient = undefined;
                 });
-                revalidatePath('/icus', 'layout');
+                revalidatePath('/icus');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -296,7 +350,7 @@ export async function manageHallsAndBeds(
             
             icu.halls = reorderedHalls;
 
-            revalidatePath('/icus', 'layout');
+            revalidatePath('/icus');
             return { success: true };
         }
     }
@@ -305,7 +359,7 @@ export async function manageHallsAndBeds(
 }
 
 export async function getSummary(icuId: string) {
-    const icu = await getICUById(icuId);
+    const icu = icus.find(i => i.id === icuId);
     if (!icu) {
         return null;
     }
@@ -315,9 +369,10 @@ export async function getSummary(icuId: string) {
             hallName: hall.name,
             beds: hall.beds.map(bed => {
                 if (!bed.patient) {
+                    const status = bed.isBooked ? 'Booked' : bed.isUnavailable ? 'Unavailable' : 'Empty';
                     return {
                         bedName: bed.name,
-                        status: 'Empty'
+                        status: status
                     };
                 }
                 const p = bed.patient;

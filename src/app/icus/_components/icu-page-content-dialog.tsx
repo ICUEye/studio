@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogClose, DialogContent as SearchDialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle as SearchDialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Link from 'next/link';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
     const [needsUpdate, setNeedsUpdate] = useState(false);
@@ -169,9 +170,10 @@ function SearchDialog({ searchTerm, onSearchTermChange }: { searchTerm: string, 
     )
 }
 
-export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit' }) {
-  const [icu, setIcu] = useState<ICU>(initialIcu);
-  const [accessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
+export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string }) {
+  const [icu, setIcu] = useState<ICU | null>(initialIcu);
+  const [accessLevel, setAccessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
+  const [loading, setLoading] = useState(false);
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
   
@@ -182,39 +184,32 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementDialogOpen, setIsManagementDialogOpen] = useState(false);
 
-  const hallOptions = initialIcu.halls?.map(h => ({ label: h.name, value: h.id })) || [];
+  const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
   const [hallFilter, setHallFilter] = useState<string[]>(hallOptions.map(h => h.value));
 
   const fetchICU = useCallback(async () => {
-    if (!icu.id) return;
+    if (!icu?.id || !token) return;
+    setLoading(true);
     try {
-      const fetchedIcu = await getICUById(icu.id);
-      if(fetchedIcu) {
+      const { icu: fetchedIcu, error } = await getICUById(icu.id, token);
+      if (error) {
+        toast({ title: 'Error', description: error, variant: 'destructive' });
+        setIcu(null);
+      } else if(fetchedIcu) {
         setIcu(fetchedIcu);
       }
     } catch (e) {
       console.error("Failed to refetch ICU data", e);
       toast({ title: 'Error', description: 'Failed to refetch ICU data.', variant: 'destructive' });
+    } finally {
+        setLoading(false);
     }
-  }, [icu.id, toast]);
+  }, [icu?.id, token, toast]);
 
   useEffect(() => {
     setIcu(initialIcu);
-  }, [initialIcu]);
-
-  useEffect(() => {
-    if (accessLevel === 'edit' && (!icu.halls || icu.halls.length === 0)) {
-        const addInitialHall = async () => {
-            const result = await manageHallsAndBeds(icu.id, 'add-hall', { name: 'Hall A', withBeds: true });
-            if (result.success) {
-                await fetchICU();
-            } else {
-                toast({ title: 'Error', description: 'Failed to create initial hall.', variant: 'destructive' });
-            }
-        };
-        addInitialHall();
-    }
-  }, [icu.id, icu.halls, accessLevel, fetchICU, toast]);
+    setAccessLevel(initialAccessLevel);
+  }, [initialIcu, initialAccessLevel]);
   
   const handleBedClick = (bed: Bed) => {
     if (accessLevel === 'view' && !bed.patient) {
@@ -234,6 +229,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   }
 
   const handleBedStatusChange = async (hallId: string, bedId: string, status: Partial<Bed>) => {
+    if (!icu) return;
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
     if (result.success) {
       await fetchICU();
@@ -259,6 +255,21 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     }
   };
   
+  if (loading || !icu) {
+      return (
+          <div className="p-4 space-y-4">
+              <Skeleton className="h-12 w-1/4" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <Skeleton className="h-24 w-full" />
+                  <Skeleton className="h-24 w-full" />
+                  <Skeleton className="h-24 w-full" />
+                  <Skeleton className="h-24 w-full" />
+              </div>
+              <Skeleton className="h-64 w-full" />
+          </div>
+      )
+  }
+
   const filteredHalls = icu.halls?.filter(hall => hallFilter.includes(hall.id)) || [];
 
   const allBeds = icu.halls?.flatMap(h => h.beds) || [];
@@ -744,7 +755,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             )}
         </ScrollArea>
 
-        {selectedBed && (
+        {selectedBed && icu && (
             <PatientDetailsDialog
                 icuId={icu.id}
                 bed={selectedBed}

@@ -68,7 +68,7 @@ export default function SummaryPage({ params }: { params: { id: string } }) {
                 <Button onClick={() => window.print()} className="mt-4">Print</Button>
             </header>
             
-            <div className="block print:hidden mb-4 border-b pb-4">
+            <div className="hidden print:block mb-4 border-b pb-4">
                  <h2 className="text-2xl font-bold mb-4 print:text-center">{summary.icuName} - Summary</h2>
                  <p>Date: {new Date().toLocaleDateString()}</p>
             </div>
@@ -126,4 +126,3 @@ export default function SummaryPage({ params }: { params: { id: string } }) {
         </div>
     );
 }
-
