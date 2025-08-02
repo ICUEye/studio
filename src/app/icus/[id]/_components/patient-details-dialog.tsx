@@ -25,9 +25,23 @@ import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { updatePatientDetails } from '@/lib/actions';
 import { ScoreCalculatorDialog } from './score-calculator-dialog';
+import { MultiSelect, Option } from '@/components/ui/multi-select';
+
+const oxygenationOptions: Option[] = [
+    { label: 'Room Air', value: 'Room Air' },
+    { label: 'Nasal Canula', value: 'Nasal Canula' },
+    { label: 'SFM', value: 'SFM' },
+    { label: 'Venturi', value: 'venturi' },
+    { label: 'NRM', value: 'NRM' },
+    { label: 'HFNC', value: 'HFNC' },
+    { label: 'CPAP', value: 'CPAP' },
+    { label: 'BiPAP', value: 'BiPAP' },
+    { label: 'Ventilator', value: 'Ventilator' },
+    { label: 'Tracheostomy', value: 'tracheostomy' },
+];
 
 const getInitialPatientState = (patient?: Patient): Patient => {
-    return patient || {
+    const initialState = patient || {
         id: '',
         name: '',
         age: 0,
@@ -39,13 +53,19 @@ const getInitialPatientState = (patient?: Patient): Patient => {
         isolationRequired: false,
         canBeTransferred: false,
         vasopressors: '',
-        oxygenationType: undefined,
+        oxygenationType: [],
         diagnosis: '',
         feeding: '',
         anticoagulant: '',
         icuFellow: '',
         plan: '',
     };
+
+    if (!initialState.oxygenationType || initialState.oxygenationType.length === 0) {
+        initialState.oxygenationType = ['Room Air'];
+    }
+
+    return initialState;
 };
 
 export function PatientDetailsDialog({
@@ -122,6 +142,7 @@ export function PatientDetailsDialog({
         admissionDate: admissionDate?.toISOString(),
         sofaScore: sofaScore,
         apacheScore: apacheScore,
+        oxygenationType: (patient.oxygenationType?.length === 0) ? ['Room Air'] : patient.oxygenationType,
     });
 
     if (result.error) {
@@ -252,17 +273,13 @@ export function PatientDetailsDialog({
                         </div>
                         <div>
                             <Label htmlFor="oxygenation">Oxygenation Type</Label>
-                            <Select value={patient.oxygenationType} onValueChange={(value) => handleChange('oxygenationType', value)}>
-                                <SelectTrigger id="oxygenation">
-                                    <SelectValue placeholder="Select type" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Room Air">Room Air</SelectItem>
-                                    <SelectItem value="Nasal Cannula">Nasal Cannula</SelectItem>
-                                    <SelectItem value="High-Flow">High-Flow</SelectItem>
-                                    <SelectItem value="Ventilator">Ventilator</SelectItem>
-                                </SelectContent>
-                            </Select>
+                            <MultiSelect 
+                                id="oxygenation"
+                                options={oxygenationOptions}
+                                selected={patient.oxygenationType || []}
+                                onChange={(selected) => handleChange('oxygenationType', selected)}
+                                className="w-full"
+                            />
                         </div>
                         <div>
                             <Label htmlFor="vasopressors">Vasopressors</Label>

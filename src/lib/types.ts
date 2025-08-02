@@ -12,7 +12,7 @@ export interface Patient {
     isolationRequired?: boolean;
     canBeTransferred?: boolean;
     vasopressors?: string;
-    oxygenationType?: 'Room Air' | 'Nasal Cannula' | 'High-Flow' | 'Ventilator';
+    oxygenationType?: string[];
     diagnosis?: string;
     feeding?: string;
     anticoagulant?: string;
@@ -48,4 +48,3 @@ export interface ManagePasswordState {
     success?: string | null;
     error?: string | null;
 }
-

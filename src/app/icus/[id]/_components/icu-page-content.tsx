@@ -54,7 +54,7 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
             setNeedsUpdate(true); // if never updated, it needs an update.
         }
 
-        if(patient.oxygenationType === 'Ventilator' && patient.admissionDate) {
+        if(patient.oxygenationType?.includes('Ventilator') && patient.admissionDate) {
              const admissionDate = new Date(patient.admissionDate);
              const now = new Date();
              const diffDays = (now.getTime() - admissionDate.getTime()) / (1000 * 60 * 60 * 24);
@@ -136,8 +136,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const handleBedClick = (bed: Bed) => {
     if (accessLevel === 'edit') {
        if (bed.isBooked || bed.isUnavailable) {
-        // Don't open dialog for booked or unavailable beds
-        return;
+        // Don't open dialog for booked or unavailable beds if minimized
+        if(isMinimized) return;
       }
       if (!bed.patient) {
         // Create a new empty patient object for the dialog
@@ -303,7 +303,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     )}
                                     <CardTitle className={cn('font-semibold', isMinimized ? 'text-base' : 'text-lg')}>{bed.name || `Bed ${bed.id}`}</CardTitle>
                                 </div>
-                                {bed.patient && (bed.patient.sofaScore !== undefined || bed.patient.apacheScore !== undefined) && (
+                                {bed.patient && (
                                      <div className={cn("flex items-center gap-2 text-xs shrink-0", isMinimized && "gap-1")}>
                                         {isMinimized ? (
                                             <>
@@ -349,7 +349,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 <div className="text-xs space-y-1 mt-1">
                                    {bed.patient.oxygenationType && !isMinimized && (
                                        <div>
-                                           <span className="font-semibold">Oxygen:</span> {bed.patient.oxygenationType}
+                                           <span className="font-semibold">Oxygen:</span> {Array.isArray(bed.patient.oxygenationType) ? bed.patient.oxygenationType.join(', ') : bed.patient.oxygenationType}
                                        </div>
                                    )}
                                    {bed.patient.diagnosis && !isMinimized && (
@@ -434,10 +434,3 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
-
-    
-
-    
-
-
-
