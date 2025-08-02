@@ -221,10 +221,14 @@ export function PatientDetailsDialog({
         if (newValues.length === 0) {
             newValues = ['Room Air'];
         }
+        
+        const justSelectedVentilator = !currentValues.includes('Ventilator') && newValues.includes('Ventilator');
 
-        if (optionValue === 'Ventilator' && newValues.includes('Ventilator')) {
-            if (!intubationDate) setIntubationDate(new Date());
-        } else if (optionValue === 'Ventilator' && !newValues.includes('Ventilator')) {
+        if (justSelectedVentilator) {
+             setIntubationDate(patient.intubationDate ? new Date(patient.intubationDate) : new Date());
+        }
+
+        if (optionValue === 'Ventilator' && !newValues.includes('Ventilator')) {
             setIntubationDate(undefined);
         }
 
@@ -469,5 +473,3 @@ export function PatientDetailsDialog({
     </>
   );
 }
-
-    
