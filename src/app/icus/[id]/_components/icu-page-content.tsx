@@ -292,17 +292,25 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 </div>
                             </div>
                         )}
-                        <CardHeader className={cn('flex flex-col p-3', bed.status && 'pl-10', isMinimized ? 'p-2 space-y-1' : 'space-y-2')}>
+                        <CardHeader className={cn('flex flex-col p-3', bed.status && 'pl-10', isMinimized ? 'p-2 space-y-0' : 'space-y-2')}>
                             <div className="flex justify-between items-start gap-x-2">
                                 <CardTitle className={cn('font-semibold', isMinimized ? 'text-base' : 'text-lg')}>{bed.name || `Bed ${bed.id}`}</CardTitle>
-                                {bed.patient && (bed.patient.sofaScore !== undefined || bed.patient.apacheScore !== undefined) && !isMinimized && (
-                                    <div className="flex items-center gap-2 text-xs shrink-0">
-                                        {bed.patient.apacheScore !== undefined && <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap">APACHE II: <span className="font-bold">{bed.patient.apacheScore === '' ? 0 : bed.patient.apacheScore}</span></div>}
-                                        {(bed.patient.sofaScore !== undefined && bed.patient.sofaScore !== null) && <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap">SOFA: <span className="font-bold">{bed.patient.sofaScore === '' ? 0 : bed.patient.sofaScore}</span></div>}
+                                {bed.patient && (bed.patient.sofaScore !== undefined || bed.patient.apacheScore !== undefined) && (
+                                     <div className={cn("flex items-center gap-2 text-xs shrink-0", isMinimized && "flex-col items-end gap-0.5")}>
+                                        {bed.patient.apacheScore !== undefined && 
+                                            <div className={cn("p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap", isMinimized && "p-0 px-1 border-0")}>
+                                                {!isMinimized && "APACHE II: "}<span className="font-bold">{bed.patient.apacheScore === '' ? 0 : bed.patient.apacheScore}</span>
+                                            </div>
+                                        }
+                                        {(bed.patient.sofaScore !== undefined && bed.patient.sofaScore !== null) && 
+                                            <div className={cn("p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap", isMinimized && "p-0 px-1 border-0")}>
+                                                {!isMinimized && "SOFA: "}<span className="font-bold">{bed.patient.sofaScore === '' ? 0 : bed.patient.sofaScore}</span>
+                                            </div>
+                                        }
                                     </div>
                                 )}
                             </div>
-                           <div className="flex justify-between items-start gap-x-2">
+                           <div className={cn("flex justify-between items-start gap-x-2", isMinimized && 'mt-1')}>
                                 <div className={cn('font-semibold flex items-center gap-x-2 truncate', isMinimized ? 'text-sm' : 'text-base')}>
                                   {bed.patient && <span className="truncate">{bed.patient.name}</span>}
                                 </div>
@@ -310,10 +318,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                            </div>
                            {bed.patient && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                         </CardHeader>
-                        <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', bed.status && 'pl-10', isMinimized && "p-2 pt-0")}>
+                        <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', bed.status && 'pl-10', isMinimized && "hidden")}>
                           {bed.patient ? (
                            <>
-                               <div className={cn("text-xs space-y-1 mt-1", isMinimized && "hidden")}>
+                               <div className="text-xs space-y-1 mt-1">
                                    {bed.patient.oxygenationType && (
                                        <div>
                                            <span className="font-semibold">Oxygen:</span> {bed.patient.oxygenationType}
@@ -326,8 +334,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                    )}
                                </div>
                                {bed.patient.criticalValues && (
-                                   <div className={cn("text-center pt-1", !isMinimized && "flex-grow flex items-end justify-center")}>
-                                       <div className={cn("inline-block border border-red-600 text-red-600 rounded-full px-3 py-1 font-semibold truncate", isMinimized ? 'text-xs px-2 py-0.5 mt-1' : 'text-sm')}>
+                                   <div className="text-center pt-1 flex-grow flex items-end justify-center">
+                                       <div className="inline-block border border-red-600 text-red-600 rounded-full px-3 py-1 text-sm font-semibold truncate">
                                            {bed.patient.criticalValues}
                                        </div>
                                    </div>
