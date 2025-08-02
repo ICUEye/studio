@@ -64,18 +64,12 @@ function ManageICUsButton() {
   );
 }
 
-function HeaderActions() {
+function HeaderActions({ icu, isLoading, icuId }: { icu: ICU | null; isLoading: boolean, icuId?: string }) {
     const pathname = usePathname();
     const router = useRouter();
     const searchParams = useSearchParams();
 
-    const [icu, setIcu] = useState<ICU | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-
     const isEditPage = pathname.startsWith('/icus/edit');
-    const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)$/);
-    const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
-    
     const accessLevel = searchParams.get('accessLevel');
     const isIcuPage = !!(icuId && accessLevel);
     
@@ -84,21 +78,6 @@ function HeaderActions() {
     const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
     const showHighScoresOnly = searchParams.get('showHighScoresOnly') === 'true';
     const searchTerm = searchParams.get('search') || '';
-
-    useEffect(() => {
-        async function fetchICU() {
-        if (icuId) {
-            setIsLoading(true);
-            const fetchedIcu = await getICUById(icuId);
-            setIcu(fetchedIcu || null);
-            setIsLoading(false);
-        } else {
-            setIcu(null);
-            setIsLoading(false);
-        }
-        }
-        fetchICU();
-    }, [icuId]);
 
     const createQueryString = (name: string, value: string) => {
         const params = new URLSearchParams(searchParams.toString())
@@ -145,29 +124,24 @@ function HeaderActions() {
         }
         
         if (newSelectedHalls.length === 0) {
-        // If no halls are selected, default to all halls
         router.replace(`${pathname}?${createQueryString('halls', hallOptions.map(h => h.value).join(','))}`);
         } else {
         router.replace(`${pathname}?${createQueryString('halls', newSelectedHalls.join(','))}`);
         }
     };
     
+    if (isLoading) {
+        return <div className="flex items-center gap-2 h-10 w-64 animate-pulse bg-muted rounded-md"></div>;
+    }
+
     return (
         <div className="flex items-center gap-4">
-             <div className="flex items-center gap-2">
-                {isIcuPage && !isLoading && icu && (
-                    <>
-                        <span className="text-muted-foreground">/</span>
-                        <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
-                    </>
-                )}
-            </div>
             {isEditPage ? (
             <Button variant="ghost" size="icon" onClick={() => router.back()}>
                 <ArrowLeft />
                 <span className="sr-only">Back</span>
             </Button>
-            ) : isIcuPage && !isLoading ? (
+            ) : isIcuPage ? (
             <div className="flex items-center gap-2">
                  <div className="relative w-full max-w-xs">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -233,16 +207,16 @@ function HeaderActions() {
                  {accessLevel === 'edit' && icuId && (
                   <HallsBedsManagementDialog icuId={icuId}>
                     <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                           <Button variant="outline" size="icon">
-                             <Edit className="h-4 w-4" />
-                           </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Edit Halls &amp; Beds</p>
-                        </TooltipContent>
-                      </Tooltip>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button variant="outline" size="icon">
+                                    <Edit className="h-4 w-4" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Edit Halls &amp; Beds</p>
+                            </TooltipContent>
+                        </Tooltip>
                     </TooltipProvider>
                   </HallsBedsManagementDialog>
                 )}
@@ -253,9 +227,9 @@ function HeaderActions() {
                     </Link>
                 </Button>
             </div>
-            ) : !isIcuPage && !isLoading ? (
+            ) : (
                 <ManageICUsButton />
-            ) : null}
+            )}
         </div>
     );
 }
@@ -263,7 +237,32 @@ function HeaderActions() {
 
 export default function Header() {
   const [mounted, setMounted] = useState(false);
+  const [icu, setIcu] = useState<ICU | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)$/);
+  const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
+  const accessLevel = searchParams.get('accessLevel');
+  const isIcuPage = !!(icuId && accessLevel);
+
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+      async function fetchICU() {
+      if (icuId) {
+          setIsLoading(true);
+          const fetchedIcu = await getICUById(icuId);
+          setIcu(fetchedIcu || null);
+          setIsLoading(false);
+      } else {
+          setIcu(null);
+          setIsLoading(false);
+      }
+      }
+      fetchICU();
+  }, [icuId]);
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -275,11 +274,15 @@ export default function Header() {
                     ICU Eye
                 </h1>
             </Link>
+            {isIcuPage && !isLoading && icu && (
+                <div className="flex items-center gap-2">
+                    <span className="text-muted-foreground">/</span>
+                    <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
+                </div>
+            )}
         </div>
-        {mounted && <HeaderActions />}
+        {mounted && <HeaderActions icu={icu} isLoading={isLoading} icuId={icuId} />}
       </div>
     </header>
   );
 }
-
-    
