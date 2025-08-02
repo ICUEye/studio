@@ -360,36 +360,38 @@ export function PatientDetailsDialog({
                                 ))}
                             </div>
                         </div>
-                        {isVentilatorSelected && (
                         <div className="flex-1 min-w-[200px] space-y-2">
-                            <Label htmlFor="intubation-date">Intubation Date</Label>
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                    <Button
-                                    variant={"outline"}
-                                    className={cn(
-                                        "w-[200px] justify-start text-left font-normal",
-                                        !intubationDate && "text-muted-foreground"
-                                    )}
-                                    >
-                                    <CalendarIcon className="mr-2 h-4 w-4" />
-                                    {intubationDate ? format(intubationDate, "PPP") : <span>Pick a date</span>}
-                                    </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0">
-                                    <Calendar mode="single" selected={intubationDate} onSelect={setIntubationDate} initialFocus />
-                                </PopoverContent>
-                            </Popover>
-                        </div>
-                        )}
-                        <div className="flex-1 min-w-[200px] space-y-2 flex flex-col justify-end">
-                            <div className="flex items-center space-x-2">
-                                <Checkbox id="isolation" checked={patient.isolationRequired} onCheckedChange={(checked) => handleCheckboxChange('isolationRequired', !!checked)} />
-                                <Label htmlFor="isolation">Isolation Required</Label>
+                            {isVentilatorSelected && (
+                            <div className="space-y-2">
+                                <Label htmlFor="intubation-date">Intubation Date</Label>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                        variant={"outline"}
+                                        className={cn(
+                                            "w-[200px] justify-start text-left font-normal",
+                                            !intubationDate && "text-muted-foreground"
+                                        )}
+                                        >
+                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                        {intubationDate ? format(intubationDate, "PPP") : <span>Pick a date</span>}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0">
+                                        <Calendar mode="single" selected={intubationDate} onSelect={setIntubationDate} initialFocus />
+                                    </PopoverContent>
+                                </Popover>
                             </div>
-                            <div className="flex items-center space-x-2">
-                                <Checkbox id="transfer" checked={patient.canBeTransferred} onCheckedChange={(checked) => handleCheckboxChange('canBeTransferred', !!checked)} />
-                                <Label htmlFor="transfer">Can be Transfer</Label>
+                            )}
+                            <div className="space-y-2 pt-2">
+                                <div className="flex items-center space-x-2">
+                                    <Checkbox id="isolation" checked={patient.isolationRequired} onCheckedChange={(checked) => handleCheckboxChange('isolationRequired', !!checked)} />
+                                    <Label htmlFor="isolation">Isolation Required</Label>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <Checkbox id="transfer" checked={patient.canBeTransferred} onCheckedChange={(checked) => handleCheckboxChange('canBeTransferred', !!checked)} />
+                                    <Label htmlFor="transfer">Can be Transfer</Label>
+                                </div>
                             </div>
                         </div>
                     </div>
