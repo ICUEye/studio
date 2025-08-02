@@ -86,6 +86,10 @@ export default function Header() {
     fetchICU();
   }, [icuId]);
   
+  const handleDialogClose = () => {
+    router.refresh();
+  };
+
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -112,7 +116,7 @@ export default function Header() {
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
                 {accessLevel === 'edit' && icuId && (
-                     <HallsBedsManagementDialog icuId={icuId}>
+                     <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose}>
                         <Button variant="outline" size="icon">
                             <Edit className="h-4 w-4" />
                             <span className="sr-only">Edit Halls & Beds</span>
