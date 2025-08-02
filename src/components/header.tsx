@@ -12,6 +12,7 @@ import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dial
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Input } from './ui/input';
 
 
 function ManageICUsButton() {
