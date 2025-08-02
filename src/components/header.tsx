@@ -106,16 +106,36 @@ function HeaderActions() {
     
     if(isIcuPage) {
         return (
-            <div className="flex flex-col gap-2 items-end">
+            <div className="flex flex-col gap-2 items-end w-full">
                 <div className="flex items-center gap-2 flex-wrap justify-end">
-                    <div className="relative w-full max-w-xs">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            placeholder="Search by patient name or ID..."
-                            value={searchTerm}
-                            onChange={handleSearchChange}
-                            className="pl-10 h-9"
-                        />
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button variant="outline" size="icon" onClick={toggleViewMode} className="h-9 w-9 px-2">
+                                    {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
+                                    <Link href={`/icus/${icuId}/print?${searchParams.toString()}`}>
+                                        <FileText className="h-4 w-4" />
+                                    </Link>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Summary</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                    <div className="h-9 w-9">
+                        <IconMeaningDialog />
                     </div>
                      {accessLevel === 'edit' && icuId && (
                         <TooltipProvider>
@@ -133,20 +153,6 @@ function HeaderActions() {
                             </Tooltip>
                         </TooltipProvider>
                     )}
-                     <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
-                                    <Link href={`/icus/${icuId}/print?${searchParams.toString()}`}>
-                                        <FileText className="h-4 w-4" />
-                                    </Link>
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>Summary</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
                     <Button asChild variant="destructive" size="icon" className="h-9 w-9 px-2">
                         <Link href="/icus">
                             <LogOut />
@@ -154,7 +160,16 @@ function HeaderActions() {
                         </Link>
                     </Button>
                 </div>
-                <div className="flex items-center gap-2 flex-wrap justify-end">
+                <div className="flex items-center gap-2 flex-wrap justify-end w-full">
+                    <div className="relative flex-grow max-w-xs">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            placeholder="Search by patient name or ID..."
+                            value={searchTerm}
+                            onChange={handleSearchChange}
+                            className="pl-10 h-9"
+                        />
+                    </div>
                     {icu && icu.halls && icu.halls.length > 1 && (
                         <div className="flex items-center gap-1 rounded-md border bg-muted p-0.5">
                             {hallOptions.map(hall => (
@@ -170,7 +185,7 @@ function HeaderActions() {
                             ))}
                         </div>
                     )}
-                        <TooltipProvider>
+                    <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <Button variant="outline" size="icon" onClick={toggleCriticalFilter} data-active={showCriticalOnly} className="h-9 w-9 px-2 data-[active=true]:border-destructive data-[active=true]:text-destructive">
@@ -206,21 +221,6 @@ function HeaderActions() {
                             </TooltipContent>
                         </Tooltip>
                     </TooltipProvider>
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button variant="outline" size="icon" onClick={toggleViewMode} className="h-9 w-9 px-2">
-                                    {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                    <div className="h-9 w-9">
-                        <IconMeaningDialog />
-                    </div>
                 </div>
             </div>
         )
@@ -313,41 +313,43 @@ export default function Header() {
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40 print:hidden">
-      <div className="container mx-auto flex min-h-16 items-center justify-between px-4 sm:px-6 lg:px-8 py-2">
-        <div className="flex items-center gap-2">
-            <Link href="/icus" className="flex items-center gap-2">
-                <Eye className="h-8 w-8 text-primary" />
-                <h1 className="text-2xl font-bold text-primary font-headline hidden sm:block">
-                    ICU Eye
-                </h1>
-            </Link>
-            {icu && !isIcusEditPage && !isIcuManagerPage && !isLoginPage && (
-                <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">/</span>
-                <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
+      <div className="container mx-auto flex flex-col items-center justify-between px-4 sm:px-6 lg:px-8 py-2">
+        <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-2">
+                <Link href="/icus" className="flex items-center gap-2">
+                    <Eye className="h-8 w-8 text-primary" />
+                    <h1 className="text-2xl font-bold text-primary font-headline hidden sm:block">
+                        ICU Eye
+                    </h1>
+                </Link>
+                {icu && !isIcusEditPage && !isIcuManagerPage && !isLoginPage && (
+                    <div className="flex items-center gap-2">
+                    <span className="text-muted-foreground">/</span>
+                    <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
+                </div>
+                )}
+                 {isLoginPage && (
+                     <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground">/</span>
+                        <h2 className="text-xl font-semibold text-foreground">Admin Login</h2>
+                    </div>
+                )}
+                 {isIcusEditPage && (
+                     <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground">/</span>
+                        <h2 className="text-xl font-semibold text-foreground">ICU Management</h2>
+                    </div>
+                )}
+                {icu && isIcuManagerPage && (
+                     <div className="flex items-center gap-2">
+                        <span className="text-muted-foreground">/</span>
+                        <h2 className="text-xl font-semibold text-foreground">ICU Manager: {icu.name}</h2>
+                    </div>
+                )}
             </div>
-            )}
-             {isLoginPage && (
-                 <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground">/</span>
-                    <h2 className="text-xl font-semibold text-foreground">Admin Login</h2>
-                </div>
-            )}
-             {isIcusEditPage && (
-                 <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground">/</span>
-                    <h2 className="text-xl font-semibold text-foreground">ICU Management</h2>
-                </div>
-            )}
-            {icu && isIcuManagerPage && (
-                 <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground">/</span>
-                    <h2 className="text-xl font-semibold text-foreground">ICU Manager: {icu.name}</h2>
-                </div>
-            )}
-        </div>
-        <div className="flex items-center gap-4">
-            <HeaderActions />
+            <div className="flex items-center gap-4">
+                <HeaderActions />
+            </div>
         </div>
       </div>
     </header>
