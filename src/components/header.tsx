@@ -160,7 +160,7 @@ function HeaderActions() {
                         </Link>
                     </Button>
                 </div>
-                <div className="flex items-center gap-2 flex-wrap justify-end w-full">
+                <div className="flex items-center gap-2 flex-nowrap justify-end w-full overflow-x-auto">
                     <div className="relative flex-grow max-w-xs">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
@@ -315,7 +315,7 @@ export default function Header() {
     <header className="bg-card border-b shadow-sm sticky top-0 z-40 print:hidden">
       <div className="container mx-auto flex flex-col justify-between px-4 sm:px-6 lg:px-8 py-2">
         <div className="flex items-start justify-between w-full">
-            <div className="flex items-center gap-2 flex-nowrap">
+            <div className="flex items-center gap-2 flex-nowrap shrink-0">
                 <Link href="/icus" className="flex items-center gap-2 shrink-0">
                     <Eye className="h-8 w-8 text-primary" />
                     <h1 className="text-2xl font-bold text-primary font-headline hidden sm:block">
