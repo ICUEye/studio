@@ -282,7 +282,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     </div>
                                     {bed.patient && !isMinimized && bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
                                 </div>
-                                {bed.patient && (
+                                {bed.patient && isMinimized && (
                                     <div className={cn("flex items-center shrink-0", isMinimized ? "gap-1 flex-col text-xs" : "gap-1 text-xs")}>
                                         <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap", getSofaScoreColor(bed.patient.sofaScore))}>
                                             <span className="font-bold">
@@ -299,7 +299,21 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     </div>
                                 )}
                             </div>
-                            <div className={cn("flex justify-between items-start gap-x-2 w-full", isMinimized && 'mt-0')}>
+                            <div className={cn("flex justify-center items-start gap-x-2 w-full", isMinimized && 'mt-0')}>
+                                {bed.patient && !isMinimized && (
+                                    <div className="flex justify-center items-center gap-2">
+                                        <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap text-xs", getSofaScoreColor(bed.patient.sofaScore))}>
+                                            <span className="font-bold">
+                                                SOFA: {bed.patient.sofaScore === '' ? 0 : bed.patient.sofaScore}
+                                            </span>
+                                        </div>
+                                        <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap text-xs", getApacheScoreColor(bed.patient.apacheScore))}>
+                                            <span className="font-bold">
+                                                 APACHE: {bed.patient.apacheScore === '' ? 0 : bed.patient.apacheScore}
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
                                 {bed.patient && !isMinimized && <div className="mt-1 w-full"><PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} /></div>}
                                 {bed.patient && isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                             </div>
@@ -398,6 +412,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
 
 
+
+    
 
     
 
