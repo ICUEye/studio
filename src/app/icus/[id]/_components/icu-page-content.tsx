@@ -3,22 +3,17 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
-import { getICUById, manageHallsAndBeds, addICU } from '@/lib/actions';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { getICUById, manageHallsAndBeds } from '@/lib/actions';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Settings, Edit } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Button } from '@/components/ui/button';
-import { HallsBedsManagementDialog } from './halls-beds-management-dialog';
-import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { MultiSelect } from '@/components/ui/multi-select';
 
 const NoAnticoagulantIcon = () => (
     <div className="relative">
@@ -105,8 +100,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const [accessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
-  const router = useRouter();
-  const [hallFilter, setHallFilter] = useState<string>('all');
+  const [hallFilter, setHallFilter] = useState<string[]>(initialIcu.halls?.map(h => h.id) || []);
 
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
@@ -174,35 +168,29 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const handleDialogClose = () => {
     fetchICU();
   };
+  
+  const hallOptions = icu.halls?.map(hall => ({ label: hall.name, value: hall.id })) || [];
 
-  const defaultActiveHalls = hallFilter === 'all' ? icu.halls?.map(hall => hall.id) || [] : [hallFilter];
-  const filteredHalls = icu.halls?.filter(hall => hallFilter === 'all' || hall.id === hallFilter) || [];
-
+  const defaultActiveHalls = hallFilter.length > 0 ? hallFilter : (icu.halls?.map(h => h.id) || []);
+  const filteredHalls = icu.halls?.filter(hall => hallFilter.includes(hall.id)) || [];
 
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="flex justify-between items-center mb-4">
         <div className="flex items-center gap-4">
             <h2 className="text-3xl font-bold tracking-tight">{icu.name}</h2>
-            
         </div>
         
         {icu.halls && icu.halls.length > 0 && (
           <div className="flex items-center gap-2">
             <Label htmlFor="hall-filter">Filter by Hall:</Label>
-            <Select value={hallFilter} onValueChange={setHallFilter}>
-              <SelectTrigger id="hall-filter" className="w-[180px]">
-                <SelectValue placeholder="Select a hall" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Halls</SelectItem>
-                {icu.halls.map((hall) => (
-                  <SelectItem key={hall.id} value={hall.id}>
-                    {hall.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <MultiSelect
+                id="hall-filter"
+                options={hallOptions}
+                selected={hallFilter}
+                onChange={setHallFilter}
+                className="w-[250px]"
+            />
           </div>
         )}
       </div>
@@ -221,7 +209,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             </CardContent>
           </Card>
         ) : (
-          <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={hallFilter}>
+          <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={hallFilter.join(',')}>
             {filteredHalls.map((hall: Hall) => (
               <AccordionItem value={hall.id} key={hall.id}>
                  <div className="flex items-center w-full">
