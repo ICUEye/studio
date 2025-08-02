@@ -1,19 +1,40 @@
 
+'use client';
+
 import { getICUs } from '@/lib/actions';
 import { ICUDashboard } from './_components/icu-dashboard';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useState, useEffect, useCallback } from 'react';
+import type { ICU } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export const dynamic = 'force-dynamic';
+export default function ICUsPage() {
+  const [icus, setIcus] = useState<ICU[]>([]);
+  const [loading, setLoading] = useState(true);
 
-export default async function ICUsPage() {
-  const icus = await getICUs();
+  const fetchIcus = useCallback(async () => {
+    setLoading(true);
+    const icusData = await getICUs();
+    setIcus(icusData);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    fetchIcus();
+  }, [fetchIcus]);
+
 
   return (
     <div className="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto">
-        
-        {icus.length > 0 ? (
-          <ICUDashboard icus={icus} />
+        {loading ? (
+           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
+           </div>
+        ) : icus.length > 0 ? (
+          <ICUDashboard icus={icus} onIcuUpdated={fetchIcus} />
         ) : (
           <Card>
             <CardHeader>
