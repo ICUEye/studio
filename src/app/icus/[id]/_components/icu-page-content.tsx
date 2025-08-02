@@ -54,7 +54,9 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
             setNeedsUpdate(true); // if never updated, it needs an update.
         }
 
-        if(patient.oxygenationType?.includes('Ventilator') && patient.admissionDate) {
+        const isOnlyVentilator = Array.isArray(patient.oxygenationType) && patient.oxygenationType.length === 1 && patient.oxygenationType[0] === 'Ventilator';
+
+        if(isOnlyVentilator && patient.admissionDate) {
              const admissionDate = new Date(patient.admissionDate);
              const now = new Date();
              const diffDays = (now.getTime() - admissionDate.getTime()) / (1000 * 60 * 60 * 24);
@@ -135,10 +137,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   
   const handleBedClick = (bed: Bed) => {
     if (accessLevel === 'edit') {
-       if (bed.isBooked || bed.isUnavailable) {
-        // Don't open dialog for booked or unavailable beds if minimized
-        if(isMinimized) return;
-      }
       if (!bed.patient) {
         // Create a new empty patient object for the dialog
         const newPatient: Patient = {
@@ -268,7 +266,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         key={bed.id} 
                         className={cn(
                             'transition-shadow relative overflow-hidden flex flex-col',
-                             accessLevel === 'edit' && !bed.isBooked && !bed.isUnavailable ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
+                             accessLevel === 'edit' ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
                             !bed.patient && !bed.isBooked && 'bg-muted/50',
                             bed.isBooked && 'bg-blue-200',
                             bed.isUnavailable && 'bg-gray-200 opacity-70'
