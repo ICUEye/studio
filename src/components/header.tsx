@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock, Wrench } from 'lucide-react';
+import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock, Wrench, Save } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -193,12 +193,23 @@ function HeaderActions() {
         return <ManageICUsButton />;
     }
 
-    if (isIcusEditPage || isIcuManagerPage || isLoginPage) {
+    if (isIcusEditPage || isLoginPage) {
         return (
             <div className="flex-1 justify-end flex">
                 <Button variant="ghost" size="icon" onClick={() => router.back()}>
                     <ArrowLeft />
                     <span className="sr-only">Back</span>
+                </Button>
+            </div>
+        );
+    }
+    
+    if (isIcuManagerPage) {
+        return (
+            <div className="flex-1 justify-end flex">
+                <Button variant="outline" onClick={() => router.back()}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save & Close
                 </Button>
             </div>
         );
