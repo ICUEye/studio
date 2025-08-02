@@ -176,11 +176,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <div className="flex justify-between items-center mb-4">
-        <div className="flex items-center gap-4">
-            <h2 className="text-3xl font-bold tracking-tight">{icu.name}</h2>
-        </div>
-        
+      <div className="flex justify-end items-center mb-4">
         {icu.halls && icu.halls.length > 0 && (
           <div className="flex items-center gap-2">
             <Label htmlFor="hall-filter">Filter by Hall:</Label>
@@ -355,3 +351,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
+
+    
