@@ -18,7 +18,17 @@ async function ICUMasterList() {
 export default async function EditICUsPage({ searchParams }: { searchParams: { [key: string]: string | string[] | undefined }}) {
   const password = searchParams?.password;
 
-  if (typeof password !== 'string' || !(await checkAdminPassword(password)).success) {
+  if (typeof password !== 'string') {
+    redirect('/icus?error=auth');
+  }
+
+  const passwordCheck = await checkAdminPassword(null, new FormData());
+  // This is a bit of a hack since checkAdminPassword expects FormData, but we have the password directly
+  const tempForm = new FormData();
+  tempForm.append('password', password);
+  const result = await checkAdminPassword(null, tempForm);
+
+  if (!result.success) {
     redirect('/icus?error=auth');
   }
 

@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import type { ICU, ManagePasswordState, Patient, Hall, Bed } from '@/lib/types';
@@ -58,8 +57,12 @@ let nextHallId = 4;
 let nextBedId = 8;
 let adminPassword = 'Saja';
 
-export async function checkAdminPassword(password: string) {
-    return { success: password === adminPassword };
+export async function checkAdminPassword(prevState: any, formData: FormData) {
+    const password = formData.get('password') as string;
+    if (password === adminPassword) {
+        return { success: true };
+    }
+    return { success: false, error: 'Incorrect password. Please try again.' };
 }
 
 
@@ -217,7 +220,7 @@ export async function manageHallsAndBeds(
         case 'add-bed':
             const hallForNewBed = icu.halls.find(h => h.id === payload.hallId);
             if (hallForNewBed) {
-                const newBed: Bed = { id: `b${nextBedId++}`, name: payload.name || `Bed ${hallForNewBed.beds.length + 1}`, status: null };
+                const newBed: Bed = { id: `b${nextBedId++}`, name: payload.name || `${hallForNewBed.beds.length + 1}`, status: null };
                 hallForNewBed.beds.push(newBed);
                 revalidatePath(`/icus/${icuId}`);
                 revalidatePath(`/icus/${icuId}/edit`);

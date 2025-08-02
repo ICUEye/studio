@@ -5,30 +5,35 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { useState } from 'react';
+import { useState, useActionState, useEffect } from 'react';
 import { checkAdminPassword } from '@/lib/actions';
 import { Lock } from 'lucide-react';
+import { useFormStatus } from 'react-dom';
+
+function SubmitButton() {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" className="w-full text-lg py-6" disabled={pending}>
+            {pending ? 'Unlocking...' : 'Unlock'}
+        </Button>
+    )
+}
 
 export function ManageICUsButton() {
     const router = useRouter();
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
+    const [state, formAction] = useActionState(checkAdminPassword, { success: false });
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [password, setPassword] = useState('');
 
-    const handleAccess = async (e: React.FormEvent) => {
-        e.preventDefault();
-        const { success } = await checkAdminPassword(password);
-        if (success) {
+    useEffect(() => {
+        if (state.success) {
             setIsDialogOpen(false);
             router.push(`/icus/edit?password=${encodeURIComponent(password)}`);
-        } else {
-            setError('Incorrect password. Please try again.');
         }
-    }
+    }, [state.success, router, password]);
 
     const onOpenChange = (open: boolean) => {
         if (!open) {
-            setError('');
             setPassword('');
         }
         setIsDialogOpen(open);
@@ -47,23 +52,20 @@ export function ManageICUsButton() {
                     <DialogTitle className="text-3xl font-headline">Admin Access</DialogTitle>
                     <DialogDescription>Enter the Admin Password to manage ICUs.</DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleAccess} className="space-y-6">
+                <form action={(formData) => { setPassword(formData.get('password') as string); formAction(formData); }} className="space-y-6">
                     <div className="space-y-2">
                         <Input
                             id="password"
+                            name="password"
                             type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
                             placeholder="Enter your password"
                             autoFocus
                             required
                             className="text-lg py-6"
                         />
                     </div>
-                    {error && <p className="text-sm text-destructive text-center pt-2">{error}</p>}
-                    <Button type="submit" className="w-full text-lg py-6">
-                        Unlock
-                    </Button>
+                    {state.error && <p className="text-sm text-destructive text-center pt-2">{state.error}</p>}
+                    <SubmitButton />
                 </form>
             </DialogContent>
         </Dialog>
