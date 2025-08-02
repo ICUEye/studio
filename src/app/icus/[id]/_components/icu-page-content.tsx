@@ -8,12 +8,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { MultiSelect } from '@/components/ui/multi-select';
+import { Input } from '@/components/ui/input';
 
 const NoAnticoagulantIcon = () => (
     <div className="relative">
@@ -101,6 +102,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
   const [hallFilter, setHallFilter] = useState<string[]>(initialIcu.halls?.map(h => h.id) || []);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
@@ -170,13 +172,45 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   };
   
   const hallOptions = icu.halls?.map(hall => ({ label: hall.name, value: hall.id })) || [];
-
-  const defaultActiveHalls = hallFilter.length > 0 ? hallFilter : (icu.halls?.map(h => h.id) || []);
+  
   const filteredHalls = icu.halls?.filter(hall => hallFilter.includes(hall.id)) || [];
+
+  const searchedAndFilteredHalls = filteredHalls
+    .map(hall => {
+      if (!searchTerm.trim()) {
+        return hall;
+      }
+      const filteredBeds = hall.beds.filter(bed => {
+        if (!bed.patient) {
+          return false;
+        }
+        const searchTermLower = searchTerm.toLowerCase();
+        const patientName = bed.patient.name?.toLowerCase() || '';
+        const patientId = bed.patient.id?.toLowerCase() || '';
+        return patientName.includes(searchTermLower) || patientId.includes(searchTermLower);
+      });
+
+      if (filteredBeds.length > 0) {
+        return { ...hall, beds: filteredBeds };
+      }
+      return null;
+    })
+    .filter((hall): hall is Hall => hall !== null);
+
+  const defaultActiveHalls = searchedAndFilteredHalls.map(h => h.id) || [];
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <div className="flex justify-end items-center mb-4">
+      <div className="flex justify-end items-center mb-4 gap-4">
+        <div className="relative w-full max-w-xs">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+                placeholder="Search by patient name or ID..."
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                className="pl-10"
+            />
+        </div>
         {icu.halls && icu.halls.length > 0 && (
           <div className="flex items-center gap-2">
             <Label htmlFor="hall-filter">Filter by Hall:</Label>
@@ -205,8 +239,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             </CardContent>
           </Card>
         ) : (
-          <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={hallFilter.join(',')}>
-            {filteredHalls.map((hall: Hall) => (
+          <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={hallFilter.join(',') + searchTerm}>
+            {searchedAndFilteredHalls.map((hall: Hall) => (
               <AccordionItem value={hall.id} key={hall.id}>
                  <div className="flex items-center w-full">
                     <AccordionTrigger className="text-2xl font-semibold hover:no-underline flex-1">
