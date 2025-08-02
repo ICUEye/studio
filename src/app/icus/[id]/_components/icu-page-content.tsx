@@ -342,29 +342,22 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 {bed.patient && bed.patient.id && !isMinimized && <span className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</span>}
                            </div>
                            {bed.patient && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
-                            {isMinimized && bed.patient?.criticalValues && (
-                                <div className="text-center pt-1 flex-grow flex items-end justify-center">
-                                    <div className="inline-block border border-red-600 text-red-600 rounded-full px-2 py-0.5 text-xs font-semibold truncate">
-                                        {bed.patient.criticalValues}
-                                    </div>
-                                </div>
-                            )}
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', !isMinimized && bed.status && 'pl-10', isMinimized && !bed.patient && "p-2")}>
                           {bed.patient ? (
                            <>
-                               <div className="text-xs space-y-1 mt-1">
-                                   {bed.patient.oxygenationType && (
+                                <div className="text-xs space-y-1 mt-1">
+                                   {bed.patient.oxygenationType && !isMinimized && (
                                        <div>
                                            <span className="font-semibold">Oxygen:</span> {bed.patient.oxygenationType}
                                        </div>
                                    )}
-                                   {bed.patient.diagnosis && (
+                                   {bed.patient.diagnosis && !isMinimized && (
                                        <div className="truncate">
                                            <span className="font-semibold">Diagnosis:</span> {bed.patient.diagnosis}
                                        </div>
                                    )}
-                               </div>
+                                </div>
                                {bed.patient.criticalValues && (
                                    <div className="text-center pt-1 flex-grow flex items-end justify-center">
                                        <div className="inline-block border border-red-600 text-red-600 rounded-full px-3 py-1 text-sm font-semibold truncate">
@@ -445,5 +438,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     
 
     
+
 
 
