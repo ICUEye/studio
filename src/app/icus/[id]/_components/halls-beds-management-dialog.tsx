@@ -79,31 +79,40 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
 
   const defaultActiveHalls = icu?.halls?.map(hall => hall.id) || [];
 
-  const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall', payload: any) => {
+  const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall', payload: any, options?: { dontRefetch?: boolean }) => {
     setLoading(true);
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
-      await fetchICU({ dontChangeFocus: true });
+      if (!options?.dontRefetch) {
+        await fetchICU({ dontChangeFocus: true });
+      }
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
     }
     setLoading(false);
+    return result;
   };
 
-  const handleAddHall = (e?: React.FormEvent) => {
+  const handleAddHall = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (newHallName.trim()) {
-      handleAction('add-hall', { name: newHallName.trim() });
-      setNewHallName('');
-      setIsAddHallDialogOpen(false);
+      const result = await handleAction('add-hall', { name: newHallName.trim() }, { dontRefetch: true });
+      if (result.success) {
+        await fetchICU();
+        setNewHallName('');
+        setIsAddHallDialogOpen(false);
+      }
     }
   };
   
-  const handleRenameHall = (e?: React.FormEvent) => {
+  const handleRenameHall = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (hallToRename && editingHallName.trim()) {
-      handleAction('rename-hall', { hallId: hallToRename.id, newName: editingHallName.trim() });
-      setHallToRename(null);
+      const result = await handleAction('rename-hall', { hallId: hallToRename.id, newName: editingHallName.trim() }, { dontRefetch: true });
+      if(result.success) {
+        await fetchICU();
+        setHallToRename(null);
+      }
     }
   }
 
