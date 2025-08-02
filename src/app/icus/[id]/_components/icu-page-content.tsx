@@ -256,7 +256,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </AccordionTrigger>
                 </div>
                 <AccordionContent className="pt-4">
-                  <div className={cn("grid gap-2", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(140px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
+                  <div className={cn("grid gap-2", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
                     {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
@@ -288,14 +288,19 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         )}
                         <CardHeader className={cn('flex flex-col p-3', !isMinimized && bed.status && 'pl-10', isMinimized && 'p-2 space-y-0.5')}>
                             <div className="flex justify-between items-start gap-x-2">
-                                <div className="flex items-center gap-2">
-                                    {isMinimized && bed.status && (
-                                        <div className={cn(bed.status === 'Isolation' && 'text-yellow-500', bed.status === 'CPR' && 'text-red-500')}>
-                                            {bed.status === 'Isolation' && <Biohazard className="h-4 w-4" />}
-                                            {bed.status === 'CPR' && <Heart className="h-4 w-4 fill-current" />}
-                                        </div>
-                                    )}
-                                    <CardTitle className={cn('font-semibold', isMinimized ? 'text-base' : 'text-lg')}>{bed.name || `Bed ${bed.id}`}</CardTitle>
+                                <div className="flex-grow">
+                                    <div className="flex items-center gap-2">
+                                        {isMinimized && bed.status && (
+                                            <div className={cn(bed.status === 'Isolation' && 'text-yellow-500', bed.status === 'CPR' && 'text-red-500')}>
+                                                {bed.status === 'Isolation' && <Biohazard className="h-4 w-4" />}
+                                                {bed.status === 'CPR' && <Heart className="h-4 w-4 fill-current" />}
+                                            </div>
+                                        )}
+                                        <CardTitle className={cn('font-semibold', isMinimized ? 'text-base' : 'text-lg')}>{bed.name || `Bed ${bed.id}`}</CardTitle>
+                                    </div>
+                                    <div className={cn('font-semibold flex items-center gap-x-2 truncate', isMinimized ? 'text-sm' : 'text-base')}>
+                                      {bed.patient && <span className="truncate">{bed.patient.name}</span>}
+                                    </div>
                                 </div>
                                 {bed.patient && (
                                     <div className={cn("flex items-center shrink-0", isMinimized ? "gap-1 flex-col" : "gap-1 text-xs")}>
@@ -309,12 +314,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 )}
                             </div>
                            <div className={cn("flex justify-between items-start gap-x-2", isMinimized && 'mt-0')}>
-                                <div className={cn('font-semibold flex items-center gap-x-2 truncate', isMinimized ? 'text-sm' : 'text-base')}>
-                                  {bed.patient && <span className="truncate">{bed.patient.name}</span>}
-                                </div>
                                 {bed.patient && bed.patient.id && !isMinimized && <span className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</span>}
                            </div>
-                           {bed.patient && !isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
+                           {bed.patient && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', !isMinimized && bed.status && 'pl-10', isMinimized ? "p-2 pt-0" : "")}>
                           {bed.patient ? (
@@ -330,7 +332,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                            <span className="font-semibold">Diagnosis:</span> {bed.patient.diagnosis}
                                        </div>
                                    )}
-                                   {isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                                 </div>
                                {bed.patient.criticalValues && (
                                     <div className={cn("text-center pt-1 flex-grow flex items-end justify-center", isMinimized && "pb-1")}>
