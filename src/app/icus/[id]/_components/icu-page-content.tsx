@@ -178,7 +178,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="flex justify-end items-center mb-4 gap-4">
-        <IconMeaningDialog />
         <div className="relative w-full max-w-xs">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input

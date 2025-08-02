@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut, Edit } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Edit, Info } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -11,6 +11,7 @@ import { Input } from './ui/input';
 import { checkManagePassword, getICUById } from '@/lib/actions';
 import type { ICU } from '@/lib/types';
 import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
+import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
 
 function ManageICUsButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -115,6 +116,7 @@ export default function Header() {
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
+                <IconMeaningDialog />
                 {accessLevel === 'edit' && icuId && (
                      <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose}>
                         <Button variant="outline" size="icon">
