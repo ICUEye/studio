@@ -31,12 +31,11 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
             setNeedsUpdate(true); // if never updated, it needs an update.
         }
 
-        const onVentilator = Array.isArray(patient.oxygenationType) && patient.oxygenationType.includes('Ventilator');
-        const onTracheostomy = Array.isArray(patient.oxygenationType) && patient.oxygenationType.includes('Tracheostomy');
+        const oxygenationType = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
+        const onTracheostomy = oxygenationType.includes('Tracheostomy');
+        const isOnlyVentilator = oxygenationType.length === 1 && oxygenationType[0] === 'Ventilator';
 
-        if (onTracheostomy) {
-            setOnVentilatorLong(false);
-        } else if (onVentilator && patient.intubationDate) {
+        if (!onTracheostomy && isOnlyVentilator && patient.intubationDate) {
             const intubationDate = new Date(patient.intubationDate);
             const now = new Date();
             const diffDays = (now.getTime() - intubationDate.getTime()) / (1000 * 60 * 60 * 24);
@@ -195,7 +194,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const getSofaScoreColor = (score: number | string | undefined | null): string => {
     const numericScore = Number(score);
     if (isNaN(numericScore)) return 'bg-card/70';
-    if (numericScore > 9) return 'bg-red-500 text-white';
+    if (numericScore >= 10) return 'bg-red-500 text-white';
     if (numericScore >= 7) return 'bg-yellow-400 text-black';
     if (numericScore >= 0) return 'bg-green-500 text-white';
     return 'bg-card/70';
