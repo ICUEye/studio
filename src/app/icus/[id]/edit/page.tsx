@@ -44,16 +44,16 @@ export default function ICUManagerPage({ params }: { params: { id: string } }) {
 
   return (
     <div className="container mx-auto py-8">
-      <div className="flex items-center gap-4 mb-8">
-        <Button variant="ghost" size="icon" onClick={() => router.back()}>
-          <ArrowLeft />
-        </Button>
+      <div className="flex items-center justify-between gap-4 mb-8">
         <h1 className="text-3xl font-bold">ICU Manager: {icu.name}</h1>
+         <Button variant="ghost" size="icon" onClick={() => router.back()}>
+            <ArrowLeft />
+            <span className="sr-only">Back</span>
+        </Button>
       </div>
       <HallsBedsManagementDialog icuId={id} onDialogClose={() => router.refresh()}>
         <div className="p-4 border-2 border-dashed rounded-lg text-center">
             <p className="text-muted-foreground">The management interface is now within this component.</p>
-            <p>Clicking this will not open a new dialog as it is already presented.</p>
         </div>
       </HallsBedsManagementDialog>
     </div>
