@@ -208,7 +208,7 @@ function HeaderActions() {
                             </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                            <p>Print Summary</p>
+                            <p>Summary</p>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
