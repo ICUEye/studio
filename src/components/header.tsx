@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock } from 'lucide-react';
+import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock, Wrench } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -13,7 +13,8 @@ import type { ICU } from '@/lib/types';
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { cn } from '@/lib/utils';
-import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
+import { useIsMobile } from '@/hooks/use-mobile';
+
 
 function ManageICUsButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -73,8 +74,6 @@ function HeaderActions() {
     const icuId = icuIdMatch ? icuIdMatch[1] : null;
 
     const isIcusPage = pathname === '/icus';
-    const isIcusEditPage = pathname === '/icus/edit';
-    const isIcuManagerPage = /^\/icus\/[a-zA-Z0-9]+\/edit$/.test(pathname);
     const accessLevel = searchParams.get('accessLevel');
     const isIcuPage = !!(icuId && accessLevel);
 
@@ -146,15 +145,6 @@ function HeaderActions() {
         }
     };
     
-    if (isIcusEditPage || isIcuManagerPage) {
-        return (
-            <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                <ArrowLeft />
-                <span className="sr-only">Back</span>
-            </Button>
-        )
-    }
-
     if(isIcuPage) {
         return (
             <div className="flex items-center gap-2">
@@ -219,21 +209,21 @@ function HeaderActions() {
                     </Tooltip>
                 </TooltipProvider>
                 <IconMeaningDialog />
-                {accessLevel === 'edit' && icuId && (
-                    <HallsBedsManagementDialog icuId={icuId} onDialogClose={() => router.refresh()}>
-                         <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button variant="outline" size="icon">
-                                        <Edit className="h-4 w-4" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Edit Halls &amp; Beds</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </HallsBedsManagementDialog>
+                 {accessLevel === 'edit' && icuId && (
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button asChild variant="outline" size="icon">
+                                    <Link href={`/icus/${icuId}/edit`}>
+                                        <Wrench className="h-4 w-4" />
+                                    </Link>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Edit Halls &amp; Beds</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
                 )}
                 <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
@@ -254,13 +244,17 @@ function HeaderActions() {
 
 
 export default function Header() {
-  const [mounted, setMounted] = useState(false);
   const [icu, setIcu] = useState<ICU | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
+
   const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)/);
   const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
   
   const isIcusEditPage = pathname === '/icus/edit';
+  const isIcuManagerPage = /^\/icus\/[a-zA-Z0-9]+\/edit$/.test(pathname);
+  const isMobile = useIsMobile();
+  const [mounted, setMounted] = React.useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -275,6 +269,26 @@ export default function Header() {
     fetchICU();
   }, [icuId, pathname]);
 
+  if (!mounted) {
+    return (
+        <header className="bg-card border-b shadow-sm sticky top-0 z-40">
+            <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+                <div className="flex items-center gap-2">
+                    <Link href="/icus" className="flex items-center gap-2">
+                        <Eye className="h-8 w-8 text-primary" />
+                        <h1 className="text-2xl font-bold text-primary font-headline hidden sm:block">
+                            ICU Eye
+                        </h1>
+                    </Link>
+                </div>
+                <div className="flex items-center gap-4">
+                    <div className="h-10 w-32 rounded-md bg-muted animate-pulse" />
+                </div>
+            </div>
+        </header>
+    );
+  }
+
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -285,17 +299,25 @@ export default function Header() {
                     ICU Eye
                 </h1>
             </Link>
-            {mounted && icu && !isIcusEditPage && (
+            {icu && !isIcusEditPage && !isIcuManagerPage && (
                 <div className="flex items-center gap-2">
                 <span className="text-muted-foreground">/</span>
                 <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
             </div>
             )}
+             {(isIcusEditPage || isIcuManagerPage) && (
+                <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                    <ArrowLeft />
+                    <span className="sr-only">Back</span>
+                </Button>
+            )}
         </div>
         <div className="flex items-center gap-4">
-            {mounted ? <HeaderActions /> : <div className="h-10 w-32 rounded-md bg-muted animate-pulse" />}
+            <HeaderActions />
         </div>
       </div>
     </header>
   );
 }
+
+    
