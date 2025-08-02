@@ -85,23 +85,18 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const handleAddHall = () => {
     if (newHallName.trim()) {
       handleAction('add-hall', { name: newHallName.trim() });
-      setNewHallName('');
     }
   };
   
   const handleRenameHall = (hallId: string) => {
     if (editingHallName.trim()) {
       handleAction('rename-hall', { hallId, newName: editingHallName.trim() });
-      setEditingHallId(null);
-      setEditingHallName('');
     }
   }
 
   const handleRenameBed = (hallId: string, bedId: string) => {
     if (editingBedName.trim()) {
       handleAction('rename-bed', { hallId, bedId, newName: editingBedName.trim() });
-      setEditingBedId(null);
-      setEditingBedName('');
     }
   }
 
