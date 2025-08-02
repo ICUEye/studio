@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { NoAnticoagulantIcon, NoVasopressorsIcon } from './shared-icons';
 import { useSearchParams } from 'next/navigation';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { HallsBedsManagementDialog } from './halls-beds-management-dialog';
 
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
@@ -93,6 +93,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const showHighSofaOnly = searchParams.get('showHighSofaOnly') === 'true';
   const showHighApacheOnly = searchParams.get('showHighApacheOnly') === 'true';
   const searchTerm = searchParams.get('search') || '';
+  const isManagementDialogOpen = searchParams.get('manage') === 'true';
 
   const hallFilterParams = searchParams.get('halls');
   const hallOptions = initialIcu.halls?.map(h => ({ label: h.name, value: h.id })) || [];
@@ -542,6 +543,14 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             onOpenChange={handleDialogChange}
         />
       )}
+       {icu && accessLevel === 'edit' && <HallsBedsManagementDialog icuId={icu.id} open={isManagementDialogOpen} onOpenChange={async (open) => {
+            if (!open) {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('manage');
+                window.history.replaceState({}, '', url);
+                await fetchICU();
+            }
+       }} />}
     </div>
   );
 }

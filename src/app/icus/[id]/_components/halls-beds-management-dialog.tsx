@@ -13,7 +13,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Plus, Trash2, Edit, Save, X, ClipboardX, ArrowUp, ArrowDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 function AddHallDialog({ onAddHall }: { onAddHall: (name: string) => Promise<boolean> }) {
@@ -128,9 +127,7 @@ function RenameHallDialog({ hall, onRenameHall, children }: { hall: Hall, onRena
 }
 
 
-export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: string, onDialogClose?: () => void }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+export function HallsBedsManagementDialog({ icuId, open, onOpenChange }: { icuId: string, open: boolean, onOpenChange: (open: boolean) => void }) {
   const [icu, setIcu] = useState<ICU | null>(null);
   const [loading, setLoading] = useState(true);
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
@@ -151,8 +148,10 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
   }, [icuId, toast]);
 
   useEffect(() => {
-    fetchICU();
-  }, [fetchICU]);
+    if (open) {
+      fetchICU();
+    }
+  }, [open, fetchICU]);
 
   const defaultActiveHalls = (icu?.halls && icu.halls.length > 0) ? icu.halls.map(hall => hall.id) : [];
 
@@ -218,15 +217,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
         });
     }
   }
-
-  const handleClose = () => {
-    if (onDialogClose) {
-        onDialogClose();
-    } else {
-        const accessLevel = searchParams.get('accessLevel');
-        router.push(`/icus/${icuId}?accessLevel=${accessLevel || 'view'}`);
-    }
-  };
 
   const ManagementContent = () => (
      <div className="space-y-6 py-4">
@@ -379,22 +369,24 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
   );
 
   return (
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        {loading ? (
-            <p>Loading...</p>
-        ) : (
-          <>
-            <DialogHeader>
-                <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
-            </DialogHeader>
-            <ManagementContent />
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button type="button" variant="secondary" onClick={handleClose}>Close</Button>
-                    </DialogClose>
-                </DialogFooter>
-           </>
-        )}
-      </DialogContent>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            {loading ? (
+                <p>Loading...</p>
+            ) : (
+            <>
+                <DialogHeader>
+                    <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
+                </DialogHeader>
+                <ManagementContent />
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button type="button" variant="secondary">Close</Button>
+                        </DialogClose>
+                    </DialogFooter>
+            </>
+            )}
+        </DialogContent>
+      </Dialog>
   );
 }

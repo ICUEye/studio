@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect, useRef } from 'react';
-import { getICUById } from '@/lib/actions';
+import { getICUById, checkAdminPassword } from '@/lib/actions';
 import type { ICU } from '@/lib/types';
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
@@ -135,10 +135,6 @@ function HeaderActions() {
     const isIcusPage = pathname === '/icus';
     const accessLevel = searchParams.get('accessLevel');
     const isIcuPage = !!(icuId && accessLevel);
-    const isIcusEditPage = pathname === '/icus/edit';
-    const isIcuManagerPage = /^\/icus\/[a-zA-Z0-9]+\/edit$/.test(pathname);
-    const isLoginPage = pathname === '/login';
-
     const viewMode = searchParams.get('view') || 'detailed';
     const isMinimized = viewMode === 'compact';
     const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
@@ -248,10 +244,8 @@ function HeaderActions() {
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
-                                        <Link href={`${pathname}/edit?${searchParams.toString()}`} scroll={false}>
-                                            <Wrench className="h-4 w-4" />
-                                        </Link>
+                                    <Button variant="outline" size="icon" className="h-9 w-9 px-2" onClick={() => router.push(`${pathname}?${createQueryString('manage', 'true')}`)}>
+                                        <Wrench className="h-4 w-4" />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
@@ -329,28 +323,6 @@ function HeaderActions() {
         return <ManageICUsButton />;
     }
 
-    if (isIcusEditPage || isLoginPage) {
-        return (
-            <div className="flex-1 justify-end flex">
-                <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                    <ArrowLeft />
-                    <span className="sr-only">Back</span>
-                </Button>
-            </div>
-        );
-    }
-    
-    if (isIcuManagerPage) {
-        return (
-            <div className="flex-1 justify-end flex">
-                <Button variant="outline" onClick={() => router.back()}>
-                    <Save className="mr-2 h-4 w-4" />
-                    Save & Close
-                </Button>
-            </div>
-        );
-    }
-
     return null;
 }
 
@@ -362,9 +334,6 @@ export default function Header() {
   const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)/);
   const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
   
-  const isIcusEditPage = pathname === '/icus/edit';
-  const isIcuManagerPage = /^\/icus\/[a-zA-Z0-9]+\/edit$/.test(pathname);
-  const isLoginPage = pathname === '/login';
   const isPrintPage = pathname.endsWith('/print');
   const [mounted, setMounted] = React.useState(false);
 
@@ -416,29 +385,11 @@ export default function Header() {
                         ICU Eye
                     </h1>
                 </Link>
-                {icu && !isIcusEditPage && !isIcuManagerPage && !isLoginPage && (
+                {icu && (
                     <div className="flex items-center gap-2">
                     <span className="text-muted-foreground">/</span>
                     <h2 className="text-xl font-semibold text-foreground whitespace-nowrap">{icu.name}</h2>
                 </div>
-                )}
-                 {isLoginPage && (
-                     <div className="flex items-center gap-2">
-                        <span className="text-muted-foreground">/</span>
-                        <h2 className="text-xl font-semibold text-foreground whitespace-nowrap">Admin Login</h2>
-                    </div>
-                )}
-                 {isIcusEditPage && (
-                     <div className="flex items-center gap-2">
-                        <span className="text-muted-foreground">/</span>
-                        <h2 className="text-xl font-semibold text-foreground whitespace-nowrap">ICU Management</h2>
-                    </div>
-                )}
-                {icu && isIcuManagerPage && (
-                     <div className="flex items-center gap-2">
-                        <span className="text-muted-foreground">/</span>
-                        <h2 className="text-xl font-semibold text-foreground whitespace-nowrap">ICU Manager: {icu.name}</h2>
-                    </div>
                 )}
             </div>
             <div className="flex items-center gap-4">
@@ -449,5 +400,3 @@ export default function Header() {
     </header>
   );
 }
-
-    
