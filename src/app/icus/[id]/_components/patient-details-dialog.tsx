@@ -301,22 +301,20 @@ export function PatientDetailsDialog({
                         </div>
                         <div>
                             <Label>Oxygenation Type</Label>
-                            <ScrollArea className="h-40 w-full rounded-md border p-4">
-                                <div className="space-y-2">
-                                    {oxygenationOptions.map(option => (
-                                        <div key={option.value} className="flex items-center space-x-2">
-                                            <Checkbox
-                                                id={`oxygenation-${option.value}`}
-                                                checked={oxygenationTypeValue.includes(option.value)}
-                                                onCheckedChange={() => handleOxygenationChange(option.value)}
-                                            />
-                                            <Label htmlFor={`oxygenation-${option.value}`} className="font-normal">
-                                                {option.label}
-                                            </Label>
-                                        </div>
-                                    ))}
-                                </div>
-                            </ScrollArea>
+                             <div className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-md border p-4">
+                                {oxygenationOptions.map(option => (
+                                    <div key={option.value} className="flex items-center space-x-2">
+                                        <Checkbox
+                                            id={`oxygenation-${option.value}`}
+                                            checked={oxygenationTypeValue.includes(option.value)}
+                                            onCheckedChange={() => handleOxygenationChange(option.value)}
+                                        />
+                                        <Label htmlFor={`oxygenation-${option.value}`} className="font-normal">
+                                            {option.label}
+                                        </Label>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                         <div>
                             <Label htmlFor="vasopressors">Vasopressors</Label>
