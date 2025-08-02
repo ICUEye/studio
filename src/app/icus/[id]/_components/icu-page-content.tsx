@@ -263,7 +263,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Bed Status</CardTitle>
                 </CardHeader>
-                <CardContent className="p-2 h-full flex items-center justify-center">
+                <CardContent className="pt-2 flex items-center justify-center">
                     <div className="grid grid-cols-3 items-center text-xs w-full text-center">
                         <div className="flex flex-col items-center gap-1">
                             <BedIcon className="h-5 w-5 text-green-500"/>
@@ -508,3 +508,4 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     
 
     
+
