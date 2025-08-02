@@ -106,7 +106,7 @@ function HeaderActions() {
     
     if(isIcuPage) {
         return (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap justify-end">
                     <div className="relative w-full max-w-xs">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -240,7 +240,10 @@ function HeaderActions() {
     if (isIcuManagerPage) {
         return (
             <div className="flex-1 justify-end flex">
-                <Button variant="outline" onClick={() => router.back()}>
+                <Button variant="outline" onClick={() => {
+                    router.back();
+                    router.refresh();
+                }}>
                     <Save className="mr-2 h-4 w-4" />
                     Save & Close
                 </Button>
