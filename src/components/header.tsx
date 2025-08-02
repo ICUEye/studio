@@ -113,7 +113,7 @@ function HeaderActions() {
                         placeholder="Search by patient name or ID..."
                         value={searchTerm}
                         onChange={handleSearchChange}
-                        className="pl-10"
+                        className="pl-10 h-9"
                     />
                 </div>
                 {icu && icu.halls && icu.halls.length > 1 && (
@@ -134,7 +134,7 @@ function HeaderActions() {
                     <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="outline" size="icon" onClick={toggleCriticalFilter} data-active={showCriticalOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                            <Button variant="outline" size="icon" onClick={toggleCriticalFilter} data-active={showCriticalOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive h-9 w-9">
                                 <AlertTriangle className="h-4 w-4" />
                             </Button>
                         </TooltipTrigger>
@@ -146,7 +146,7 @@ function HeaderActions() {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="outline" onClick={toggleHighSofaFilter} data-active={showHighSofaOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                            <Button variant="outline" size="sm" onClick={toggleHighSofaFilter} data-active={showHighSofaOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
                                 SOFA &gt; 9
                             </Button>
                         </TooltipTrigger>
@@ -158,7 +158,7 @@ function HeaderActions() {
                  <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="outline" onClick={toggleHighApacheFilter} data-active={showHighApacheOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                            <Button variant="outline" size="sm" onClick={toggleHighApacheFilter} data-active={showHighApacheOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
                                 APACHE &gt; 24
                             </Button>
                         </TooltipTrigger>
@@ -170,7 +170,7 @@ function HeaderActions() {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="outline" size="icon" onClick={toggleViewMode}>
+                            <Button variant="outline" size="icon" onClick={toggleViewMode} className="h-9 w-9">
                                 {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
                             </Button>
                         </TooltipTrigger>
@@ -179,12 +179,14 @@ function HeaderActions() {
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
-                <IconMeaningDialog />
+                <div className="h-9 w-9">
+                    <IconMeaningDialog />
+                </div>
                  {accessLevel === 'edit' && icuId && (
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <Button asChild variant="outline" size="icon">
+                                <Button asChild variant="outline" size="icon" className="h-9 w-9">
                                     <Link href={`/icus/${icuId}/edit`}>
                                         <Wrench className="h-4 w-4" />
                                     </Link>
@@ -196,7 +198,7 @@ function HeaderActions() {
                         </Tooltip>
                     </TooltipProvider>
                 )}
-                <Button asChild variant="ghost" size="icon">
+                <Button asChild variant="ghost" size="icon" className="h-9 w-9">
                     <Link href="/icus">
                         <LogOut />
                         <span className="sr-only">Logout</span>

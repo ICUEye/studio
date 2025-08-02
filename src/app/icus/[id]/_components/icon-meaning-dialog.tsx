@@ -35,7 +35,7 @@ export function IconMeaningDialog() {
         <Tooltip>
           <TooltipTrigger asChild>
             <DialogTrigger asChild>
-              <Button variant="outline" size="icon">
+              <Button variant="outline" size="icon" className="h-full w-full">
                 <Info className="h-4 w-4" />
                 <span className="sr-only">Icon Meanings</span>
               </Button>
