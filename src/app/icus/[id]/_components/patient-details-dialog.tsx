@@ -126,10 +126,10 @@ export function PatientDetailsDialog({
         return;
     }
 
-    if (!/^\d{10,12}$/.test(patient.id)) {
+    if (!/^\d{10}$/.test(patient.id)) {
         toast({
             title: "Error",
-            description: "Patient ID must be between 10 and 12 digits.",
+            description: "Patient ID must be exactly 10 digits.",
             variant: "destructive",
         });
         return;
@@ -234,7 +234,7 @@ export function PatientDetailsDialog({
   return (
     <>
         <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
             <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
             <DialogDescription>
@@ -243,31 +243,31 @@ export function PatientDetailsDialog({
             </DialogHeader>
             <form onSubmit={handleSubmit}>
                 <div className="space-y-4 py-4">
-                    <div className="grid grid-cols-1 md:grid-cols-[2fr_1.5fr_0.5fr_1fr] gap-4">
-                        <div className="space-y-2">
+                    <div className="flex flex-row gap-4">
+                        <div className="space-y-2 flex-grow">
                             <Label htmlFor="patient-name">Patient Name</Label>
                             <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-2 w-48">
                             <Label htmlFor="patient-id">Patient ID</Label>
                             <Input 
                                 id="patient-id" 
                                 value={patient.id || ''} 
                                 onChange={(e) => {
                                     const value = e.target.value;
-                                    if (/^\d{0,12}$/.test(value)) {
+                                    if (/^\d{0,10}$/.test(value)) {
                                         handleChange('id', value);
                                     }
                                 }}
-                                maxLength={12}
+                                maxLength={10}
                                 required
                             />
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-2 w-20">
                             <Label htmlFor="age">Age</Label>
                             <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required />
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-2 w-32">
                             <Label htmlFor="gender">Gender</Label>
                             <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required>
                                 <SelectTrigger id="gender">
@@ -441,5 +441,7 @@ export function PatientDetailsDialog({
     
 
 
+
+    
 
     
