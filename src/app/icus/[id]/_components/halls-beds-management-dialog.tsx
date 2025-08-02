@@ -22,19 +22,19 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const [icu, setIcu] = useState<ICU | null>(null);
   const [loading, setLoading] = useState(false);
   const [newHallName, setNewHallName] = useState('');
+  const [isAddHallDialogOpen, setIsAddHallDialogOpen] = useState(false);
   const [editingHallId, setEditingHallId] = useState<string | null>(null);
   const [editingHallName, setEditingHallName] = useState('');
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
-  const newHallInputRef = useRef<HTMLInputElement>(null);
   const renameHallInputRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname();
   const isManagerPage = pathname.endsWith('/edit');
 
 
-  const fetchICU = useCallback(async (options?: { focusOnNewHallInput?: boolean; focusOnRenameHallInputId?: string; focusOnRenameBedInputId?: string }) => {
+  const fetchICU = useCallback(async (options?: { focusOnRenameHallInputId?: string; }) => {
     setLoading(true);
     try {
       const fetchedIcu = await getICUById(icuId);
@@ -43,9 +43,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
     } finally {
         setLoading(false);
-        if (options?.focusOnNewHallInput) {
-            setTimeout(() => newHallInputRef.current?.focus(), 0);
-        }
         if (options?.focusOnRenameHallInputId) {
             setEditingHallId(options.focusOnRenameHallInputId);
             setTimeout(() => {
@@ -95,10 +92,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     if (result.success) {
       if (action === 'rename-hall') {
           await fetchICU({ focusOnRenameHallInputId: payload.hallId });
-      } else if (action === 'add-hall') {
-        await fetchICU({ focusOnNewHallInput: true });
-      }
-      else {
+      } else {
           await fetchICU();
       }
     } else {
@@ -112,6 +106,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     if (newHallName.trim()) {
       handleAction('add-hall', { name: newHallName.trim() });
       setNewHallName('');
+      setIsAddHallDialogOpen(false);
     }
   };
   
@@ -153,10 +148,34 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
      <div className="space-y-6 py-4">
         <div className="space-y-4">
             <h3 className="font-semibold text-lg">Halls</h3>
-            <form onSubmit={handleAddHall} className="flex gap-2">
-                <Input ref={newHallInputRef} value={newHallName} onChange={(e) => setNewHallName(e.target.value)} placeholder="New hall name" />
-                <Button type="submit"><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
-            </form>
+             <Dialog open={isAddHallDialogOpen} onOpenChange={setIsAddHallDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Add New Hall</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleAddHall}>
+                        <div className="py-4">
+                            <Label htmlFor="new-hall-name">Hall Name</Label>
+                            <Input
+                                id="new-hall-name"
+                                value={newHallName}
+                                onChange={(e) => setNewHallName(e.target.value)}
+                                placeholder="Enter hall name"
+                                autoFocus
+                            />
+                        </div>
+                        <DialogFooter>
+                             <DialogClose asChild>
+                                <Button type="button" variant="outline">Cancel</Button>
+                             </DialogClose>
+                             <Button type="submit">Add Hall</Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
 
             <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
                 {icu?.halls?.map((hall) => (
