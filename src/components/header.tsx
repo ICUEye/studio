@@ -96,7 +96,6 @@ export default function Header() {
                     ICU Eye
                 </h1>
             </Link>
-             {isIcuPage && icu && <span className="text-xl font-semibold text-muted-foreground">/ {icu.name}</span>}
         </div>
         <div className="flex items-center gap-4">
             {isEditPage ? (
@@ -106,14 +105,6 @@ export default function Header() {
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
-                {accessLevel === 'edit' && icuId && (
-                    <HallsBedsManagementDialog icuId={icuId}>
-                        <Button variant="outline">
-                            <Edit className="mr-2 h-4 w-4" />
-                            Edit
-                        </Button>
-                    </HallsBedsManagementDialog>
-                )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
                         <LogOut />
