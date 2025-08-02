@@ -234,7 +234,7 @@ export function PatientDetailsDialog({
   return (
     <>
         <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
             <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
             <DialogDescription>
@@ -243,8 +243,8 @@ export function PatientDetailsDialog({
             </DialogHeader>
             <form onSubmit={handleSubmit}>
                 <div className="space-y-4 py-4">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div className="space-y-2 md:col-span-2">
+                    <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1fr] gap-4">
+                        <div className="space-y-2">
                             <Label htmlFor="patient-name">Patient Name</Label>
                             <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
                         </div>
@@ -271,7 +271,7 @@ export function PatientDetailsDialog({
                             <Label htmlFor="gender">Gender</Label>
                             <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required>
                                 <SelectTrigger id="gender">
-                                    <SelectValue placeholder="Select gender" />
+                                    <SelectValue placeholder="Select" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="Male">Male</SelectItem>
@@ -439,3 +439,4 @@ export function PatientDetailsDialog({
     
 
     
+
