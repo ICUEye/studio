@@ -248,6 +248,23 @@ export function PatientDetailsDialog({
                         <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
                     </div>
                     <div className="space-y-2">
+                        <Label htmlFor="gender">Gender</Label>
+                        <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required>
+                            <SelectTrigger id="gender">
+                                <SelectValue placeholder="Select gender" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="Male">Male</SelectItem>
+                                <SelectItem value="Female">Female</SelectItem>
+                                <SelectItem value="Other">Other</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="age">Age</Label>
+                        <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required />
+                    </div>
+                    <div className="space-y-2">
                         <Label htmlFor="patient-id">Patient ID</Label>
                         <Input 
                             id="patient-id" 
@@ -282,23 +299,7 @@ export function PatientDetailsDialog({
                             </PopoverContent>
                         </Popover>
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="age">Age</Label>
-                        <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="gender">Gender</Label>
-                        <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required>
-                            <SelectTrigger id="gender">
-                                <SelectValue placeholder="Select gender" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="Male">Male</SelectItem>
-                                <SelectItem value="Female">Female</SelectItem>
-                                <SelectItem value="Other">Other</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
+                   
                     <div className="space-y-2">
                         <Label htmlFor="sofa-score">SOFA Score</Label>
                         <div className="flex items-center gap-2">
@@ -429,5 +430,7 @@ export function PatientDetailsDialog({
     </>
   );
 }
+
+    
 
     
