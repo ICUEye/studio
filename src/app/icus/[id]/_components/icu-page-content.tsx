@@ -125,19 +125,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   }, [icu.id, icu.halls, accessLevel, fetchICU, toast]);
   
   const handleBedClick = (bed: Bed) => {
-    if (accessLevel === 'edit') {
-      if (!bed.patient) {
-        // Create a new empty patient object for the dialog
-        const newPatient: Patient = {
-          id: '',
-          name: '',
-          age: 0,
-        };
-        setSelectedBed({ ...bed, patient: newPatient });
-      } else {
-        setSelectedBed(bed);
-      }
-    }
+    setSelectedBed(bed);
   }
   
   const handleDialogChange = async (open: boolean) => {
@@ -236,7 +224,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         key={bed.id} 
                         className={cn(
                             'transition-shadow relative overflow-hidden flex flex-col',
-                             accessLevel === 'edit' ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
+                            (accessLevel === 'edit' || bed.patient) ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
                             !bed.patient && !bed.isBooked && 'bg-muted/50',
                             bed.isBooked && 'bg-blue-200',
                             bed.isUnavailable && 'bg-gray-200 opacity-70'
@@ -367,10 +355,11 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
         )}
       </div>
 
-      {selectedBed && accessLevel === 'edit' && (
+      {selectedBed && (
         <PatientDetailsDialog
             icuId={icu.id}
             bed={selectedBed}
+            accessLevel={accessLevel}
             open={!!selectedBed}
             onOpenChange={handleDialogChange}
         />
@@ -385,3 +374,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
 
 
+
+
+    
