@@ -14,7 +14,9 @@ export const dynamic = 'force-dynamic';
 export default async function EditICUsPage({ searchParams }: { searchParams: { [key: string]: string | string[] | undefined }}) {
   const password = searchParams?.password;
   if (typeof password !== 'string' || !(await checkManagePassword(password)).success) {
-    redirect('/login');
+    // This is a simple redirect, but a more robust solution could show an access denied message.
+    // For now, we redirect to the main ICUs page if the password is wrong or missing.
+    redirect('/icus');
   }
 
   const icus = await getICUs();
