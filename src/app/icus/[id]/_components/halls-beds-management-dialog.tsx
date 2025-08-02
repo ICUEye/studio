@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback, useRef, ReactNode } from 'react';
@@ -92,8 +91,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
       if (action === 'rename-hall') {
-          setEditingHallId(null);
-          await fetchICU();
+          await fetchICU({ focusOnRenameHallInputId: payload.hallId });
       } else if (action === 'add-hall') {
         await fetchICU({ focusOnNewHallInput: true });
       }
