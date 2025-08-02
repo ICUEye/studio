@@ -261,11 +261,15 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             </Card>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Empty / Unavail. / Booked</CardTitle>
+                    <CardTitle className="text-sm font-medium">Bed Status</CardTitle>
                     <BedIcon className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{emptyBeds} / {unavailableBeds} / {bookedBeds}</div>
+                    <div className="text-xl font-bold">
+                        <div>Empty: {emptyBeds}</div>
+                        <div>Unavail: {unavailableBeds}</div>
+                        <div>Booked: {bookedBeds}</div>
+                    </div>
                 </CardContent>
             </Card>
             <Card>
