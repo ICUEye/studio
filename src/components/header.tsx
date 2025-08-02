@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut, Edit, Info, Expand, Shrink, AlertTriangle, Search, Settings } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -10,7 +10,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from './ui/input';
 import { checkManagePassword, getICUById } from '@/lib/actions';
 import type { ICU } from '@/lib/types';
-import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -97,10 +96,6 @@ export default function Header() {
     fetchICU();
   }, [icuId]);
   
-  const handleDialogClose = () => {
-    router.refresh();
-  };
-
   const createQueryString = (name: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString())
     if (value) {
@@ -224,21 +219,21 @@ export default function Header() {
                 </TooltipProvider>
                 <IconMeaningDialog />
                 {accessLevel === 'edit' && icuId && (
-                     <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose}>
-                         <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button variant="outline" size="icon">
+                     <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button asChild variant="outline" size="icon">
+                                    <Link href={`/icus/edit`}>
                                         <Settings className="h-4 w-4" />
                                         <span className="sr-only">Manage Halls & Beds</span>
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Manage Halls & Beds</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                     </HallsBedsManagementDialog>
+                                    </Link>
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Manage Halls & Beds</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
                 )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
