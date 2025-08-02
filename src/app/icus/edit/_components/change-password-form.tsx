@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import type { ManagePasswordState } from '@/lib/types';
+import { useRouter } from 'next/navigation';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -24,11 +25,17 @@ export function ChangePasswordForm() {
   const [state, formAction] = useActionState(updateManagePassword, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     if (!state) return;
     if (state.success) {
+      toast({
+        title: "Success",
+        description: state.success,
+      });
       formRef.current?.reset();
+      router.refresh();
     }
     if (state.error) {
       toast({
@@ -37,7 +44,7 @@ export function ChangePasswordForm() {
         variant: "destructive",
       });
     }
-  }, [state, toast]);
+  }, [state, toast, router]);
 
   return (
     <form ref={formRef} action={formAction} className="space-y-4 max-w-sm">
