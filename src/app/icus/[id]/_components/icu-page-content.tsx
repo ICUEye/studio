@@ -192,11 +192,11 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
   const defaultActiveHalls = searchedAndFilteredHalls.map(h => h.id) || [];
   
-  const getSofaColor = (score: number | string | undefined | null): string => {
+  const getScoreColor = (score: number | string | undefined | null): string => {
     const numericScore = Number(score);
     if (isNaN(numericScore)) return 'bg-card/70';
-    if (numericScore >= 10) return 'bg-red-500 text-white';
-    if (numericScore >= 7) return 'bg-yellow-400 text-black';
+    if (numericScore > 24) return 'bg-red-500 text-white';
+    if (numericScore >= 15) return 'bg-yellow-400 text-black';
     if (numericScore >= 0) return 'bg-green-500 text-white';
     return 'bg-card/70';
   }
@@ -276,10 +276,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 </div>
                                 {bed.patient && (
                                     <div className={cn("flex items-center shrink-0", isMinimized ? "gap-1 flex-col" : "gap-1 text-xs")}>
-                                        <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap", getSofaColor(bed.patient.sofaScore))}>
+                                        <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap", getScoreColor(bed.patient.sofaScore))}>
                                             <span className="font-bold">{bed.patient.sofaScore === '' ? 0 : bed.patient.sofaScore}</span>
                                         </div>
-                                        <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap">
+                                        <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap", getScoreColor(bed.patient.apacheScore))}>
                                             <span className="font-bold">{bed.patient.apacheScore === '' ? 0 : bed.patient.apacheScore}</span>
                                         </div>
                                     </div>
