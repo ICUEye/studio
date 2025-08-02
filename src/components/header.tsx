@@ -124,7 +124,7 @@ function HeaderActions() {
                             variant={hallFilter.includes(hall.value) ? 'default' : 'ghost'}
                             size="sm"
                             onClick={() => handleHallFilterToggle(hall.value)}
-                            className={cn("h-8 px-2", hallFilter.includes(hall.value) && "bg-primary text-primary-foreground hover:bg-primary/90")}
+                            className={cn("h-9 px-3", hallFilter.includes(hall.value) && "bg-primary text-primary-foreground hover:bg-primary/90")}
                             >
                             {hall.label}
                             </Button>
@@ -146,7 +146,7 @@ function HeaderActions() {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="outline" size="sm" onClick={toggleHighSofaFilter} data-active={showHighSofaOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                            <Button variant="outline" onClick={toggleHighSofaFilter} data-active={showHighSofaOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
                                 SOFA &gt; 9
                             </Button>
                         </TooltipTrigger>
@@ -158,7 +158,7 @@ function HeaderActions() {
                  <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="outline" size="sm" onClick={toggleHighApacheFilter} data-active={showHighApacheOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                            <Button variant="outline" onClick={toggleHighApacheFilter} data-active={showHighApacheOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
                                 APACHE &gt; 24
                             </Button>
                         </TooltipTrigger>
