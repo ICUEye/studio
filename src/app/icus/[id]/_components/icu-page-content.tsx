@@ -56,15 +56,15 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
 
         const isOnlyVentilator = Array.isArray(patient.oxygenationType) && patient.oxygenationType.length === 1 && patient.oxygenationType[0] === 'Ventilator';
 
-        if (isOnlyVentilator && patient.ventilatorStartDate) {
-            const ventilatorStartDate = new Date(patient.ventilatorStartDate);
+        if (isOnlyVentilator && patient.intubationDate) {
+            const intubationDate = new Date(patient.intubationDate);
             const now = new Date();
-            const diffDays = (now.getTime() - ventilatorStartDate.getTime()) / (1000 * 60 * 60 * 24);
+            const diffDays = (now.getTime() - intubationDate.getTime()) / (1000 * 60 * 60 * 24);
             setOnVentilatorLong(diffDays >= 10);
         } else {
             setOnVentilatorLong(false);
         }
-    }, [patient.lastUpdated, patient.oxygenationType, patient.ventilatorStartDate]);
+    }, [patient.lastUpdated, patient.oxygenationType, patient.intubationDate]);
     
     const icons = [
         { condition: !patient.vasopressors, icon: NoVasopressorsIcon, tooltip: 'Not on Vasopressors', color: 'text-orange-500' },
@@ -315,8 +315,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                             </div>
                            <div className={cn("flex justify-between items-start gap-x-2", isMinimized && 'mt-0')}>
                                 {bed.patient && bed.patient.id && !isMinimized && <span className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</span>}
+                                 {bed.patient && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                            </div>
-                           {bed.patient && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', !isMinimized && bed.status && 'pl-10', isMinimized ? "p-2 pt-0" : "")}>
                           {bed.patient ? (

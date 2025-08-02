@@ -18,7 +18,7 @@ export interface Patient {
     anticoagulant?: string;
     icuFellow?: string;
     plan?: string;
-    ventilatorStartDate?: string;
+    intubationDate?: string;
 }
 
 export interface Bed {
