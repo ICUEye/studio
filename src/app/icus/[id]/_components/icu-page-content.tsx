@@ -271,12 +271,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     <div className={cn('font-semibold flex-col items-start gap-x-2 truncate', isMinimized ? 'text-sm' : 'text-base')}>
                                       {bed.patient && <span className="truncate">{bed.patient.name}</span>}
                                     </div>
-                                    {bed.patient && !isMinimized && 
-                                        <>
-                                            {bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
-                                            <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />
-                                        </>
-                                    }
+                                    {bed.patient && !isMinimized && bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
                                 </div>
                                 {bed.patient && (
                                     <div className={cn("flex items-center shrink-0", isMinimized ? "gap-1 flex-col" : "gap-1 text-xs")}>
@@ -289,9 +284,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     </div>
                                 )}
                             </div>
-                           <div className={cn("flex justify-between items-start gap-x-2", isMinimized && 'mt-0')}>
-                                 {bed.patient && isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
-                           </div>
+                            <div className={cn("flex justify-between items-start gap-x-2 w-full", isMinimized && 'mt-0')}>
+                                {bed.patient && !isMinimized && <div className="mt-1 w-full"><PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} /></div>}
+                                {bed.patient && isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
+                            </div>
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', !isMinimized && bed.status && 'pl-10', isMinimized ? "p-2 pt-0" : "")}>
                           {bed.patient ? (
@@ -381,5 +377,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     
 
     
+
 
 
