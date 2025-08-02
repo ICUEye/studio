@@ -38,10 +38,14 @@ export function AddICUForm() {
 
   return (
     <form ref={formRef} action={formAction} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
                 <Label htmlFor="name">ICU Name</Label>
                 <Input id="name" name="name" placeholder="e.g., General ICU" required />
+            </div>
+             <div className="space-y-2">
+                <Label htmlFor="supervisorPassword">Supervisor Password</Label>
+                <Input id="supervisorPassword" name="supervisorPassword" type="password" required />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="peakPassword">Peak Password (View-only)</Label>

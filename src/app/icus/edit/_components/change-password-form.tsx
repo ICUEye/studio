@@ -4,7 +4,7 @@
 
 import { useActionState, useEffect, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
-import { updateManagePassword } from '@/lib/actions';
+import { updateAdminPassword } from '@/lib/actions';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -23,7 +23,7 @@ function SubmitButton() {
 
 export function ChangePasswordForm() {
   const initialState: ManagePasswordState = {};
-  const [state, formAction] = useActionState(updateManagePassword, initialState);
+  const [state, formAction] = useActionState(updateAdminPassword, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();

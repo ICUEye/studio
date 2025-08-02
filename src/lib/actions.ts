@@ -11,7 +11,7 @@ const icus: ICU[] = [
     name: 'General ICU', 
     peakPassword: 'peak', 
     editPassword: 'edit',
-    supervisorPassword: 'Saja',
+    supervisorPassword: 'supervisor1',
     halls: [
         { 
             id: 'h1', 
@@ -37,7 +37,7 @@ const icus: ICU[] = [
     name: 'Cardiac ICU', 
     peakPassword: 'peak', 
     editPassword: 'edit',
-    supervisorPassword: 'Saja',
+    supervisorPassword: 'supervisor2',
     halls: [
       {
         id: 'h3',
@@ -49,27 +49,27 @@ const icus: ICU[] = [
       }
     ]
   },
-  { id: '3', name: 'Neurological ICU', peakPassword: 'peak', editPassword: 'edit', supervisorPassword: 'Saja', halls: [] },
+  { id: '3', name: 'Neurological ICU', peakPassword: 'peak', editPassword: 'edit', supervisorPassword: 'supervisor3', halls: [] },
 ];
 
 let nextId = 4;
 let nextHallId = 4;
 let nextBedId = 8;
-let managePassword = 'me';
+let adminPassword = 'Saja';
 
-export async function checkManagePassword(password: string) {
-    return { success: password === managePassword };
+export async function checkAdminPassword(password: string) {
+    return { success: password === adminPassword };
 }
 
 
-export async function updateManagePassword(prevState: ManagePasswordState, formData: FormData): Promise<ManagePasswordState> {
+export async function updateAdminPassword(prevState: ManagePasswordState, formData: FormData): Promise<ManagePasswordState> {
   const newPassword = formData.get('newPassword') as string;
   
   if (!newPassword) {
     return { error: 'New password cannot be empty.' };
   }
   
-  managePassword = newPassword;
+  adminPassword = newPassword;
 
   revalidatePath('/icus/edit');
   revalidatePath('/icus');
@@ -92,8 +92,10 @@ export async function addICU(prevState: any, formData: FormData) {
   const name = formData.get('name') as string;
   const peakPassword = formData.get('peakPassword') as string;
   const editPassword = formData.get('editPassword') as string;
+  const supervisorPassword = formData.get('supervisorPassword') as string;
 
-  if (!name || !peakPassword || !editPassword) {
+
+  if (!name || !peakPassword || !editPassword || !supervisorPassword) {
     return { error: 'All fields are required.' };
   }
 
@@ -102,7 +104,7 @@ export async function addICU(prevState: any, formData: FormData) {
     name,
     peakPassword,
     editPassword,
-    supervisorPassword: 'Saja',
+    supervisorPassword,
     halls: [],
   };
 
@@ -133,6 +135,7 @@ export async function updateICU(formData: FormData) {
   revalidatePath('/icus/edit');
   revalidatePath('/icus');
   revalidatePath(`/icus/${id}`);
+  revalidatePath(`/icus/${id}/edit`);
   return { success: true };
 }
 

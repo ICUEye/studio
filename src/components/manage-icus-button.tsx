@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -7,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
-import { checkManagePassword } from '@/lib/actions';
+import { checkAdminPassword } from '@/lib/actions';
 import { Lock } from 'lucide-react';
 
 export function ManageICUsButton() {
@@ -18,7 +17,7 @@ export function ManageICUsButton() {
 
     const handleAccess = async (e: React.FormEvent) => {
         e.preventDefault();
-        const { success } = await checkManagePassword(password);
+        const { success } = await checkAdminPassword(password);
         if (success) {
             setIsDialogOpen(false);
             router.push(`/icus/edit?password=${encodeURIComponent(password)}`);

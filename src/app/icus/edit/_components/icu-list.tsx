@@ -93,6 +93,10 @@ function ICUListItem({ icu }: { icu: ICU }) {
                         <Input id="name" name="name" defaultValue={icu.name} required className="col-span-3"/>
                     </div>
                     <div className="space-y-2">
+                        <Label htmlFor="supervisorPassword">New Supervisor Password</Label>
+                        <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
+                    </div>
+                    <div className="space-y-2">
                         <Label htmlFor="peakPassword">New Peak Password</Label>
                         <Input id="peakPassword" name="peakPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
                     </div>

@@ -1,21 +1,26 @@
 
 
-import { getICUs, checkManagePassword } from '@/lib/actions';
+import { getICUs, checkAdminPassword } from '@/lib/actions';
 import { ICUList } from './_components/icu-list';
 import { AddICUForm } from './_components/add-icu-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChangePasswordForm } from './_components/change-password-form';
 import { redirect } from 'next/navigation';
 import type { ICU } from '@/lib/types';
+import { Suspense } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+
+async function ICUMasterList() {
+    const icus: ICU[] = await getICUs();
+    return <ICUList icus={icus} />
+}
 
 export default async function EditICUsPage({ searchParams }: { searchParams: { [key: string]: string | string[] | undefined }}) {
   const password = searchParams?.password;
 
-  if (typeof password !== 'string' || !(await checkManagePassword(password)).success) {
+  if (typeof password !== 'string' || !(await checkAdminPassword(password)).success) {
     redirect('/icus?error=auth');
   }
-
-  const icus: ICU[] = await getICUs();
 
   return (
     <div className="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
@@ -42,7 +47,9 @@ export default async function EditICUsPage({ searchParams }: { searchParams: { [
                     <CardTitle className="font-headline text-2xl">Existing ICUs</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <ICUList icus={icus} />
+                    <Suspense fallback={<div className="space-y-2"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>}>
+                        <ICUMasterList />
+                    </Suspense>
                 </CardContent>
             </Card>
 
