@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Edit } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from './ui/input';
 import { checkManagePassword, getICUById } from '@/lib/actions';
 import type { ICU } from '@/lib/types';
+import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
 
 function ManageICUsButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -105,6 +106,14 @@ export default function Header() {
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
+                {accessLevel === 'edit' && icuId && (
+                    <HallsBedsManagementDialog icuId={icuId}>
+                        <Button variant="outline">
+                            <Edit className="mr-2 h-4 w-4" />
+                            Edit
+                        </Button>
+                    </HallsBedsManagementDialog>
+                )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
                         <LogOut />
@@ -120,5 +129,3 @@ export default function Header() {
     </header>
   );
 }
-
-    

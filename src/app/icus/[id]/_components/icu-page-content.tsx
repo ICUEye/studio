@@ -8,7 +8,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Settings } from 'lucide-react';
+import { Biohazard, Heart, Bookmark, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Settings, Edit } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +18,7 @@ import { HallsBedsManagementDialog } from './halls-beds-management-dialog';
 import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const NoAnticoagulantIcon = () => (
     <div className="relative">
@@ -105,6 +106,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
   const router = useRouter();
+  const [hallFilter, setHallFilter] = useState<string>('all');
 
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
@@ -173,14 +175,36 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     fetchICU();
   };
 
-  const defaultActiveHalls = icu.halls?.map(hall => hall.id) || [];
+  const defaultActiveHalls = hallFilter === 'all' ? icu.halls?.map(hall => hall.id) || [] : [hallFilter];
+  const filteredHalls = icu.halls?.filter(hall => hallFilter === 'all' || hall.id === hallFilter) || [];
+
 
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="flex justify-between items-center mb-4">
-        {accessLevel === 'edit' && <div />}
-        <h2 className="text-3xl font-bold tracking-tight text-center flex-grow">{icu.name}</h2>
-        {accessLevel === 'edit' && <HallsBedsManagementDialog icuId={icu.id} onDialogClose={handleDialogClose} />}
+        <div className="flex items-center gap-4">
+            <h2 className="text-3xl font-bold tracking-tight">{icu.name}</h2>
+            {accessLevel === 'edit' && <HallsBedsManagementDialog icuId={icu.id} onDialogClose={handleDialogClose} />}
+        </div>
+        
+        {icu.halls && icu.halls.length > 0 && (
+          <div className="flex items-center gap-2">
+            <Label htmlFor="hall-filter">Filter by Hall:</Label>
+            <Select value={hallFilter} onValueChange={setHallFilter}>
+              <SelectTrigger id="hall-filter" className="w-[180px]">
+                <SelectValue placeholder="Select a hall" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Halls</SelectItem>
+                {icu.halls.map((hall) => (
+                  <SelectItem key={hall.id} value={hall.id}>
+                    {hall.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
       <div className="space-y-8">
         {!icu.halls || icu.halls.length === 0 ? (
@@ -197,8 +221,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             </CardContent>
           </Card>
         ) : (
-          <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
-            {icu.halls.map((hall: Hall) => (
+          <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={hallFilter}>
+            {filteredHalls.map((hall: Hall) => (
               <AccordionItem value={hall.id} key={hall.id}>
                  <div className="flex items-center w-full">
                     <AccordionTrigger className="text-2xl font-semibold hover:no-underline flex-1">
@@ -238,9 +262,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         )}
                         <CardHeader className={cn('flex flex-col gap-1 p-3', bed.status && 'pl-10')}>
                            {bed.patient && (bed.patient.sofaScore || bed.patient.apacheScore) && (
-                                <div className="absolute top-2 right-2 flex gap-x-2 text-xs font-semibold p-1 bg-card/70 rounded-full px-2 py-1 border border-foreground/30">
-                                    {bed.patient.apacheScore && <div>APACHE II: <span className="font-bold">{bed.patient.apacheScore}</span></div>}
-                                    {bed.patient.sofaScore && <div>SOFA: <span className="font-bold">{bed.patient.sofaScore}</span></div>}
+                                <div className="absolute top-2 right-2 flex gap-x-2 text-xs font-semibold">
+                                    {bed.patient.apacheScore && <div className="p-1 bg-card/70 rounded-full px-2 py-1 border border-foreground/30">APACHE II: <span className="font-bold">{bed.patient.apacheScore}</span></div>}
+                                    {bed.patient.sofaScore && <div className="p-1 bg-card/70 rounded-full px-2 py-1 border border-foreground/30">SOFA: <span className="font-bold">{bed.patient.sofaScore}</span></div>}
                                 </div>
                            )}
                            <div className="flex justify-between items-start">
@@ -343,8 +367,3 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
-
-    
-
-    
-

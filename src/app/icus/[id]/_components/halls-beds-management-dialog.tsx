@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { getICUById, manageHallsAndBeds, updateICU } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: string, onDialogClose?: () => void }) {
+export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { icuId: string, onDialogClose?: () => void, children?: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -128,9 +128,10 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
     }
   }
 
-  return (
-    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
+  const trigger = children ? (
+    <DialogTrigger asChild>{children}</DialogTrigger>
+  ) : (
+     <DialogTrigger asChild>
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger asChild>
@@ -145,6 +146,11 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: str
             </Tooltip>
         </TooltipProvider>
       </DialogTrigger>
+  );
+
+  return (
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      {trigger}
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         {!isAuthenticated ? (
             <>
