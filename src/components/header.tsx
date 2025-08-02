@@ -107,7 +107,7 @@ function HeaderActions() {
     if(isIcuPage) {
         return (
             <div className="flex flex-col gap-2 items-end w-full">
-                <div className="flex items-center gap-2 flex-wrap justify-end">
+                <div className="flex items-center gap-2 flex-nowrap justify-end">
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>
@@ -142,7 +142,7 @@ function HeaderActions() {
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
-                                        <Link href={`/icus/${icuId}/edit`}>
+                                        <Link href={`/icus/${icuId}/edit?password=${icu?.supervisorPassword}`}>
                                             <Wrench className="h-4 w-4" />
                                         </Link>
                                     </Button>
@@ -315,8 +315,8 @@ export default function Header() {
     <header className="bg-card border-b shadow-sm sticky top-0 z-40 print:hidden">
       <div className="container mx-auto flex flex-col items-center justify-between px-4 sm:px-6 lg:px-8 py-2">
         <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-2">
-                <Link href="/icus" className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-nowrap">
+                <Link href="/icus" className="flex items-center gap-2 shrink-0">
                     <Eye className="h-8 w-8 text-primary" />
                     <h1 className="text-2xl font-bold text-primary font-headline hidden sm:block">
                         ICU Eye
@@ -325,25 +325,25 @@ export default function Header() {
                 {icu && !isIcusEditPage && !isIcuManagerPage && !isLoginPage && (
                     <div className="flex items-center gap-2">
                     <span className="text-muted-foreground">/</span>
-                    <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
+                    <h2 className="text-xl font-semibold text-foreground whitespace-nowrap">{icu.name}</h2>
                 </div>
                 )}
                  {isLoginPage && (
                      <div className="flex items-center gap-2">
                         <span className="text-muted-foreground">/</span>
-                        <h2 className="text-xl font-semibold text-foreground">Admin Login</h2>
+                        <h2 className="text-xl font-semibold text-foreground whitespace-nowrap">Admin Login</h2>
                     </div>
                 )}
                  {isIcusEditPage && (
                      <div className="flex items-center gap-2">
                         <span className="text-muted-foreground">/</span>
-                        <h2 className="text-xl font-semibold text-foreground">ICU Management</h2>
+                        <h2 className="text-xl font-semibold text-foreground whitespace-nowrap">ICU Management</h2>
                     </div>
                 )}
                 {icu && isIcuManagerPage && (
                      <div className="flex items-center gap-2">
                         <span className="text-muted-foreground">/</span>
-                        <h2 className="text-xl font-semibold text-foreground">ICU Manager: {icu.name}</h2>
+                        <h2 className="text-xl font-semibold text-foreground whitespace-nowrap">ICU Manager: {icu.name}</h2>
                     </div>
                 )}
             </div>
