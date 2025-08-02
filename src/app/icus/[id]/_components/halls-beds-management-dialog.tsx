@@ -137,7 +137,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                 <TooltipTrigger asChild>
                     <Button variant="outline" size="icon">
                         <Edit className="h-4 w-4" />
-                        <span className="sr-only">Edit Halls &amp; Beds</span>
+                        <span className="sr-only">Edit Halls & Beds</span>
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
