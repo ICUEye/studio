@@ -11,7 +11,7 @@ const icus: ICU[] = [
     name: 'General ICU', 
     peakPassword: 'peak', 
     editPassword: 'edit',
-    managementPassword: 'Saja',
+    managementPassword: 'me',
     halls: [
         { 
             id: 'h1', 
@@ -37,7 +37,7 @@ const icus: ICU[] = [
     name: 'Cardiac ICU', 
     peakPassword: 'peak', 
     editPassword: 'edit',
-    managementPassword: 'Saja',
+    managementPassword: 'me',
     halls: [
       {
         id: 'h3',
@@ -49,13 +49,13 @@ const icus: ICU[] = [
       }
     ]
   },
-  { id: '3', name: 'Neurological ICU', peakPassword: 'peak', editPassword: 'edit', managementPassword: 'Saja', halls: [] },
+  { id: '3', name: 'Neurological ICU', peakPassword: 'peak', editPassword: 'edit', managementPassword: 'me', halls: [] },
 ];
 
 let nextId = 4;
 let nextHallId = 4;
 let nextBedId = 8;
-let managePassword = 'Saja';
+let managePassword = 'me';
 
 export async function checkManagePassword(password: string) {
     return { success: password === managePassword };
@@ -102,7 +102,7 @@ export async function addICU(prevState: any, formData: FormData) {
     name,
     peakPassword,
     editPassword,
-    managementPassword: 'Saja',
+    managementPassword: 'me',
     halls: [],
   };
 
