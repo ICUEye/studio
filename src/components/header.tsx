@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Settings } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Settings, Edit } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -220,7 +220,21 @@ export default function Header() {
                 </TooltipProvider>
                 <IconMeaningDialog />
                 {accessLevel === 'edit' && icuId && (
-                     <HallsBedsManagementDialog icuId={icuId} />
+                     <HallsBedsManagementDialog icuId={icuId}>
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="outline" size="icon">
+                                        <Edit className="h-4 w-4" />
+                                        <span className="sr-only">Manage Halls & Beds</span>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Manage Halls & Beds</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                     </HallsBedsManagementDialog>
                 )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
