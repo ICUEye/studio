@@ -6,8 +6,6 @@ import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
-import { Input } from './ui/input';
 import { checkManagePassword, getICUById } from '@/lib/actions';
 import type { ICU } from '@/lib/types';
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
@@ -17,51 +15,10 @@ import { useIsMobile } from '@/hooks/use-mobile';
 
 
 function ManageICUsButton() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const router = useRouter();
-
-  const handleAccess = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const { success } = await checkManagePassword(password);
-    if (success) {
-      setError('');
-      setPassword('');
-      setIsOpen(false);
-      router.push('/icus/edit');
-    } else {
-      setError('Incorrect password.');
-    }
-  };
-
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline">Manage ICUs</Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader className="text-center items-center">
-          <div className="mx-auto bg-primary/10 rounded-full p-3 w-fit">
-            <Lock className="text-primary h-8 w-8" />
-          </div>
-          <DialogTitle className="text-2xl font-headline mt-4">Management Access</DialogTitle>
-          <DialogDescription>Enter the Master Password to manage ICUs.</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleAccess} className="space-y-4">
-          <Input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            autoFocus
-            aria-label="Password for management access"
-          />
-          {error && <p className="text-sm text-destructive text-center">{error}</p>}
-          <Button type="submit" className="w-full">Unlock</Button>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <Button asChild variant="outline">
+      <Link href="/login">Manage ICUs</Link>
+    </Button>
   );
 }
 
@@ -78,6 +35,7 @@ function HeaderActions() {
     const isIcuPage = !!(icuId && accessLevel);
     const isIcusEditPage = pathname === '/icus/edit';
     const isIcuManagerPage = /^\/icus\/[a-zA-Z0-9]+\/edit$/.test(pathname);
+    const isLoginPage = pathname === '/login';
 
     const viewMode = searchParams.get('view') || 'detailed';
     const isMinimized = viewMode === 'compact';
@@ -241,12 +199,14 @@ function HeaderActions() {
         return <ManageICUsButton />;
     }
 
-    if (isIcusEditPage || isIcuManagerPage) {
+    if (isIcusEditPage || isIcuManagerPage || isLoginPage) {
         return (
-            <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                <ArrowLeft />
-                <span className="sr-only">Back</span>
-            </Button>
+            <div className="flex-1 justify-end flex">
+                <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                    <ArrowLeft />
+                    <span className="sr-only">Back</span>
+                </Button>
+            </div>
         );
     }
 
@@ -263,6 +223,7 @@ export default function Header() {
   
   const isIcusEditPage = pathname === '/icus/edit';
   const isIcuManagerPage = /^\/icus\/[a-zA-Z0-9]+\/edit$/.test(pathname);
+  const isLoginPage = pathname === '/login';
   const [mounted, setMounted] = React.useState(false);
 
   useEffect(() => {
@@ -313,6 +274,12 @@ export default function Header() {
                 <span className="text-muted-foreground">/</span>
                 <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
             </div>
+            )}
+             {isLoginPage && (
+                 <div className="flex items-center gap-2">
+                    <span className="text-muted-foreground">/</span>
+                    <h2 className="text-xl font-semibold text-foreground">Management Login</h2>
+                </div>
             )}
             {icu && isIcuManagerPage && (
                  <div className="flex items-center gap-2">
