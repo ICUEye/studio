@@ -108,11 +108,14 @@ export default function ICUManagerPage() {
      )
   }
 
+  const handleDialogClose = () => {
+    const accessLevel = searchParams.get('accessLevel');
+    router.push(`/icus/${id}?accessLevel=${accessLevel || 'view'}`);
+  };
+
   return (
-    <Dialog open={true} onOpenChange={(open) => !open && router.back()}>
-      <HallsBedsManagementDialog icuId={id} onDialogClose={() => router.refresh()}>
-        {/* This content is not visible as the dialog takes over */}
-      </HallsBedsManagementDialog>
+    <Dialog open={true} onOpenChange={(open) => { if (!open) handleDialogClose(); }}>
+      <HallsBedsManagementDialog icuId={id} onDialogClose={handleDialogClose} />
     </Dialog>
   );
 }

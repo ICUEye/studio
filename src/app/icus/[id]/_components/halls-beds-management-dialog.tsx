@@ -13,7 +13,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Plus, Trash2, Edit, Save, X, ClipboardX, ArrowUp, ArrowDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 function AddHallDialog({ onAddHall }: { onAddHall: (name: string) => Promise<boolean> }) {
@@ -128,9 +128,9 @@ function RenameHallDialog({ hall, onRenameHall, children }: { hall: Hall, onRena
 }
 
 
-export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { icuId: string, onDialogClose?: () => void, children: ReactNode }) {
+export function HallsBedsManagementDialog({ icuId, onDialogClose }: { icuId: string, onDialogClose?: () => void }) {
   const router = useRouter();
-  const [error, setError] = useState('');
+  const searchParams = useSearchParams();
   const [icu, setIcu] = useState<ICU | null>(null);
   const [loading, setLoading] = useState(true);
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
@@ -218,6 +218,15 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
         });
     }
   }
+
+  const handleClose = () => {
+    if (onDialogClose) {
+        onDialogClose();
+    } else {
+        const accessLevel = searchParams.get('accessLevel');
+        router.push(`/icus/${icuId}?accessLevel=${accessLevel || 'view'}`);
+    }
+  };
 
   const ManagementContent = () => (
      <div className="space-y-6 py-4">
@@ -381,7 +390,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
             <ManagementContent />
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button type="button" variant="secondary" onClick={() => router.back()}>Close</Button>
+                        <Button type="button" variant="secondary" onClick={handleClose}>Close</Button>
                     </DialogClose>
                 </DialogFooter>
            </>
