@@ -313,8 +313,8 @@ export default function Header() {
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40 print:hidden">
-      <div className="container mx-auto flex flex-col items-center justify-between px-4 sm:px-6 lg:px-8 py-2">
-        <div className="flex items-center justify-between w-full">
+      <div className="container mx-auto flex flex-col justify-between px-4 sm:px-6 lg:px-8 py-2">
+        <div className="flex items-start justify-between w-full">
             <div className="flex items-center gap-2 flex-nowrap">
                 <Link href="/icus" className="flex items-center gap-2 shrink-0">
                     <Eye className="h-8 w-8 text-primary" />
