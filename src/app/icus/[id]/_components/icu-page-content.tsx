@@ -310,7 +310,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                            </div>
                            {bed.patient && <PatientStatusIcons patient={bed.patient} />}
                         </CardHeader>
-                        <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', bed.status && 'pl-10')}>
+                        <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', bed.status && 'pl-10', isMinimized && "pb-2")}>
                           {bed.patient ? (
                            <>
                                <div className={cn("text-xs space-y-1 mt-1", isMinimized && "hidden")}>
@@ -326,7 +326,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                    )}
                                </div>
                                {bed.patient.criticalValues && (
-                                   <div className="text-center pt-1">
+                                   <div className={cn("text-center pt-1", !isMinimized && "flex-grow flex items-end justify-center")}>
                                        <div className="inline-block border border-red-600 text-red-600 rounded-full px-3 py-1 text-sm font-semibold truncate">
                                            {bed.patient.criticalValues}
                                        </div>
