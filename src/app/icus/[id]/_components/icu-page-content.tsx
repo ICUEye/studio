@@ -292,7 +292,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 </div>
                             </div>
                         )}
-                        <CardHeader className={cn('flex flex-col gap-2 p-3', bed.status && 'pl-10')}>
+                        <CardHeader className={cn('flex flex-col gap-2 p-3', bed.status && 'pl-10', isMinimized && 'gap-1 p-2')}>
                             <div className="flex justify-between items-start">
                                 <CardTitle className="text-lg font-semibold">{bed.name || `Bed ${bed.id}`}</CardTitle>
                                 {bed.patient && (bed.patient.sofaScore !== undefined || bed.patient.apacheScore !== undefined) && (
@@ -310,7 +310,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                            </div>
                            {bed.patient && <PatientStatusIcons patient={bed.patient} />}
                         </CardHeader>
-                        <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', bed.status && 'pl-10', isMinimized && "pb-2")}>
+                        <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', bed.status && 'pl-10', isMinimized && "p-2 pt-0")}>
                           {bed.patient ? (
                            <>
                                <div className={cn("text-xs space-y-1 mt-1", isMinimized && "hidden")}>
