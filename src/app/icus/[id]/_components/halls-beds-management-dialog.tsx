@@ -9,12 +9,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Plus, Trash2, Edit, Save, X, Settings } from 'lucide-react';
+import { Plus, Trash2, Edit, Save, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { icuId: string, onDialogClose?: () => void, children?: ReactNode }) {
+export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { icuId: string, onDialogClose?: () => void, children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -63,7 +62,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     setLoading(true);
     const fetchedIcu = await getICUById(icuId);
     setLoading(false);
-    if (password === fetchedIcu?.managementPassword) {
+    if (fetchedIcu && password === fetchedIcu.managementPassword) {
       setError('');
       setPassword('');
       setIsAuthenticated(true);
@@ -128,29 +127,9 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     }
   }
 
-  const trigger = children ? (
-    <DialogTrigger asChild>{children}</DialogTrigger>
-  ) : (
-     <DialogTrigger asChild>
-        <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button variant="outline" size="icon">
-                        <Edit className="h-4 w-4" />
-                        <span className="sr-only">Edit Halls & Beds</span>
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Edit Halls &amp; Beds</p>
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
-      </DialogTrigger>
-  );
-
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      {trigger}
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         {!isAuthenticated ? (
             <>
