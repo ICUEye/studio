@@ -202,7 +202,7 @@ function HeaderActions() {
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
-                                <Link href={`/icus/${icuId}/print?${searchParams.toString()}`} target="_blank">
+                                <Link href={`/icus/${icuId}/print?${searchParams.toString()}`}>
                                     <FileText className="h-4 w-4" />
                                 </Link>
                             </Button>
