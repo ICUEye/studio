@@ -198,7 +198,7 @@ function HeaderActions() {
                         </Tooltip>
                     </TooltipProvider>
                 )}
-                <Button asChild variant="ghost" size="icon" className="h-9 w-9 px-2">
+                <Button asChild variant="ghost" size="icon" className="h-9 w-9 px-2 text-destructive hover:bg-destructive/10 hover:text-destructive">
                     <Link href="/icus">
                         <LogOut />
                         <span className="sr-only">Logout</span>
