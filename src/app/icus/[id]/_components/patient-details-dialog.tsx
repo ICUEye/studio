@@ -248,7 +248,7 @@ export function PatientDetailsDialog({
                             <Label htmlFor="patient-name">Patient Name</Label>
                             <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
                         </div>
-                        <div className="space-y-2 w-32">
+                        <div className="space-y-2 w-36">
                             <Label htmlFor="patient-id">Patient ID</Label>
                             <Input 
                                 id="patient-id" 
@@ -382,21 +382,19 @@ export function PatientDetailsDialog({
                                     <Label htmlFor="transfer">Can be Transfer</Label>
                                 </div>
                             </div>
-                             <div className="space-y-2 pt-2 flex items-end gap-2">
-                                <div className="space-y-2 w-full">
-                                    <Label htmlFor="icu-fellow">ICU Fellow</Label>
-                                    <div className="relative">
-                                        <Input 
-                                            id="icu-fellow" 
-                                            value={patient.icuFellow || ''} 
-                                            onChange={(e) => handleChange('icuFellow', e.target.value)} 
-                                            required 
-                                            className="pl-9"
-                                        />
-                                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
-                                            Dr.
-                                        </span>
-                                    </div>
+                             <div className="flex items-center gap-2 pt-2">
+                                <Label htmlFor="icu-fellow" className="whitespace-nowrap">ICU Fellow</Label>
+                                <div className="relative w-full">
+                                    <Input 
+                                        id="icu-fellow" 
+                                        value={patient.icuFellow || ''} 
+                                        onChange={(e) => handleChange('icuFellow', e.target.value)} 
+                                        required 
+                                        className="pl-9"
+                                    />
+                                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+                                        Dr.
+                                    </span>
                                 </div>
                             </div>
                         </div>
