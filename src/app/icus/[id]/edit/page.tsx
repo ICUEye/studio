@@ -10,8 +10,9 @@ import type { ICU } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useParams } from 'next/navigation';
 
-export default function ICUManagerPage({ params }: { params: { id: string } }) {
+export default function ICUManagerPage() {
   const [icu, setIcu] = useState<ICU | null>(null);
   const [loading, setLoading] = useState(true);
   const [password, setPassword] = useState('');
@@ -20,7 +21,8 @@ export default function ICUManagerPage({ params }: { params: { id: string } }) {
   
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { id } = params;
+  const params = useParams();
+  const id = params.id as string;
 
   useEffect(() => {
     async function fetchIcu() {
