@@ -295,10 +295,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         <CardHeader className={cn('flex flex-col gap-2 p-3', bed.status && 'pl-10')}>
                             <div className="flex justify-between items-start">
                                 <CardTitle className="text-lg font-semibold">{bed.name || `Bed ${bed.id}`}</CardTitle>
-                                {bed.patient && (bed.patient.sofaScore || bed.patient.apacheScore) && (
+                                {bed.patient && (bed.patient.sofaScore !== undefined || bed.patient.apacheScore) && (
                                     <div className="flex gap-x-1 text-xs">
                                         {bed.patient.apacheScore && <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30">APACHE II: <span className="font-bold">{bed.patient.apacheScore}</span></div>}
-                                        {bed.patient.sofaScore && <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30">SOFA: <span className="font-bold">{bed.patient.sofaScore}</span></div>}
+                                        {(bed.patient.sofaScore !== undefined && bed.patient.sofaScore !== null) && <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30">SOFA: <span className="font-bold">{bed.patient.sofaScore === '' ? 0 : bed.patient.sofaScore}</span></div>}
                                     </div>
                                 )}
                             </div>

@@ -96,8 +96,8 @@ export function PatientDetailsDialog({
         return;
     }
 
-    const sofaScore = patient.sofaScore !== '' ? Number(patient.sofaScore) : undefined;
-    if (sofaScore !== undefined && (sofaScore < 0 || sofaScore > 24)) {
+    const sofaScore = patient.sofaScore === '' || patient.sofaScore === null || patient.sofaScore === undefined ? 0 : Number(patient.sofaScore);
+    if (sofaScore < 0 || sofaScore > 24) {
         toast({
             title: "Error",
             description: "SOFA score must be between 0 and 24.",
