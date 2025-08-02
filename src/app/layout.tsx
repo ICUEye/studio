@@ -22,7 +22,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased min-h-screen flex flex-col">
         <Header />
-        <main className="flex-1">
+        <main className="flex-1 bg-muted/20">
             {children}
         </main>
         <Toaster />
