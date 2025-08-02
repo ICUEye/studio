@@ -1,4 +1,5 @@
 
+
 export interface Patient {
     id: string;
     name: string;
@@ -41,7 +42,6 @@ export interface ICU {
   name: string;
   peakPassword?: string;
   editPassword?: string;
-  managementPassword?: string;
   halls?: Hall[];
 }
 

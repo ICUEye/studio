@@ -1,4 +1,5 @@
 
+
 import { getICUs } from '@/lib/actions';
 import { ICUList } from './_components/icu-list';
 import { AddICUForm } from './_components/add-icu-form';
@@ -13,7 +14,7 @@ export const dynamic = 'force-dynamic';
 export default async function EditICUsPage({ searchParams }: { searchParams: { [key: string]: string | string[] | undefined }}) {
   const password = searchParams?.password;
   if (typeof password !== 'string' || !(await checkManagePassword(password)).success) {
-    redirect('/icus?error=auth');
+    redirect('/login');
   }
 
   const icus = await getICUs();

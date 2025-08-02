@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useActionState, useEffect, useRef } from 'react';
@@ -49,7 +50,7 @@ export function ChangePasswordForm() {
   return (
     <form ref={formRef} action={formAction} className="space-y-4 max-w-sm">
         <div className="space-y-2">
-            <Label htmlFor="newPassword">New Master Password</Label>
+            <Label htmlFor="newPassword">New Admin Password</Label>
             <Input id="newPassword" name="newPassword" type="password" required />
         </div>
         <div className="flex justify-end">
@@ -58,4 +59,3 @@ export function ChangePasswordForm() {
     </form>
   );
 }
-

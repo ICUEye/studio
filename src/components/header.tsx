@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock, Wrench } from 'lucide-react';
@@ -271,7 +272,7 @@ export default function Header() {
              {isLoginPage && (
                  <div className="flex items-center gap-2">
                     <span className="text-muted-foreground">/</span>
-                    <h2 className="text-xl font-semibold text-foreground">Management Login</h2>
+                    <h2 className="text-xl font-semibold text-foreground">Admin Login</h2>
                 </div>
             )}
              {isIcusEditPage && (

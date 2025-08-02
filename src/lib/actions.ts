@@ -55,7 +55,7 @@ const icus: ICU[] = [
 let nextId = 4;
 let nextHallId = 4;
 let nextBedId = 8;
-let managePassword = 'me';
+let managePassword = 'Saja';
 
 export async function checkManagePassword(password: string) {
     return { success: password === managePassword };
@@ -102,7 +102,6 @@ export async function addICU(prevState: any, formData: FormData) {
     name,
     peakPassword,
     editPassword,
-    managementPassword: 'me',
     halls: [],
   };
 

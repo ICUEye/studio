@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback, useRef, ReactNode } from 'react';
@@ -16,7 +17,6 @@ import { usePathname } from 'next/navigation';
 
 export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { icuId: string, onDialogClose?: () => void, children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [icu, setIcu] = useState<ICU | null>(null);
@@ -60,7 +60,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     setIsOpen(open);
     if (!open) {
         setIsAuthenticated(false);
-        setPassword('');
         setError('');
         if (onDialogClose) {
             onDialogClose();
@@ -68,19 +67,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     }
   };
   
-  const handleAccess = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    const fetchedIcu = await getICUById(icuId);
-    setLoading(false);
-    if (fetchedIcu && password === fetchedIcu.managementPassword) {
-      setError('');
-      setPassword('');
-      setIsAuthenticated(true);
-    } else {
-      setError('Incorrect password.');
-    }
-  };
 
   const defaultActiveHalls = icu?.halls?.map(hall => hall.id) || [];
 
@@ -250,19 +236,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                 <DialogHeader>
                     <DialogTitle>Enter Password</DialogTitle>
                 </DialogHeader>
-                <form onSubmit={handleAccess} className="space-y-4">
-                    <Input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Password"
-                    autoFocus
-                    />
-                    {error && <p className="text-sm text-destructive">{error}</p>}
-                    <Button type="submit" className="w-full" disabled={loading}>
-                        {loading ? 'Verifying...' : 'Access'}
-                    </Button>
-                </form>
             </>
         ) : loading ? (
             <p>Loading...</p>

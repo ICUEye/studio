@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -22,7 +23,7 @@ export default function LoginPage() {
     setError('');
     const { success } = await checkManagePassword(password);
     if (success) {
-      router.push('/icus/edit');
+      router.push(`/icus/edit?password=${encodeURIComponent(password)}`);
     } else {
       setError('Incorrect password. Please try again.');
       setLoading(false);
@@ -36,13 +37,13 @@ export default function LoginPage() {
             <div className="mx-auto bg-primary/10 rounded-full p-4 w-fit mb-4">
                 <Lock className="text-primary h-10 w-10" />
             </div>
-            <CardTitle className="text-3xl font-headline">Management Access</CardTitle>
-            <CardDescription>Enter the Master Password to manage ICUs.</CardDescription>
+            <CardTitle className="text-3xl font-headline">Admin Access</CardTitle>
+            <CardDescription>Enter the Admin Password to manage ICUs.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleAccess} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="password">Master Password</Label>
+              <Label htmlFor="password">Admin Password</Label>
               <Input
                 id="password"
                 type="password"

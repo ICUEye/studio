@@ -1,23 +1,30 @@
 
+
 'use client';
 
-import { getICUById } from '@/lib/actions';
-import { notFound, useRouter } from 'next/navigation';
+import { getICUById, checkManagePassword } from '@/lib/actions';
+import { notFound, useRouter, useSearchParams } from 'next/navigation';
 import { HallsBedsManagementDialog } from '../_components/halls-beds-management-dialog';
 import { useEffect, useState } from 'react';
 import type { ICU } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export default function ICUManagerPage({ params }: { params: { id: string } }) {
   const [icu, setIcu] = useState<ICU | null>(null);
   const [loading, setLoading] = useState(true);
+  const [password, setPassword] = useState('');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [error, setError] = useState('');
+  
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { id } = params;
 
   useEffect(() => {
-    if (!id) return;
     async function fetchIcu() {
+      if (!id) return;
       const fetchedIcu = await getICUById(id);
       if (!fetchedIcu) {
         notFound();
@@ -28,6 +35,29 @@ export default function ICUManagerPage({ params }: { params: { id: string } }) {
     fetchIcu();
   }, [id]);
 
+  useEffect(() => {
+    const preAuthPassword = searchParams.get('password');
+    if(preAuthPassword){
+      checkPassword(preAuthPassword);
+    }
+  }, [searchParams]);
+
+  const checkPassword = async (pass: string) => {
+    const { success } = await checkManagePassword(pass);
+    if(success) {
+      setIsAuthenticated(true);
+      setError('');
+    } else {
+      setError('Incorrect Admin password.');
+      setIsAuthenticated(false);
+    }
+    return success;
+  }
+
+  const handleAccess = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await checkPassword(password);
+  }
 
   if (loading) {
     return (
@@ -40,6 +70,34 @@ export default function ICUManagerPage({ params }: { params: { id: string } }) {
 
   if (!icu) {
     return notFound();
+  }
+
+  if (!isAuthenticated) {
+     return (
+        <div className="container mx-auto flex items-center justify-center py-12">
+           <div className="w-full max-w-md">
+            <form onSubmit={handleAccess} className="space-y-4 border p-8 rounded-lg shadow-lg">
+                <h2 className="text-2xl font-bold text-center">Admin Access Required</h2>
+                <p className="text-muted-foreground text-center">Enter the Admin password to manage this ICU.</p>
+                <div className="space-y-2">
+                    <Label htmlFor="password">Admin Password</Label>
+                    <Input
+                        id="password"
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        autoFocus
+                    />
+                </div>
+                {error && <p className="text-sm text-destructive">{error}</p>}
+                <Button type="submit" className="w-full">
+                Access Manager
+                </Button>
+            </form>
+           </div>
+        </div>
+     )
   }
 
   return (
