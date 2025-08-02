@@ -324,7 +324,7 @@ export function PatientDetailsDialog({
                     </div>
                     <div className="grow space-y-2">
                         <Label htmlFor="anticoagulant">Anticoagulant</Label>
-                        <Input id="anticoagulant" value={patient.anticoagulant || ''} onChange={(e) => handleChange('anticoagulant', e.target.value)} />
+                        <Input id="anticoagulant" value={patient.anticoagulant || ''} onChange={(e) => handleChange('anticoagulant', e.target.value)} className="max-w-48" />
                     </div>
                      <div className="grow space-y-2">
                         <Label htmlFor="icu-fellow">ICU Fellow</Label>
