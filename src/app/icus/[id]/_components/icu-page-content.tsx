@@ -225,7 +225,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         )}
                         <CardHeader className={cn('flex flex-col gap-2', bed.status && 'pl-10')}>
                            {bed.patient && (bed.patient.sofaScore || bed.patient.apacheScore) && (
-                                <div className="absolute top-2 right-2 h-16 w-16 flex flex-col items-center justify-center text-xs font-semibold border-2 border-primary rounded-full">
+                                <div className="absolute top-2 right-2 text-xs font-semibold p-1 bg-card/70 rounded-md">
                                     {bed.patient.sofaScore && <div>SOFA: <span className="font-bold">{bed.patient.sofaScore}</span></div>}
                                     {bed.patient.apacheScore && <div>APACHE II: <span className="font-bold">{bed.patient.apacheScore}</span></div>}
                                 </div>
