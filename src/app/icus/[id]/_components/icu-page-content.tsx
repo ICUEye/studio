@@ -285,11 +285,16 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             </Card>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">SOFA &gt; 9 / APACHE &gt; 24</CardTitle>
+                    <CardTitle className="text-sm font-medium">High Risk Patients</CardTitle>
                     <AlertTriangle className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{highSofaScore} / {highApacheScore}</div>
+                    <div className="text-base font-bold">
+                        SOFA &gt; 9: <span className="text-red-600">{highSofaScore}</span>
+                    </div>
+                    <div className="text-base font-bold">
+                        APACHE &gt; 24: <span className="text-red-600">{highApacheScore}</span>
+                    </div>
                 </CardContent>
             </Card>
             <Card>
@@ -508,4 +513,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     
 
     
+
 
