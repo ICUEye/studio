@@ -72,7 +72,9 @@ function HeaderActions() {
     const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)/);
     const icuId = icuIdMatch ? icuIdMatch[1] : null;
 
+    const isIcusPage = pathname === '/icus';
     const isIcusEditPage = pathname === '/icus/edit';
+    const isIcuManagerPage = /^\/icus\/[a-zA-Z0-9]+\/edit$/.test(pathname);
     const accessLevel = searchParams.get('accessLevel');
     const isIcuPage = !!(icuId && accessLevel);
 
@@ -144,7 +146,7 @@ function HeaderActions() {
         }
     };
     
-    if (isIcusEditPage) {
+    if (isIcusEditPage || isIcuManagerPage) {
         return (
             <Button variant="ghost" size="icon" onClick={() => router.back()}>
                 <ArrowLeft />
@@ -218,8 +220,8 @@ function HeaderActions() {
                 </TooltipProvider>
                 <IconMeaningDialog />
                 {accessLevel === 'edit' && icuId && (
-                    <HallsBedsManagementDialog icuId={icuId}>
-                        <TooltipProvider>
+                    <HallsBedsManagementDialog icuId={icuId} onDialogClose={() => router.refresh()}>
+                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button variant="outline" size="icon">
@@ -243,7 +245,11 @@ function HeaderActions() {
         )
     }
 
-    return <ManageICUsButton />;
+    if (isIcusPage) {
+        return <ManageICUsButton />;
+    }
+
+    return null;
 }
 
 
@@ -253,6 +259,8 @@ export default function Header() {
   const pathname = usePathname();
   const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)/);
   const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
+  
+  const isIcusEditPage = pathname === '/icus/edit';
 
   useEffect(() => {
     setMounted(true);
@@ -277,7 +285,7 @@ export default function Header() {
                     ICU Eye
                 </h1>
             </Link>
-            {mounted && icu && (
+            {mounted && icu && !isIcusEditPage && (
                 <div className="flex items-center gap-2">
                 <span className="text-muted-foreground">/</span>
                 <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
@@ -285,7 +293,7 @@ export default function Header() {
             )}
         </div>
         <div className="flex items-center gap-4">
-            {mounted ? <HeaderActions /> : <div className="h-8 w-24 rounded-md bg-muted animate-pulse" />}
+            {mounted ? <HeaderActions /> : <div className="h-10 w-32 rounded-md bg-muted animate-pulse" />}
         </div>
       </div>
     </header>
