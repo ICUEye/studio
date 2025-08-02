@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Users, Bed as BedIcon, AlertTriangle, ShieldAlert, Thermometer, TrendingUp } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -151,6 +151,17 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   
   const filteredHalls = icu.halls?.filter(hall => hallFilter.includes(hall.id)) || [];
 
+  const allBeds = icu.halls?.flatMap(h => h.beds) || [];
+  const totalBeds = allBeds.length;
+  const occupiedBeds = allBeds.filter(b => !!b.patient).length;
+  const emptyBeds = allBeds.filter(b => !b.patient && !b.isBooked && !b.isUnavailable).length;
+  const unavailableBeds = allBeds.filter(b => b.isUnavailable).length;
+  const bookedBeds = allBeds.filter(b => b.isBooked).length;
+  const onVentilator = allBeds.filter(b => b.patient && Array.isArray(b.patient.oxygenationType) && b.patient.oxygenationType.includes('Ventilator')).length;
+  const isolationRequired = allBeds.filter(b => b.patient?.isolationRequired || b.status === 'Isolation').length;
+  const highSofaScore = allBeds.filter(b => b.patient && Number(b.patient.sofaScore) > 9).length;
+  const highApacheScore = allBeds.filter(b => b.patient && Number(b.patient.apacheScore) > 24).length;
+
   const searchedAndFilteredHalls = filteredHalls
     .map(hall => {
       
@@ -238,6 +249,53 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="space-y-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Occupied / Total</CardTitle>
+                    <Users className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{occupiedBeds} / {totalBeds}</div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Empty / Unavail. / Booked</CardTitle>
+                    <BedIcon className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{emptyBeds} / {unavailableBeds} / {bookedBeds}</div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">SOFA &gt; 9 / APACHE &gt; 24</CardTitle>
+                    <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{highSofaScore} / {highApacheScore}</div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">On Ventilator</CardTitle>
+                    <AirVent className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{onVentilator}</div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Isolation Required</CardTitle>
+                    <Biohazard className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{isolationRequired}</div>
+                </CardContent>
+            </Card>
+        </div>
         {!icu.halls || icu.halls.length === 0 ? (
           <Card>
             <CardHeader>
@@ -261,7 +319,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </AccordionTrigger>
                 </div>
                 <AccordionContent className="pt-4">
-                  <div className={cn("grid gap-2", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(200px,1fr))]")}>
+                  <div className={cn("grid gap-2", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(280px,1fr))]")}>
                     {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
