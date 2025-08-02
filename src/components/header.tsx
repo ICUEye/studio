@@ -134,7 +134,7 @@ function HeaderActions() {
                     <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="outline" size="icon" onClick={toggleCriticalFilter} data-active={showCriticalOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive h-9 w-9">
+                            <Button variant="outline" size="icon" onClick={toggleCriticalFilter} data-active={showCriticalOnly} className="h-9 w-9 data-[active=true]:border-destructive data-[active=true]:text-destructive">
                                 <AlertTriangle className="h-4 w-4" />
                             </Button>
                         </TooltipTrigger>
@@ -170,7 +170,7 @@ function HeaderActions() {
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="outline" size="icon" onClick={toggleViewMode} className="h-9 w-9">
+                            <Button variant="outline" size="icon" onClick={toggleViewMode} className="h-9 w-9 px-2">
                                 {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
                             </Button>
                         </TooltipTrigger>
@@ -186,7 +186,7 @@ function HeaderActions() {
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <Button asChild variant="outline" size="icon" className="h-9 w-9">
+                                <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
                                     <Link href={`/icus/${icuId}/edit`}>
                                         <Wrench className="h-4 w-4" />
                                     </Link>
@@ -198,7 +198,7 @@ function HeaderActions() {
                         </Tooltip>
                     </TooltipProvider>
                 )}
-                <Button asChild variant="ghost" size="icon" className="h-9 w-9">
+                <Button asChild variant="ghost" size="icon" className="h-9 w-9 px-2">
                     <Link href="/icus">
                         <LogOut />
                         <span className="sr-only">Logout</span>
