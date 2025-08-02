@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useCallback } from 'react';
 import type { ICU } from '@/lib/types';
 import { getICUs } from '@/lib/actions';
 import { AddICUForm } from './add-icu-form';
@@ -16,18 +16,23 @@ function ICUMasterList() {
     const [icus, setIcus] = useState<ICU[]>([]);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
+    const fetchIcus = useCallback(() => {
+        setLoading(true);
         getICUs().then(data => {
             setIcus(data);
             setLoading(false);
         });
     }, []);
+
+    useEffect(() => {
+        fetchIcus();
+    }, [fetchIcus]);
     
     if (loading) {
         return <div className="space-y-2"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>
     }
 
-    return <ICUList icus={icus} />
+    return <ICUList icus={icus} onIcuChange={fetchIcus} />
 }
 
 

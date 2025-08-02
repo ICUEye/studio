@@ -31,7 +31,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import React from 'react';
 
-export function ICUList({ icus }: { icus: ICU[] }) {
+export function ICUList({ icus, onIcuChange }: { icus: ICU[], onIcuChange: () => void }) {
     if (icus.length === 0) {
         return <p className="text-muted-foreground text-center py-4">No ICUs have been added yet.</p>
     }
@@ -39,13 +39,13 @@ export function ICUList({ icus }: { icus: ICU[] }) {
   return (
     <div className="flex flex-wrap gap-4">
       {icus.map((icu) => (
-        <ICUListItem key={icu.id} icu={icu} />
+        <ICUListItem key={icu.id} icu={icu} onIcuChange={onIcuChange} />
       ))}
     </div>
   );
 }
 
-function ICUListItem({ icu }: { icu: ICU }) {
+function ICUListItem({ icu, onIcuChange }: { icu: ICU, onIcuChange: () => void }) {
     const { toast } = useToast();
     const [isEditOpen, setIsEditOpen] = React.useState(false);
 
@@ -57,6 +57,8 @@ function ICUListItem({ icu }: { icu: ICU }) {
                 description: result.error,
                 variant: "destructive",
             });
+        } else {
+            onIcuChange();
         }
     }
 
@@ -64,6 +66,7 @@ function ICUListItem({ icu }: { icu: ICU }) {
         const result = await updateICU(formData);
         if (result?.success) {
             setIsEditOpen(false);
+            onIcuChange();
         } else {
              toast({
                 title: "Error",

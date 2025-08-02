@@ -113,8 +113,8 @@ export async function addICU(prevState: any, formData: FormData) {
   };
 
   icus.push(newICU);
-  revalidatePath('/icus/edit');
   revalidatePath('/icus');
+  revalidatePath(`/icus/${newICU.id}`);
   return { success: true };
 }
 
@@ -136,10 +136,8 @@ export async function updateICU(formData: FormData) {
   if (editPassword) icus[icuIndex].editPassword = editPassword;
   if (supervisorPassword) icus[icuIndex].supervisorPassword = supervisorPassword;
   
-  revalidatePath('/icus/edit');
   revalidatePath('/icus');
   revalidatePath(`/icus/${id}`);
-  revalidatePath(`/icus/${id}/edit`);
   return { success: true };
 }
 
@@ -151,8 +149,8 @@ export async function deleteICU(id: string) {
   }
 
   icus.splice(icuIndex, 1);
-  revalidatePath('/icus/edit');
   revalidatePath('/icus');
+  revalidatePath(`/icus/${id}`);
   return { success: true };
 }
 
