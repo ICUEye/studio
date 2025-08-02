@@ -234,7 +234,7 @@ export function PatientDetailsDialog({
   return (
     <>
         <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
             <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
             <DialogDescription>
@@ -242,7 +242,7 @@ export function PatientDetailsDialog({
             </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 py-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-4 py-4">
                     <div className="space-y-2">
                         <Label htmlFor="patient-name">Patient Name</Label>
                         <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
@@ -341,7 +341,7 @@ export function PatientDetailsDialog({
                         </div>
                     </div>
                     
-                    <div className="w-full flex flex-col md:flex-row gap-4 md:col-span-2 lg:col-span-3">
+                    <div className="w-full flex flex-col md:flex-row gap-4 lg:col-span-4">
                         <div className="flex-1 min-w-[200px] space-y-2">
                             <Label>Oxygenation Type</Label>
                              <div className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-md border p-4 h-fit">
@@ -395,7 +395,7 @@ export function PatientDetailsDialog({
                         </div>
                     </div>
                     
-                    <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 md:col-span-2 lg:col-span-3">
+                    <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 lg:col-span-4">
                          <div className="space-y-2">
                             <Label htmlFor="critical-values">Critical Values</Label>
                             <Textarea id="critical-values" value={patient.criticalValues || ''} onChange={(e) => handleChange('criticalValues', e.target.value)} className="min-h-[80px]" />
