@@ -76,6 +76,8 @@ function HeaderActions() {
     const isIcusPage = pathname === '/icus';
     const accessLevel = searchParams.get('accessLevel');
     const isIcuPage = !!(icuId && accessLevel);
+    const isIcusEditPage = pathname === '/icus/edit';
+    const isIcuManagerPage = /^\/icus\/[a-zA-Z0-9]+\/edit$/.test(pathname);
 
     const viewMode = searchParams.get('view') || 'detailed';
     const isMinimized = viewMode === 'compact';
@@ -239,6 +241,15 @@ function HeaderActions() {
         return <ManageICUsButton />;
     }
 
+    if (isIcusEditPage || isIcuManagerPage) {
+        return (
+            <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                <ArrowLeft />
+                <span className="sr-only">Back</span>
+            </Button>
+        );
+    }
+
     return null;
 }
 
@@ -246,14 +257,12 @@ function HeaderActions() {
 export default function Header() {
   const [icu, setIcu] = useState<ICU | null>(null);
   const pathname = usePathname();
-  const router = useRouter();
 
   const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)/);
   const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
   
   const isIcusEditPage = pathname === '/icus/edit';
   const isIcuManagerPage = /^\/icus\/[a-zA-Z0-9]+\/edit$/.test(pathname);
-  const isMobile = useIsMobile();
   const [mounted, setMounted] = React.useState(false);
 
   useEffect(() => {
@@ -305,12 +314,6 @@ export default function Header() {
                 <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
             </div>
             )}
-             {(isIcusEditPage || isIcuManagerPage) && (
-                <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                    <ArrowLeft />
-                    <span className="sr-only">Back</span>
-                </Button>
-            )}
         </div>
         <div className="flex items-center gap-4">
             <HeaderActions />
@@ -319,5 +322,3 @@ export default function Header() {
     </header>
   );
 }
-
-    
