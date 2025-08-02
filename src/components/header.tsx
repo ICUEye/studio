@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut, Edit, Info, Expand, Shrink, AlertTriangle, Search } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Edit, Info, Expand, Shrink, AlertTriangle, Search, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -212,7 +212,7 @@ export default function Header() {
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button variant="outline" size="icon">
-                                        <Edit className="h-4 w-4" />
+                                        <Settings className="h-4 w-4" />
                                         <span className="sr-only">Edit Halls & Beds</span>
                                     </Button>
                                 </TooltipTrigger>
@@ -238,5 +238,3 @@ export default function Header() {
     </header>
   );
 }
-
-    
