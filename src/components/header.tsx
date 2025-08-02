@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Eye } from 'lucide-react';
@@ -8,7 +9,8 @@ import { usePathname } from 'next/navigation';
 
 export default function Header() {
   const pathname = usePathname();
-  const isIcusPage = pathname === '/icus' || pathname === '/';
+  // Show manage button on the main ICUs page or on a specific ICU page
+  const isIcuRelatedPage = /^\/icus(\/.*)?$/.test(pathname) || pathname === '/';
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40 print:hidden">
@@ -22,7 +24,7 @@ export default function Header() {
             </Link>
         </div>
         <div className="flex items-center gap-4">
-            {isIcusPage && <ManageICUsButton />}
+            {isIcuRelatedPage && <ManageICUsButton />}
         </div>
       </div>
     </header>
