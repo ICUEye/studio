@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -113,7 +114,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   useEffect(() => {
     if (accessLevel === 'edit' && (!icu.halls || icu.halls.length === 0)) {
         const addInitialHall = async () => {
-            const result = await manageHallsAndBeds(icu.id, 'add-hall', { name: 'Hall A' });
+            const result = await manageHallsAndBeds(icu.id, 'add-hall', { name: 'Hall A', withBeds: true });
             if (result.success) {
                 await fetchICU();
             } else {

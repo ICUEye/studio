@@ -182,12 +182,21 @@ export async function manageHallsAndBeds(
     if (!icu.halls) icu.halls = [];
 
     switch(action) {
-        case 'add-hall':
-            const newHall: Hall = { id: `h${nextHallId++}`, name: payload.name, beds: [] };
+        case 'add-hall': {
+            const newHall: Hall = { 
+                id: `h${nextHallId++}`, 
+                name: payload.name, 
+                beds: [] 
+            };
+            if (payload.withBeds) {
+                newHall.beds.push({ id: `b${nextBedId++}`, name: '1', status: null });
+                newHall.beds.push({ id: `b${nextBedId++}`, name: '2', status: null });
+            }
             icu.halls.push(newHall);
             revalidatePath(`/icus/${icuId}`);
             revalidatePath(`/icus/${icuId}/edit`);
-            return { success: true };
+            return { success: true, hallId: newHall.id };
+        }
 
         case 'delete-hall':
             icu.halls = icu.halls.filter(h => h.id !== payload.hallId);
