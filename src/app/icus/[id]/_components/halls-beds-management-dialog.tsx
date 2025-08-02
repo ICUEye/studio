@@ -23,6 +23,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const [loading, setLoading] = useState(false);
   const [newHallName, setNewHallName] = useState('');
   const [isAddHallDialogOpen, setIsAddHallDialogOpen] = useState(false);
+  const [isRenameHallDialogOpen, setIsRenameHallDialogOpen] = useState(false);
   const [hallToRename, setHallToRename] = useState<Hall | null>(null);
   const [editingHallName, setEditingHallName] = useState('');
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
@@ -59,10 +60,10 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   }, [isAuthenticated, fetchICU]);
 
   useEffect(() => {
-    if (hallToRename && renameHallInputRef.current) {
+    if (isRenameHallDialogOpen && hallToRename && renameHallInputRef.current) {
         renameHallInputRef.current.focus();
     }
-  }, [hallToRename]);
+  }, [isRenameHallDialogOpen, hallToRename]);
 
   const handleOpenChange = (open: boolean) => {
     if (isManagerPage) return; // Prevent closing on manager page
@@ -108,6 +109,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
       const result = await handleAction('rename-hall', { hallId: hallToRename.id, newName: editingHallName.trim() });
       if(result.success) {
         setHallToRename(null);
+        setIsRenameHallDialogOpen(false);
       }
     }
   }
@@ -201,12 +203,28 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
-                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setHallToRename(hall); setEditingHallName(hall.name);}}>
+                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setHallToRename(hall); setEditingHallName(hall.name); setIsRenameHallDialogOpen(true); }}>
                                     <Edit className="h-4 w-4" />
                                 </Button>
-                                <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleAction('delete-hall', { hallId: hall.id }); }}>
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
+                                 <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete the <strong>{hall.name}</strong> hall and all its beds.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleAction('delete-hall', { hallId: hall.id })}>Delete</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
                             </div>
                         </div>
                         <AccordionContent className="space-y-4">
@@ -229,9 +247,27 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                                                     </Button>
                                                 </div>
                                             )}
-                                            <Button size="sm" variant="destructive" onClick={() => handleAction('delete-bed', { hallId: hall.id, bedId: bed.id })}>
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button size="sm" variant="destructive">
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This action cannot be undone. This will permanently delete <strong>{bed.name || `Bed ${bed.id}`}</strong>.
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => handleAction('delete-bed', { hallId: hall.id, bedId: bed.id })}>
+                                                            Delete
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
                                         </div>
                                         <div className="space-y-2">
                                             <Label htmlFor={`status-${bed.id}`}>Status</Label>
@@ -271,7 +307,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                 </form>
             </div>
         </div>
-        <Dialog open={!!hallToRename} onOpenChange={(open) => !open && setHallToRename(null)}>
+        <Dialog open={isRenameHallDialogOpen} onOpenChange={(open) => { setIsRenameHallDialogOpen(open); if (!open) setHallToRename(null); }}>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Rename Hall</DialogTitle>
@@ -288,8 +324,8 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                         />
                     </div>
                     <DialogFooter>
-                            <Button type="button" variant="outline" onClick={() => setHallToRename(null)}>Cancel</Button>
-                            <Button type="submit">Save Changes</Button>
+                        <Button type="button" variant="outline" onClick={() => { setIsRenameHallDialogOpen(false); setHallToRename(null); }}>Cancel</Button>
+                        <Button type="submit">Save Changes</Button>
                     </DialogFooter>
                 </form>
             </DialogContent>
@@ -333,5 +369,3 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     </Dialog>
   );
 }
-
-    
