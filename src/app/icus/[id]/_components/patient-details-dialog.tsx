@@ -25,7 +25,8 @@ import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { updatePatientDetails } from '@/lib/actions';
 import { ScoreCalculatorDialog } from './score-calculator-dialog';
-import { MultiSelect, Option } from '@/components/ui/multi-select';
+import { Option } from '@/components/ui/multi-select';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const oxygenationOptions: Option[] = [
     { label: 'Room Air', value: 'Room Air' },
@@ -170,6 +171,27 @@ export function PatientDetailsDialog({
     setPatient((prev) => (prev ? { ...prev, [field]: checked } : undefined!));
   };
 
+    const handleOxygenationChange = (optionValue: string) => {
+        const currentValues = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
+        let newValues: string[];
+
+        if (optionValue === 'Room Air') {
+            newValues = ['Room Air'];
+        } else {
+            if (currentValues.includes(optionValue)) {
+                newValues = currentValues.filter(v => v !== optionValue);
+            } else {
+                newValues = [...currentValues.filter(v => v !== 'Room Air'), optionValue];
+            }
+        }
+
+        if (newValues.length === 0) {
+            newValues = ['Room Air'];
+        }
+
+        handleChange('oxygenationType', newValues);
+    };
+
   const handleScoreCalculated = (scoreType: 'sofa' | 'apache', score: number) => {
     if (scoreType === 'sofa') {
         handleChange('sofaScore', score);
@@ -278,14 +300,23 @@ export function PatientDetailsDialog({
                             </div>
                         </div>
                         <div>
-                            <Label htmlFor="oxygenation">Oxygenation Type</Label>
-                            <MultiSelect 
-                                id="oxygenation"
-                                options={oxygenationOptions}
-                                selected={oxygenationTypeValue}
-                                onChange={(selected) => handleChange('oxygenationType', selected)}
-                                className="w-full"
-                            />
+                            <Label>Oxygenation Type</Label>
+                            <ScrollArea className="h-40 w-full rounded-md border p-4">
+                                <div className="space-y-2">
+                                    {oxygenationOptions.map(option => (
+                                        <div key={option.value} className="flex items-center space-x-2">
+                                            <Checkbox
+                                                id={`oxygenation-${option.value}`}
+                                                checked={oxygenationTypeValue.includes(option.value)}
+                                                onCheckedChange={() => handleOxygenationChange(option.value)}
+                                            />
+                                            <Label htmlFor={`oxygenation-${option.value}`} className="font-normal">
+                                                {option.label}
+                                            </Label>
+                                        </div>
+                                    ))}
+                                </div>
+                            </ScrollArea>
                         </div>
                         <div>
                             <Label htmlFor="vasopressors">Vasopressors</Label>
@@ -351,5 +382,7 @@ export function PatientDetailsDialog({
     </>
   );
 }
+
+    
 
     
