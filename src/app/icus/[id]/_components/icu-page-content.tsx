@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Users, Bed as BedIcon, AlertTriangle, ShieldAlert, Thermometer, TrendingUp } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Users, Bed as BedIcon, AlertTriangle, ShieldAlert, Thermometer, TrendingUp, CheckCircle, XCircle } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -261,14 +261,14 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             </Card>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Bed Status</CardTitle>
+                    <div/>
                     <BedIcon className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-xl font-bold">
-                        <div>Empty: {emptyBeds}</div>
-                        <div>Unavail: {unavailableBeds}</div>
-                        <div>Booked: {bookedBeds}</div>
+                    <div className="text-xl font-bold space-y-1">
+                        <div className="flex items-center gap-2"><CheckCircle className="h-5 w-5 text-green-500"/>{emptyBeds} Empty Beds</div>
+                        <div className="flex items-center gap-2"><XCircle className="h-5 w-5 text-red-500"/>{unavailableBeds} Unavailable Beds</div>
+                        <div className="flex items-center gap-2"><Bookmark className="h-5 w-5 text-blue-500"/>{bookedBeds} Booked Beds</div>
                     </div>
                 </CardContent>
             </Card>
