@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Plus, Trash2, Edit, Save, X, ClipboardX } from 'lucide-react';
+import { Plus, Trash2, Edit, Save, X, ClipboardX, ArrowUp, ArrowDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePathname } from 'next/navigation';
@@ -76,7 +76,10 @@ function RenameHallDialog({ hall, onRenameHall, children }: { hall: Hall, onRena
         if (isOpen) {
             setEditingHallName(hall.name);
             // The timeout ensures the input is rendered before we try to focus it
-            setTimeout(() => inputRef.current?.focus(), 0);
+            setTimeout(() => {
+                inputRef.current?.focus();
+                inputRef.current?.select();
+            }, 100);
         }
     }, [isOpen, hall.name]);
 
@@ -177,7 +180,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
 
   const defaultActiveHalls = icu?.halls?.map(hall => hall.id) || [];
 
-  const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall', payload: any): Promise<boolean> => {
+  const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any): Promise<boolean> => {
     setLoading(true);
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
@@ -210,6 +213,20 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     handleAction('update-bed-status', { hallId, bedId, status });
   }
 
+  const handleReorderHall = (hallId: string, direction: 'up' | 'down') => {
+    if (!icu || !icu.halls) return;
+    const hallIndex = icu.halls.findIndex(h => h.id === hallId);
+    if (hallIndex === -1) return;
+
+    const newHalls = [...icu.halls];
+    const [movedHall] = newHalls.splice(hallIndex, 1);
+    const newIndex = direction === 'up' ? hallIndex - 1 : hallIndex + 1;
+    newHalls.splice(newIndex, 0, movedHall);
+
+    const hallIds = newHalls.map(h => h.id);
+    handleAction('reorder-halls', { hallIds });
+  };
+
   const handlePasswordUpdate = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -233,13 +250,19 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
             <AddHallDialog onAddHall={handleAddHall} />
 
             <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
-                {icu?.halls?.map((hall) => (
+                {icu?.halls?.map((hall, index) => (
                     <AccordionItem value={hall.id} key={hall.id}>
                         <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-4">
                             <span>{hall.name}</span>
                         </AccordionTrigger>
                         <div className="flex justify-between items-center py-4 -mt-16 pr-4">
                             <div className="flex items-center gap-2 ml-auto">
+                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleReorderHall(hall.id, 'up')} disabled={index === 0}>
+                                    <ArrowUp className="h-4 w-4" />
+                                </Button>
+                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleReorderHall(hall.id, 'down')} disabled={index === (icu?.halls?.length ?? 0) - 1}>
+                                    <ArrowDown className="h-4 w-4" />
+                                </Button>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
                                         <Button size="icon" variant="outline" className="h-8 w-8">

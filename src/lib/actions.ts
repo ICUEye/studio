@@ -174,7 +174,7 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
 
 export async function manageHallsAndBeds(
   icuId: string, 
-  action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'update-bed-extra-status' | 'discharge-all-beds-in-hall', 
+  action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'update-bed-extra-status' | 'discharge-all-beds-in-hall' | 'reorder-halls', 
   payload: any
 ) {
     const icu = icus.find(i => i.id === icuId);
@@ -281,6 +281,25 @@ export async function manageHallsAndBeds(
                 return { success: true };
             }
             return { error: 'Hall not found.' };
+        }
+
+        case 'reorder-halls': {
+            const { hallIds } = payload;
+            if (!Array.isArray(hallIds)) {
+                return { error: 'Invalid hall IDs provided.' };
+            }
+            const originalHalls = icu.halls;
+            const reorderedHalls = hallIds.map(id => originalHalls.find(h => h.id === id)).filter(Boolean) as Hall[];
+
+            if (reorderedHalls.length !== originalHalls.length) {
+                return { error: 'Mismatch in hall IDs.' };
+            }
+            
+            icu.halls = reorderedHalls;
+
+            revalidatePath(`/icus/${icuId}`);
+            revalidatePath(`/icus/${icuId}/edit`);
+            return { success: true };
         }
     }
     
