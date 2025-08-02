@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -71,6 +71,7 @@ export default function Header() {
   const searchParams = useSearchParams();
 
   const [icu, setIcu] = useState<ICU | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const isEditPage = pathname.startsWith('/icus/edit');
   const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)$/);
@@ -87,12 +88,14 @@ export default function Header() {
 
   useEffect(() => {
     async function fetchICU() {
+      setIsLoading(true);
       if (icuId) {
         const fetchedIcu = await getICUById(icuId);
         setIcu(fetchedIcu || null);
       } else {
         setIcu(null);
       }
+      setIsLoading(false);
     }
     fetchICU();
   }, [icuId]);
@@ -160,7 +163,7 @@ export default function Header() {
                     ICU Eye
                 </h1>
             </Link>
-             {isIcuPage && icu && (
+             {isIcuPage && icu && !isLoading && (
                 <>
                     <span className="text-muted-foreground">/</span>
                     <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
@@ -173,7 +176,7 @@ export default function Header() {
                 <ArrowLeft />
                 <span className="sr-only">Back</span>
             </Button>
-            ) : isIcuPage ? (
+            ) : isIcuPage && !isLoading ? (
             <div className="flex items-center gap-2">
                  <div className="relative w-full max-w-xs">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -236,15 +239,14 @@ export default function Header() {
                     </Tooltip>
                 </TooltipProvider>
                 <IconMeaningDialog />
-                {accessLevel === 'edit' && icuId && (
+                 {accessLevel === 'edit' && icuId && (
                   <HallsBedsManagementDialog icuId={icuId}>
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                           <Button variant="outline" size="icon">
+                          <Button variant="outline" size="icon">
                              <Edit className="h-4 w-4" />
-                             <span className="sr-only">Edit Halls & Beds</span>
-                           </Button>
+                          </Button>
                         </TooltipTrigger>
                         <TooltipContent>
                           <p>Edit Halls &amp; Beds</p>
@@ -260,9 +262,9 @@ export default function Header() {
                     </Link>
                 </Button>
             </div>
-            ) : (
+            ) : !isIcuPage ? (
                 <ManageICUsButton />
-            )}
+            ) : null}
         </div>
       </div>
     </header>
