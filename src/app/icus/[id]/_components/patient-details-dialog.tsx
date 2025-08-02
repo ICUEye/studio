@@ -234,7 +234,7 @@ export function PatientDetailsDialog({
   return (
     <>
         <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
             <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
             <DialogDescription>
@@ -248,7 +248,7 @@ export function PatientDetailsDialog({
                             <Label htmlFor="patient-name">Patient Name</Label>
                             <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
                         </div>
-                        <div className="space-y-2 w-48">
+                        <div className="space-y-2 w-32">
                             <Label htmlFor="patient-id">Patient ID</Label>
                             <Input 
                                 id="patient-id" 
@@ -267,7 +267,7 @@ export function PatientDetailsDialog({
                             <Label htmlFor="age">Age</Label>
                             <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required />
                         </div>
-                        <div className="space-y-2 w-32">
+                        <div className="space-y-2 w-28">
                             <Label htmlFor="gender">Gender</Label>
                             <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required>
                                 <SelectTrigger id="gender">
@@ -280,7 +280,7 @@ export function PatientDetailsDialog({
                             </Select>
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="flex flex-row gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="admission-date">Admission Date</Label>
                             <Popover>
@@ -301,7 +301,6 @@ export function PatientDetailsDialog({
                                 </PopoverContent>
                             </Popover>
                         </div>
-                    
                         <div className="space-y-2">
                             <Label htmlFor="sofa-score">SOFA Score</Label>
                             <div className="flex items-center gap-2">
@@ -316,6 +315,8 @@ export function PatientDetailsDialog({
                                 <Button type="button" variant="outline" size="icon" onClick={() => setCalculatorType('apache')}><Calculator className="h-4 w-4" /></Button>
                             </div>
                         </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="vasopressors">Vasopressors</Label>
                             <Input id="vasopressors" value={patient.vasopressors || ''} onChange={(e) => handleChange('vasopressors', e.target.value)} />
