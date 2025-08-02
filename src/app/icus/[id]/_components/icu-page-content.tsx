@@ -30,6 +30,17 @@ const NoAnticoagulantIcon = () => (
     </div>
 )
 
+const NoVasopressorsIcon = () => (
+    <div className="relative">
+        <Syringe className="h-5 w-5" />
+        <div className="absolute inset-0 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-destructive-foreground">
+                <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+        </div>
+    </div>
+);
+
 
 const PatientStatusIcons = ({ patient }: { patient: Patient }) => {
     const [needsUpdate, setNeedsUpdate] = useState(false);
@@ -56,7 +67,7 @@ const PatientStatusIcons = ({ patient }: { patient: Patient }) => {
     }, [patient]);
     
     const icons = [
-        { condition: patient.vasopressors, icon: Syringe, tooltip: 'On Vasopressors', color: 'text-orange-500' },
+        { condition: !patient.vasopressors, icon: NoVasopressorsIcon, tooltip: 'Not on Vasopressors', color: 'text-orange-500' },
         { condition: !patient.anticoagulant, icon: NoAnticoagulantIcon, tooltip: 'Not on Anticoagulant', color: 'text-blue-500' },
         { condition: !patient.feeding, icon: UtensilsCrossed, tooltip: 'Not on Feeding', color: 'text-indigo-500' },
         { condition: patient.isolationRequired, icon: Biohazard, tooltip: 'Isolation Required', color: 'text-yellow-500' },
@@ -312,3 +323,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
+
+    
