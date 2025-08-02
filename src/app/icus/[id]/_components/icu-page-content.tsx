@@ -255,8 +255,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     <CardTitle className="text-sm font-medium">Occupied / Total</CardTitle>
                     <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{occupiedBeds} / {totalBeds}</div>
+                <CardContent className="flex justify-center">
+                    <div className="text-3xl font-bold">{occupiedBeds} / {totalBeds}</div>
                 </CardContent>
             </Card>
             <Card>
@@ -520,4 +520,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
 
     
+
 
