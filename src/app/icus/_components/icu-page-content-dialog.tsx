@@ -21,6 +21,7 @@ import { HelpDialog } from '@/app/icus/[id]/_components/help-dialog';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogClose, DialogContent as SearchDialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle as SearchDialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import Link from 'next/link';
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
     const [needsUpdate, setNeedsUpdate] = useState(false);
@@ -471,7 +472,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
-                                    <Link href={`/print/${icuId}`} target="_blank">
+                                    <Link href={`/print/${icu.id}`} target="_blank">
                                         <FileText className="h-4 w-4" />
                                     </Link>
                                 </Button>
@@ -487,7 +488,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     <div className="h-9 w-9">
                         <HelpDialog />
                     </div>
-                     {accessLevel === 'edit' && icuId && (
+                     {accessLevel === 'edit' && icu.id && (
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>

@@ -17,8 +17,8 @@ const icus: ICU[] = [
             id: 'h1', 
             name: 'Hall A', 
             beds: [
-                { id: 'b1', name: '1', patient: { id: '1234567890', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', lastUpdated: '2024-07-20T10:00:00Z', gender: 'Male', vasopressors: 'Norepinephrine', anticoagulant: '', isolationRequired: true, canBeTransferred: false, feeding: 'NG Tube' }, status: 'Isolation' },
-                { id: 'b2', name: '2', patient: { id: '2345678901', name: 'Jane Smith', age: 48, admissionDate: '2024-07-10T15:30:00Z', lastUpdated: '2024-07-24T10:00:00Z', gender: 'Female', oxygenationType: ['Ventilator'], canBeTransferred: true, feeding: 'IV' }, status: 'CPR' },
+                { id: 'b1', name: '1', patient: { id: '1234567890', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', lastUpdated: '2024-07-20T10:00:00Z', gender: 'Male', vasopressors: 'Norepinephrine', anticoagulant: '', isolationRequired: true, canBeTransferred: false, feeding: 'NG Tube', sofaScore: 12, apacheScore: 28, diagnosis: 'Pneumonia' }, status: 'Isolation' },
+                { id: 'b2', name: '2', patient: { id: '2345678901', name: 'Jane Smith', age: 48, admissionDate: '2024-07-10T15:30:00Z', lastUpdated: '2024-07-24T10:00:00Z', gender: 'Female', oxygenationType: ['Ventilator'], canBeTransferred: true, feeding: 'IV', sofaScore: 8, apacheScore: 22, diagnosis: 'Sepsis', intubationDate: '2024-07-11T00:00:00Z' }, status: 'CPR' },
                 { id: 'b3', name: '3', status: null, isBooked: false, isUnavailable: true }
             ] 
         },
@@ -26,7 +26,7 @@ const icus: ICU[] = [
             id: 'h2',
             name: 'Hall B',
             beds: [
-                { id: 'b4', name: '1', patient: { id: '3456789012', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', lastUpdated: '2024-07-21T08:00:00Z', gender: 'Male', feeding: 'Oral' }, status: null },
+                { id: 'b4', name: '1', patient: { id: '3456789012', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', lastUpdated: '2024-07-21T08:00:00Z', gender: 'Male', feeding: 'Oral', sofaScore: 5, apacheScore: 18, diagnosis: 'Myocardial Infarction' }, status: null },
                 { id: 'b5', name: '2', status: null, isBooked: true, isUnavailable: false }
             ]
         }
@@ -43,7 +43,7 @@ const icus: ICU[] = [
         id: 'h3',
         name: 'Heart Hall',
         beds: [
-          { id: 'b6', name: '1', patient: { id: '4567890123', name: 'Emily White', age: 55, admissionDate: '2024-07-23T12:00:00Z', lastUpdated: '2024-07-23T12:00:00Z', gender: 'Female', feeding: '' }, status: null },
+          { id: 'b6', name: '1', patient: { id: '4567890123', name: 'Emily White', age: 55, admissionDate: '2024-07-23T12:00:00Z', lastUpdated: '2024-07-23T12:00:00Z', gender: 'Female', feeding: '', sofaScore: 9, apacheScore: 25, diagnosis: 'Heart Failure' }, status: null },
           { id: 'b7', name: '2', status: null }
         ]
       }
@@ -164,7 +164,7 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
     bed.isBooked = false; // When patient is added, it's no longer booked
     bed.isUnavailable = false; // Or unavailable
 
-    revalidatePath('/icus');
+    revalidatePath('/icus', 'layout');
 
     return { success: true };
 }
@@ -190,20 +190,20 @@ export async function manageHallsAndBeds(
                 newHall.beds.push({ id: `b${nextBedId++}`, name: '2', status: null });
             }
             icu.halls.push(newHall);
-            revalidatePath('/icus');
+            revalidatePath('/icus', 'layout');
             return { success: true, hallId: newHall.id };
         }
 
         case 'delete-hall':
             icu.halls = icu.halls.filter(h => h.id !== payload.hallId);
-            revalidatePath('/icus');
+            revalidatePath('/icus', 'layout');
             return { success: true };
 
         case 'rename-hall':
             const hallToRename = icu.halls.find(h => h.id === payload.hallId);
             if (hallToRename) {
                 hallToRename.name = payload.newName;
-                revalidatePath('/icus');
+                revalidatePath('/icus', 'layout');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -213,7 +213,7 @@ export async function manageHallsAndBeds(
             if (hallForNewBed) {
                 const newBed: Bed = { id: `b${nextBedId++}`, name: payload.name || `${hallForNewBed.beds.length + 1}`, status: null };
                 hallForNewBed.beds.push(newBed);
-                revalidatePath('/icus');
+                revalidatePath('/icus', 'layout');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -222,7 +222,7 @@ export async function manageHallsAndBeds(
              const hallForBedDeletion = icu.halls.find(h => h.id === payload.hallId);
              if (hallForBedDeletion) {
                 hallForBedDeletion.beds = hallForBedDeletion.beds.filter(b => b.id !== payload.bedId);
-                revalidatePath('/icus');
+                revalidatePath('/icus', 'layout');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -233,7 +233,7 @@ export async function manageHallsAndBeds(
                 const bedToUpdate = hallForBedStatus.beds.find(b => b.id === payload.bedId);
                 if (bedToUpdate) {
                     bedToUpdate.status = payload.status;
-                    revalidatePath('/icus');
+                    revalidatePath('/icus', 'layout');
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -246,7 +246,7 @@ export async function manageHallsAndBeds(
                 const bedToRename = hallToFind.beds.find(b => b.id === payload.bedId);
                 if (bedToRename) {
                     bedToRename.name = payload.newName;
-                    revalidatePath('/icus');
+                    revalidatePath('/icus', 'layout');
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -261,7 +261,7 @@ export async function manageHallsAndBeds(
                 if (bed) {
                     if(isBooked !== undefined) bed.isBooked = isBooked;
                     if(isUnavailable !== undefined) bed.isUnavailable = isUnavailable;
-                    revalidatePath('/icus');
+                    revalidatePath('/icus', 'layout');
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -276,7 +276,7 @@ export async function manageHallsAndBeds(
                 hall.beds.forEach(bed => {
                     bed.patient = undefined;
                 });
-                revalidatePath('/icus');
+                revalidatePath('/icus', 'layout');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -296,10 +296,47 @@ export async function manageHallsAndBeds(
             
             icu.halls = reorderedHalls;
 
-            revalidatePath('/icus');
+            revalidatePath('/icus', 'layout');
             return { success: true };
         }
     }
     
     return { error: 'Invalid action.' };
+}
+
+export async function getSummary(icuId: string) {
+    const icu = await getICUById(icuId);
+    if (!icu) {
+        return null;
+    }
+    const summary = {
+        icuName: icu.name,
+        halls: icu.halls?.map(hall => ({
+            hallName: hall.name,
+            beds: hall.beds.map(bed => {
+                if (!bed.patient) {
+                    return {
+                        bedName: bed.name,
+                        status: 'Empty'
+                    };
+                }
+                const p = bed.patient;
+                return {
+                    bedName: bed.name,
+                    status: 'Occupied',
+                    patientName: p.name,
+                    patientId: p.id,
+                    age: p.age,
+                    gender: p.gender,
+                    admissionDate: p.admissionDate,
+                    diagnosis: p.diagnosis,
+                    sofaScore: p.sofaScore,
+                    apacheScore: p.apacheScore,
+                    plan: p.plan,
+                    oxygenation: Array.isArray(p.oxygenationType) ? p.oxygenationType.join(', ') : p.oxygenationType,
+                }
+            })
+        }))
+    }
+    return summary;
 }
