@@ -492,19 +492,21 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                         accessLevel === 'edit' ? (
                                             <>
                                             <p className="text-muted-foreground font-semibold mb-2">Empty Bed</p>
-                                            <div className="flex items-center space-x-2">
-                                                <Checkbox 
-                                                    id={`booked-${bed.id}`} 
-                                                    onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
-                                                />
-                                                <Label htmlFor={`booked-${bed.id}`}>Booked</Label>
-                                            </div>
-                                            <div className="flex items-center space-x-2">
-                                                <Checkbox 
-                                                    id={`unavailable-${bed.id}`}
-                                                    onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
-                                                />
-                                                <Label htmlFor={`unavailable-${bed.id}`}>Unavailable</Label>
+                                            <div className="flex flex-col items-start space-y-2">
+                                                <div className="flex items-center space-x-2">
+                                                    <Checkbox 
+                                                        id={`booked-${bed.id}`} 
+                                                        onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
+                                                    />
+                                                    <Label htmlFor={`booked-${bed.id}`}>Booked</Label>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <Checkbox 
+                                                        id={`unavailable-${bed.id}`}
+                                                        onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
+                                                    />
+                                                    <Label htmlFor={`unavailable-${bed.id}`}>Unavailable</Label>
+                                                </div>
                                             </div>
                                             </>
                                         ) : (
