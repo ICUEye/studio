@@ -101,11 +101,12 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
       }
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      setLoading(false);
     }
+    setLoading(false);
   };
 
-  const handleAddHall = () => {
+  const handleAddHall = (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (newHallName.trim()) {
       handleAction('add-hall', { name: newHallName.trim() });
       setNewHallName('');
@@ -149,10 +150,10 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
      <div className="space-y-6 py-4">
         <div className="space-y-4">
             <h3 className="font-semibold text-lg">Halls</h3>
-            <div className="flex gap-2">
+            <form onSubmit={handleAddHall} className="flex gap-2">
                 <Input ref={newHallInputRef} value={newHallName} onChange={(e) => setNewHallName(e.target.value)} placeholder="New hall name" />
-                <Button onClick={handleAddHall}><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
-            </div>
+                <Button type="submit"><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
+            </form>
 
             <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
                 {icu?.halls?.map((hall) => (
