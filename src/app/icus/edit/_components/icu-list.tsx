@@ -100,10 +100,6 @@ function ICUListItem({ icu }: { icu: ICU }) {
                         <Label htmlFor="editPassword">New Edit Password</Label>
                         <Input id="editPassword" name="editPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="managementPassword">New Management Password</Label>
-                        <Input id="managementPassword" name="managementPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
-                    </div>
                     <DialogFooter>
                         <DialogClose asChild>
                            <Button type="button" variant="secondary">Cancel</Button>

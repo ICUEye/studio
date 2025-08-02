@@ -117,7 +117,6 @@ export async function updateICU(formData: FormData) {
   const name = formData.get('name') as string;
   const peakPassword = formData.get('peakPassword') as string;
   const editPassword = formData.get('editPassword') as string;
-  const managementPassword = formData.get('managementPassword') as string;
 
   const icuIndex = icus.findIndex((icu) => icu.id === id);
 
@@ -128,7 +127,6 @@ export async function updateICU(formData: FormData) {
   if (name) icus[icuIndex].name = name;
   if (peakPassword) icus[icuIndex].peakPassword = peakPassword;
   if (editPassword) icus[icuIndex].editPassword = editPassword;
-  if (managementPassword) icus[icuIndex].managementPassword = managementPassword;
   
   revalidatePath('/icus/edit');
   revalidatePath('/icus');
