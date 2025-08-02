@@ -147,7 +147,7 @@ function HeaderActions() {
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <Button variant="outline" size="sm" onClick={toggleHighSofaFilter} data-active={showHighSofaOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
-                                <ShieldAlert className="h-4 w-4" /> SOFA &gt; 9
+                                SOFA &gt; 9
                             </Button>
                         </TooltipTrigger>
                         <TooltipContent>
@@ -159,7 +159,7 @@ function HeaderActions() {
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <Button variant="outline" size="sm" onClick={toggleHighApacheFilter} data-active={showHighApacheOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
-                                <ShieldAlert className="h-4 w-4" /> APACHE &gt; 24
+                                APACHE &gt; 24
                             </Button>
                         </TooltipTrigger>
                         <TooltipContent>
