@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Plus, Trash2, Edit, Save, X } from 'lucide-react';
+import { Plus, Trash2, Edit, Save, X, Settings } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -137,11 +137,11 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                 <TooltipTrigger asChild>
                     <Button variant="outline" size="icon">
                         <Edit className="h-4 w-4" />
-                        <span className="sr-only">Edit Halls & Beds</span>
+                        <span className="sr-only">Edit Halls &amp; Beds</span>
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>Edit Halls & Beds</p>
+                    <p>Edit Halls &amp; Beds</p>
                 </TooltipContent>
             </Tooltip>
         </TooltipProvider>
@@ -284,5 +284,3 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     </Dialog>
   );
 }
-
-    

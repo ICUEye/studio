@@ -186,7 +186,7 @@ export default function Header() {
                             variant={hallFilter.includes(hall.value) ? 'default' : 'ghost'}
                             size="sm"
                             onClick={() => handleHallFilterToggle(hall.value)}
-                            className="h-8 px-2"
+                            className={cn("h-8 px-2", hallFilter.includes(hall.value) && "bg-primary text-primary-foreground hover:bg-primary/90")}
                           >
                            {hall.label}
                          </Button>
@@ -219,21 +219,7 @@ export default function Header() {
                 </TooltipProvider>
                 <IconMeaningDialog />
                 {accessLevel === 'edit' && icuId && (
-                    <HallsBedsManagementDialog icuId={icuId}>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button variant="outline" size="icon">
-                                        <Edit className="h-4 w-4" />
-                                        <span className="sr-only">Edit Halls & Beds</span>
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Edit Halls &amp; Beds</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </HallsBedsManagementDialog>
+                    <HallsBedsManagementDialog icuId={icuId} />
                 )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
