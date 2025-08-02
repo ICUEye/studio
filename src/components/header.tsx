@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock, Wrench, Save, Printer } from 'lucide-react';
+import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock, Wrench, Save, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -203,7 +203,7 @@ function HeaderActions() {
                         <TooltipTrigger asChild>
                             <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
                                 <Link href={`/icus/${icuId}/print?${searchParams.toString()}`} target="_blank">
-                                    <Printer className="h-4 w-4" />
+                                    <FileText className="h-4 w-4" />
                                 </Link>
                             </Button>
                         </TooltipTrigger>
