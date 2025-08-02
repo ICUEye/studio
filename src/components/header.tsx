@@ -214,7 +214,7 @@ export default function Header() {
                  <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="outline" size="icon" onClick={toggleHighScoresFilter} data-active={showHighScoresOnly} className="data-[active=true]:border-blue-500 data-[active=true]:text-blue-500">
+                            <Button variant="outline" size="icon" onClick={toggleHighScoresFilter} data-active={showHighScoresOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
                                 <ShieldAlert className="h-4 w-4" />
                             </Button>
                         </TooltipTrigger>
