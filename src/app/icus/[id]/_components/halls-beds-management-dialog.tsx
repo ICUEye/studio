@@ -35,15 +35,23 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const isManagerPage = pathname.endsWith('/edit');
 
 
-  const fetchICU = useCallback(async () => {
+  const fetchICU = useCallback(async (focusHallId?: string, focusBedId?: string, isAddingHall?: boolean) => {
     setLoading(true);
     try {
       const fetchedIcu = await getICUById(icuId);
       setIcu(fetchedIcu || null);
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
+    } finally {
+        setLoading(false);
+        if (isAddingHall) {
+            setTimeout(() => newHallInputRef.current?.focus(), 0);
+        }
+        if (focusHallId) {
+            setEditingHallId(focusHallId);
+            setTimeout(() => renameHallInputRef.current?.focus(), 0);
+        }
     }
-    setLoading(false);
   }, [icuId, toast]);
 
   useEffect(() => {
@@ -83,11 +91,18 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     setLoading(true);
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
-      await fetchICU(); // Refetch ICU data to show the latest state
+      if (action === 'rename-hall') {
+          await fetchICU(payload.hallId);
+      } else if (action === 'add-hall') {
+        await fetchICU(undefined, undefined, true);
+      }
+      else {
+          await fetchICU();
+      }
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleAddHall = () => {
@@ -100,7 +115,6 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const handleRenameHall = (hallId: string) => {
     if (editingHallName.trim()) {
       handleAction('rename-hall', { hallId, newName: editingHallName.trim() });
-      setEditingHallId(null);
     }
   }
 
