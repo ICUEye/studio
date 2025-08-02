@@ -207,21 +207,7 @@ export default function Header() {
                 </TooltipProvider>
                 <IconMeaningDialog />
                 {accessLevel === 'edit' && icuId && (
-                     <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose}>
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button variant="outline" size="icon">
-                                        <Settings className="h-4 w-4" />
-                                        <span className="sr-only">Edit Halls & Beds</span>
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Edit Halls & Beds</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    </HallsBedsManagementDialog>
+                     <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose} />
                 )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
