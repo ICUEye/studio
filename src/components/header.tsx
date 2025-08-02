@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock, Wrench, Save, FileText } from 'lucide-react';
+import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock, Wrench, Save, FileText, X } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -14,7 +14,105 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/t
 import { cn } from '@/lib/utils';
 import { Input } from './ui/input';
 import { ManageICUsButton } from './manage-icus-button';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import { Label } from './ui/label';
 
+function SearchDialog() {
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+    const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
+    const [isOpen, setIsOpen] = useState(false);
+
+    useEffect(() => {
+        setSearchTerm(searchParams.get('search') || '');
+    }, [searchParams]);
+
+    const createQueryString = (name: string, value: string) => {
+        const params = new URLSearchParams(searchParams.toString())
+        if (value) {
+            params.set(name, value)
+        } else {
+            params.delete(name)
+        }
+        return params.toString()
+    }
+
+    const handleSearch = (e: React.FormEvent) => {
+        e.preventDefault();
+        router.replace(`${pathname}?${createQueryString('search', searchTerm)}`);
+        setIsOpen(false);
+    };
+
+    const clearSearch = () => {
+        setSearchTerm('');
+        router.replace(`${pathname}?${createQueryString('search', '')}`);
+        setIsOpen(false);
+    }
+    
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <DialogTrigger asChild>
+                            <Button variant="outline" size="icon" className="h-9 w-9 px-2">
+                                <Search className="h-4 w-4" />
+                            </Button>
+                        </DialogTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Search Patient</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                    <DialogTitle>Search Patient</DialogTitle>
+                    <DialogDescription>
+                        Enter a patient name or ID to search.
+                    </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleSearch}>
+                    <div className="grid flex-1 gap-2">
+                        <Label htmlFor="search-input" className="sr-only">
+                            Search
+                        </Label>
+                        <div className="relative">
+                             <Input
+                                id="search-input"
+                                placeholder="Patient name or ID..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                autoFocus
+                            />
+                            {searchTerm && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
+                                    onClick={() => setSearchTerm('')}
+                                >
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            )}
+                        </div>
+                    </div>
+                    <DialogFooter className="mt-4">
+                        <DialogClose asChild>
+                            <Button type="button" variant="outline">Cancel</Button>
+                        </DialogClose>
+                        {searchTerm && (
+                            <Button type="button" variant="secondary" onClick={clearSearch}>Clear Search</Button>
+                        )}
+                        <Button type="submit">Search</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 function HeaderActions() {
     const pathname = usePathname();
@@ -36,7 +134,6 @@ function HeaderActions() {
     const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
     const showHighSofaOnly = searchParams.get('showHighSofaOnly') === 'true';
     const showHighApacheOnly = searchParams.get('showHighApacheOnly') === 'true';
-    const searchTerm = searchParams.get('search') || '';
 
     const [icu, setIcu] = useState<ICU | null>(null);
     useEffect(() => {
@@ -78,9 +175,6 @@ function HeaderActions() {
         router.replace(`${pathname}?${createQueryString('showHighApacheOnly', !showHighApacheOnly ? 'true' : '')}`);
     }
 
-    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        router.replace(`${pathname}?${createQueryString('search', e.target.value)}`);
-    }
 
     const hallFilterParams = searchParams.get('halls');
     
@@ -161,15 +255,7 @@ function HeaderActions() {
                     </Button>
                 </div>
                 <div className="flex items-center gap-2 flex-nowrap justify-end w-full overflow-x-auto">
-                    <div className="relative flex-grow max-w-[40rem]">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            placeholder="Search by patient name or ID..."
-                            value={searchTerm}
-                            onChange={handleSearchChange}
-                            className="pl-10 h-9"
-                        />
-                    </div>
+                    <SearchDialog />
                     {icu && icu.halls && icu.halls.length > 1 && (
                         <div className="flex items-center gap-1 rounded-md border bg-muted p-0.5">
                             {hallOptions.map(hall => (
