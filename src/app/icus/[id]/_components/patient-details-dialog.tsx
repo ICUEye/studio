@@ -47,8 +47,8 @@ const getInitialPatientState = (patient?: Patient): Patient => {
         admissionDate: new Date().toISOString(),
         gender: undefined,
         criticalValues: '',
-        sofaScore: '',
-        apacheScore: '',
+        sofaScore: 0,
+        apacheScore: 0,
         isolationRequired: false,
         canBeTransferred: false,
         vasopressors: '',
@@ -476,3 +476,5 @@ export function PatientDetailsDialog({
     </>
   );
 }
+
+    
