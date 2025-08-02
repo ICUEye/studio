@@ -30,10 +30,14 @@ const getApacheScoreColor = (score: number | string | undefined | null): string 
 const PatientRow = ({ bed }: { bed: Bed }) => {
     const patient = bed.patient;
     if (!patient) {
+        let statusText = 'Empty';
+        if (bed.isBooked) statusText = 'Booked';
+        if (bed.isUnavailable) statusText = 'Unavailable';
+
         return (
             <tr>
                 <td className="border p-2">{bed.name}</td>
-                <td className="border p-2 text-center" colSpan={10}>Empty</td>
+                <td className="border p-2 text-center" colSpan={10}>{statusText}</td>
             </tr>
         );
     }
@@ -95,6 +99,7 @@ export default function PrintICUPage() {
     const params = useParams();
     const id = params.id as string;
     const [icu, setIcu] = useState<ICU | null>(null);
+    const [isPrinting, setIsPrinting] = useState(false);
 
     useEffect(() => {
         if(id) {
@@ -106,6 +111,14 @@ export default function PrintICUPage() {
             });
         }
     }, [id]);
+
+    const handlePrint = () => {
+        setIsPrinting(true);
+        setTimeout(() => {
+            window.print();
+            setIsPrinting(false);
+        }, 100);
+    };
 
     if (!icu) {
         return <div>Loading...</div>;
@@ -124,14 +137,16 @@ export default function PrintICUPage() {
                 <p>No halls found for this ICU.</p>
             )}
 
-            <div className="mt-8 text-center print-hidden">
-                <button 
-                    onClick={() => window.print()}
-                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                >
-                    Summary
-                </button>
-            </div>
+            {!isPrinting && (
+                <div className="mt-8 text-center print-hidden">
+                    <button 
+                        onClick={handlePrint}
+                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                        Summary
+                    </button>
+                </div>
+            )}
         </div>
     );
 }
