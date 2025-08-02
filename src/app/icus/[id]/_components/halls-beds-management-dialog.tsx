@@ -34,7 +34,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const isManagerPage = pathname.endsWith('/edit');
 
 
-  const fetchICU = useCallback(async (options?: { focusOnRenameHallInputId?: string; dontChangeFocus?: boolean }) => {
+  const fetchICU = useCallback(async () => {
     setLoading(true);
     try {
       const fetchedIcu = await getICUById(icuId);
@@ -79,13 +79,11 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
 
   const defaultActiveHalls = icu?.halls?.map(hall => hall.id) || [];
 
-  const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall', payload: any, options?: { dontRefetch?: boolean }) => {
+  const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall', payload: any) => {
     setLoading(true);
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
-      if (!options?.dontRefetch) {
-        await fetchICU({ dontChangeFocus: true });
-      }
+      await fetchICU();
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
     }
@@ -96,9 +94,8 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const handleAddHall = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (newHallName.trim()) {
-      const result = await handleAction('add-hall', { name: newHallName.trim() }, { dontRefetch: true });
+      const result = await handleAction('add-hall', { name: newHallName.trim() });
       if (result.success) {
-        await fetchICU();
         setNewHallName('');
         setIsAddHallDialogOpen(false);
       }
@@ -108,9 +105,8 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const handleRenameHall = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (hallToRename && editingHallName.trim()) {
-      const result = await handleAction('rename-hall', { hallId: hallToRename.id, newName: editingHallName.trim() }, { dontRefetch: true });
+      const result = await handleAction('rename-hall', { hallId: hallToRename.id, newName: editingHallName.trim() });
       if(result.success) {
-        await fetchICU();
         setHallToRename(null);
       }
     }
@@ -337,5 +333,3 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     </Dialog>
   );
 }
-
-    
