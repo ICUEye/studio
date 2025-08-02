@@ -46,7 +46,7 @@ function ManageICUsButton() {
             <Lock className="text-primary h-8 w-8" />
           </div>
           <DialogTitle className="text-2xl font-headline mt-4">Management Access</DialogTitle>
-          <DialogDescription>Enter the password to manage ICUs.</DialogDescription>
+          <DialogDescription>Enter the Master Password to manage ICUs.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleAccess} className="space-y-4">
           <Input
