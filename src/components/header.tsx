@@ -242,7 +242,9 @@ function HeaderActions() {
             <div className="flex-1 justify-end flex">
                 <Button variant="outline" onClick={() => {
                     router.back();
-                    router.refresh();
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 200);
                 }}>
                     <Save className="mr-2 h-4 w-4" />
                     Save & Close

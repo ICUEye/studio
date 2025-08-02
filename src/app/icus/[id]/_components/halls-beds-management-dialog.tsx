@@ -48,7 +48,10 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
         }
         if (options?.focusOnRenameHallInputId) {
             setEditingHallId(options.focusOnRenameHallInputId);
-            setTimeout(() => renameHallInputRef.current?.focus(), 0);
+            setTimeout(() => {
+                const input = document.getElementById(`rename-hall-input-${options.focusOnRenameHallInputId}`);
+                if (input) (input as HTMLInputElement).focus();
+            }, 0);
         }
     }
   }, [icuId, toast]);
@@ -115,6 +118,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const handleRenameHall = (hallId: string) => {
     if (editingHallName.trim()) {
       handleAction('rename-hall', { hallId, newName: editingHallName.trim() });
+      setEditingHallId(null);
     }
   }
 
@@ -163,7 +167,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                         <div className="flex justify-between items-center py-4 -mt-16 pr-4">
                         {editingHallId === hall.id ? (
                             <div className="flex items-center gap-2 flex-grow ml-4">
-                                <Input ref={renameHallInputRef} value={editingHallName} onChange={e => setEditingHallName(e.target.value)} className="h-8"/>
+                                <Input id={`rename-hall-input-${hall.id}`} value={editingHallName} onChange={e => setEditingHallName(e.target.value)} className="h-8"/>
                                 <Button size="icon" className="h-8 w-8" onClick={() => handleRenameHall(hall.id)}><Save className="h-4 w-4"/></Button>
                                 <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingHallId(null)}><X className="h-4 w-4"/></Button>
                             </div>
@@ -300,5 +304,3 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     </Dialog>
   );
 }
-
-    
