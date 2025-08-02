@@ -5,8 +5,7 @@ import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Ed
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import React from 'react';
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input } from './ui/input';
 import { checkManagePassword, getICUById } from '@/lib/actions';
@@ -70,14 +69,13 @@ function HeaderActions() {
     const router = useRouter();
     const searchParams = useSearchParams();
 
-    const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)(\/edit)?$/);
-    const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
-    
-    const isIcuEditPage = pathname.endsWith('/edit') && icuId;
+    const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)/);
+    const icuId = icuIdMatch ? icuIdMatch[1] : null;
+
     const isIcusEditPage = pathname === '/icus/edit';
     const accessLevel = searchParams.get('accessLevel');
-    const isIcuPage = !!(icuId && accessLevel && !isIcuEditPage);
-    
+    const isIcuPage = !!(icuId && accessLevel);
+
     const viewMode = searchParams.get('view') || 'detailed';
     const isMinimized = viewMode === 'compact';
     const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
@@ -116,7 +114,7 @@ function HeaderActions() {
         router.replace(`${pathname}?${createQueryString('showCriticalOnly', !showCriticalOnly ? 'true' : '')}`);
     }
 
-    const toggleHighScoresFilter = () => {
+     const toggleHighScoresFilter = () => {
         router.replace(`${pathname}?${createQueryString('showHighScoresOnly', !showHighScoresOnly ? 'true' : '')}`);
     }
 
@@ -146,7 +144,7 @@ function HeaderActions() {
         }
     };
     
-    if (isIcusEditPage || isIcuEditPage) {
+    if (isIcusEditPage) {
         return (
             <Button variant="ghost" size="icon" onClick={() => router.back()}>
                 <ArrowLeft />
@@ -194,7 +192,7 @@ function HeaderActions() {
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
-                    <TooltipProvider>
+                <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <Button variant="outline" size="icon" onClick={toggleHighScoresFilter} data-active={showHighScoresOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
@@ -206,7 +204,7 @@ function HeaderActions() {
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
-                    <TooltipProvider>
+                <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <Button variant="outline" size="icon" onClick={toggleViewMode}>
@@ -219,14 +217,13 @@ function HeaderActions() {
                     </Tooltip>
                 </TooltipProvider>
                 <IconMeaningDialog />
-                    {accessLevel === 'edit' && icuId && (
+                {accessLevel === 'edit' && icuId && (
+                    <HallsBedsManagementDialog icuId={icuId}>
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <Button asChild variant="outline" size="icon">
-                                        <Link href={`/icus/${icuId}/edit`}>
-                                            <Edit className="h-4 w-4" />
-                                        </Link>
+                                    <Button variant="outline" size="icon">
+                                        <Edit className="h-4 w-4" />
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
@@ -234,8 +231,9 @@ function HeaderActions() {
                                 </TooltipContent>
                             </Tooltip>
                         </TooltipProvider>
-                    )}
-                    <Button asChild variant="ghost" size="icon">
+                    </HallsBedsManagementDialog>
+                )}
+                <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
                         <LogOut />
                         <span className="sr-only">Logout</span>
@@ -247,6 +245,7 @@ function HeaderActions() {
 
     return <ManageICUsButton />;
 }
+
 
 export default function Header() {
   const [mounted, setMounted] = useState(false);

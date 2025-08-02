@@ -204,7 +204,7 @@ export async function manageHallsAndBeds(
         case 'add-bed':
             const hallForNewBed = icu.halls.find(h => h.id === payload.hallId);
             if (hallForNewBed) {
-                const newBed: Bed = { id: `b${nextBedId++}`, name: payload.name || `${hallForNewBed.beds.length + 1}`, status: null };
+                const newBed: Bed = { id: `b${nextBedId++}`, name: payload.name || `Bed ${hallForNewBed.beds.length + 1}`, status: null };
                 hallForNewBed.beds.push(newBed);
                 revalidatePath(`/icus/${icuId}`);
                 revalidatePath(`/icus/${icuId}/edit`);
