@@ -177,7 +177,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <div className="flex justify-end mb-4">
+      <div className="flex justify-between items-center mb-4">
+        {accessLevel === 'edit' && <div />}
+        <h2 className="text-3xl font-bold tracking-tight text-center flex-grow">{icu.name}</h2>
         {accessLevel === 'edit' && <HallsBedsManagementDialog icuId={icu.id} onDialogClose={handleDialogClose} />}
       </div>
       <div className="space-y-8">
@@ -252,9 +254,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0', bed.status && 'pl-10')}>
                           {bed.patient ? (
-                            <div>
-                              <p><span className="font-semibold">Age:</span> {bed.patient.age}</p>
-                            </div>
+                            <div />
                           ) : (
                              <div className="flex flex-col items-center justify-between h-full">
                                 { !bed.isBooked && !bed.isUnavailable && <p className="text-muted-foreground font-semibold mb-2">Empty Bed</p> }
@@ -323,4 +323,3 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
-
