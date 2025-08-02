@@ -242,7 +242,7 @@ export function PatientDetailsDialog({
             </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4 py-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4 py-4">
                     <div className="space-y-2">
                         <Label htmlFor="patient-name">Patient Name</Label>
                         <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
