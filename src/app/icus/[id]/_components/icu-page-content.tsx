@@ -8,17 +8,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search, Expand, Shrink, Info, AlertTriangle } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { MultiSelect } from '@/components/ui/multi-select';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { IconMeaningDialog } from './icon-meaning-dialog';
 import { NoAnticoagulantIcon, NoVasopressorsIcon } from './shared-icons';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
@@ -85,15 +82,15 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const [accessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
-  const [hallFilter, setHallFilter] = useState<string[]>(initialIcu.halls?.map(h => h.id) || []);
   const [searchTerm, setSearchTerm] = useState('');
   
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const viewMode = searchParams.get('view') || 'detailed';
   const isMinimized = viewMode === 'compact';
   const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
+
+  const hallFilterParams = searchParams.get('halls');
+  const hallFilter = hallFilterParams ? hallFilterParams.split(',') : (initialIcu.halls?.map(h => h.id) || []);
 
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
@@ -154,8 +151,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     }
   };
   
-  const hallOptions = icu.halls?.map(hall => ({ label: hall.name, value: hall.id })) || [];
-  
   const filteredHalls = icu.halls?.filter(hall => hallFilter.includes(hall.id)) || [];
 
   const searchedAndFilteredHalls = filteredHalls
@@ -205,18 +200,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         className="pl-10"
                     />
                 </div>
-                {icu.halls && icu.halls.length > 0 && (
-                <div className="flex items-center gap-2">
-                    <Label htmlFor="hall-filter">Filter by Hall:</Label>
-                    <MultiSelect
-                        id="hall-filter"
-                        options={hallOptions}
-                        selected={hallFilter}
-                        onChange={setHallFilter}
-                        className="w-[250px]"
-                    />
-                </div>
-                )}
             </div>
         </div>
       <div className="space-y-8">
@@ -395,7 +378,3 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
-
-    
-
-    

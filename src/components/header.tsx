@@ -14,6 +14,8 @@ import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-bed
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { cn } from '@/lib/utils';
+import { MultiSelect } from './ui/multi-select';
+import { Label } from './ui/label';
 
 function ManageICUsButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -97,22 +99,34 @@ export default function Header() {
     router.refresh();
   };
 
+  const createQueryString = (name: string, value: string) => {
+    const params = new URLSearchParams(searchParams.toString())
+    if (value) {
+        params.set(name, value)
+    } else {
+        params.delete(name)
+    }
+    return params.toString()
+  }
+
   const toggleViewMode = () => {
     const newViewMode = isMinimized ? 'detailed' : 'compact';
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('view', newViewMode);
-    router.replace(`${pathname}?${params.toString()}`);
+    router.replace(`${pathname}?${createQueryString('view', newViewMode)}`);
   }
 
   const toggleCriticalFilter = () => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (showCriticalOnly) {
-        params.delete('showCriticalOnly');
-    } else {
-        params.set('showCriticalOnly', 'true');
-    }
-    router.replace(`${pathname}?${params.toString()}`);
+    const newShowCriticalOnly = !showCriticalOnly;
+    router.replace(`${pathname}?${createQueryString('showCriticalOnly', newShowCriticalOnly ? 'true' : '')}`);
   }
+
+  const hallFilterParams = searchParams.get('halls');
+  const hallFilter = hallFilterParams ? hallFilterParams.split(',') : (icu?.halls?.map(h => h.id) || []);
+
+  const handleHallFilterChange = (selectedHalls: string[]) => {
+    router.replace(`${pathname}?${createQueryString('halls', selectedHalls.join(','))}`);
+  }
+
+  const hallOptions = icu?.halls?.map(hall => ({ label: hall.name, value: hall.id })) || [];
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -139,6 +153,18 @@ export default function Header() {
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
+                {icu && icu.halls && icu.halls.length > 0 && (
+                    <div className="flex items-center gap-2">
+                        <Label htmlFor="hall-filter" className="sr-only">Filter by Hall:</Label>
+                        <MultiSelect
+                            id="hall-filter"
+                            options={hallOptions}
+                            selected={hallFilter}
+                            onChange={handleHallFilterChange}
+                            className="w-[200px]"
+                        />
+                    </div>
+                )}
                  <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
@@ -196,5 +222,3 @@ export default function Header() {
     </header>
   );
 }
-
-    
