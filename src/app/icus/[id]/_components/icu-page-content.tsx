@@ -159,7 +159,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const unavailableBeds = allBeds.filter(b => b.isUnavailable).length;
   const bookedBeds = allBeds.filter(b => b.isBooked).length;
   const onVentilator = allBeds.filter(b => b.patient && Array.isArray(b.patient.oxygenationType) && b.patient.oxygenationType.includes('Ventilator')).length;
-  const isolationRequired = allBeds.filter(b => b.patient?.isolationRequired || b.status === 'Isolation').length;
+  const isolationRequired = allBeds.filter(b => b.status === 'Isolation').length;
   const highSofaScore = allBeds.filter(b => b.patient && Number(b.patient.sofaScore) > 9).length;
   const highApacheScore = allBeds.filter(b => b.patient && Number(b.patient.apacheScore) > 24).length;
 
@@ -251,7 +251,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     <div className="container mx-auto py-8 px-4">
       <div className="space-y-8">
         <div className="flex flex-wrap gap-2">
-            <Card className="flex-grow">
+            <Card className="flex-grow min-w-[140px]">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
                     <CardTitle className="text-xs font-medium">Occupied / Total</CardTitle>
                     <Users className="h-4 w-4 text-muted-foreground" />
@@ -260,7 +260,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     <div className="text-3xl font-bold">{occupiedBeds} / {totalBeds}</div>
                 </CardContent>
             </Card>
-            <Card className="flex-grow">
+            <Card className="flex-grow min-w-[140px]">
                 <CardHeader className="pb-1 px-3">
                     <CardTitle className="text-xs font-medium">Bed Status</CardTitle>
                 </CardHeader>
@@ -302,7 +302,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </div>
                 </CardContent>
             </Card>
-            <Card className="flex-grow">
+            <Card className="flex-grow min-w-[140px]">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
                     <CardTitle className="text-xs font-medium">High Risk Patients</CardTitle>
                     <AlertTriangle className="h-4 w-4 text-muted-foreground" />
@@ -318,7 +318,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </div>
                 </CardContent>
             </Card>
-            <Card className="flex-grow">
+            <Card className="flex-grow min-w-[140px]">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
                     <CardTitle className="text-xs font-medium">On Ventilator</CardTitle>
                     <AirVent className="h-4 w-4 text-muted-foreground" />
@@ -327,7 +327,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     <div className="text-2xl font-bold text-center">{onVentilator}</div>
                 </CardContent>
             </Card>
-            <Card className="flex-grow">
+            <Card className="flex-grow min-w-[140px]">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
                     <CardTitle className="text-xs font-medium">Isolation Required</CardTitle>
                     <Biohazard className="h-4 w-4 text-muted-foreground" />
