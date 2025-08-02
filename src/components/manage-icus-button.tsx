@@ -9,6 +9,7 @@ import { useState, useActionState, useEffect } from 'react';
 import { checkAdminPassword } from '@/lib/actions';
 import { Lock } from 'lucide-react';
 import { useFormStatus } from 'react-dom';
+import { ICUEditDialog } from '@/app/icus/edit/_components/icu-edit-dialog';
 
 function SubmitButton() {
     const { pending } = useFormStatus();
@@ -20,27 +21,28 @@ function SubmitButton() {
 }
 
 export function ManageICUsButton() {
-    const router = useRouter();
     const [state, formAction] = useActionState(checkAdminPassword, { success: false });
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
-    const [password, setPassword] = useState('');
+    const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
     useEffect(() => {
         if (state.success) {
-            setIsDialogOpen(false);
-            router.push(`/icus/edit?password=${encodeURIComponent(password)}`);
+            setIsAuthDialogOpen(false);
+            setIsEditDialogOpen(true);
         }
-    }, [state.success, router, password]);
+    }, [state.success]);
 
-    const onOpenChange = (open: boolean) => {
-        if (!open) {
-            setPassword('');
-        }
-        setIsDialogOpen(open);
+    const onAuthOpenChange = (open: boolean) => {
+        setIsAuthDialogOpen(open);
+    }
+    
+    const onEditOpenChange = (open: boolean) => {
+        setIsEditDialogOpen(open)
     }
 
     return (
-        <Dialog open={isDialogOpen} onOpenChange={onOpenChange}>
+        <>
+        <Dialog open={isAuthDialogOpen} onOpenChange={onAuthOpenChange}>
             <DialogTrigger asChild>
                 <Button variant="outline">Manage ICUs</Button>
             </DialogTrigger>
@@ -52,7 +54,7 @@ export function ManageICUsButton() {
                     <DialogTitle className="text-3xl font-headline">Admin Access</DialogTitle>
                     <DialogDescription>Enter the Admin Password to manage ICUs.</DialogDescription>
                 </DialogHeader>
-                <form action={(formData) => { setPassword(formData.get('password') as string); formAction(formData); }} className="space-y-6">
+                <form action={formAction} className="space-y-6">
                     <div className="space-y-2">
                         <Input
                             id="password"
@@ -69,5 +71,8 @@ export function ManageICUsButton() {
                 </form>
             </DialogContent>
         </Dialog>
+
+        {isEditDialogOpen && <ICUEditDialog open={isEditDialogOpen} onOpenChange={onEditOpenChange} />}
+        </>
     );
 }
