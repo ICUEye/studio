@@ -106,8 +106,8 @@ export function PatientDetailsDialog({
         return;
     }
 
-    const apacheScore = patient.apacheScore !== '' ? Number(patient.apacheScore) : undefined;
-    if (apacheScore !== undefined && (apacheScore < 0 || apacheScore > 71)) {
+    const apacheScore = patient.apacheScore === '' || patient.apacheScore === null || patient.apacheScore === undefined ? 0 : Number(patient.apacheScore);
+    if (apacheScore < 0 || apacheScore > 71) {
         toast({
             title: "Error",
             description: "APACHE II score must be between 0 and 71.",
