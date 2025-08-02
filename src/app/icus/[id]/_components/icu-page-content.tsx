@@ -256,7 +256,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </AccordionTrigger>
                 </div>
                 <AccordionContent className="pt-4">
-                  <div className={cn("grid gap-1", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(110px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
+                  <div className={cn("grid gap-1", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(100px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
                     {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
@@ -271,7 +271,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                       >
                          {!isMinimized && bed.status && (
                              <div className={cn(
-                                'absolute left-0 top-0 bottom-0 w-8 flex flex-col items-center justify-between py-4',
+                                'absolute left-0 top-0 bottom-0 w-8 flex flex-col items-center justify-start py-4',
                                 bed.status === 'Isolation' && 'bg-yellow-400',
                                 bed.status === 'CPR' && 'bg-red-500'
                             )}>
@@ -279,7 +279,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     {bed.status === 'Isolation' && <Biohazard className="h-5 w-5 text-white" />}
                                     {bed.status === 'CPR' && <Heart className="h-5 w-5 text-white fill-white" />}
                                 </div>
-                                <div className={"flex-grow flex items-center justify-center"}>
+                                <div className="flex-grow flex items-center justify-center">
                                     <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-xl">
                                         {bed.status}
                                     </span>
@@ -300,9 +300,13 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     </div>
                                     <div className={cn('font-semibold flex-col items-start gap-x-2 truncate', isMinimized ? 'text-sm' : 'text-base')}>
                                       {bed.patient && <span className="truncate">{bed.patient.name}</span>}
-                                      {bed.patient && bed.patient.id && !isMinimized && <span className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</span>}
-                                      {bed.patient && !isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                                     </div>
+                                    {bed.patient && !isMinimized && 
+                                        <>
+                                            {bed.patient.id && <span className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</span>}
+                                            <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />
+                                        </>
+                                    }
                                 </div>
                                 {bed.patient && (
                                     <div className={cn("flex items-center shrink-0", isMinimized ? "gap-1 flex-col" : "gap-1 text-xs")}>
