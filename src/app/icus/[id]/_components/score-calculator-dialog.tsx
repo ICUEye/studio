@@ -67,6 +67,7 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
   const handleCalculate = () => {
     const score = scoreType === 'sofa' ? calculateSofaScore() : calculateApacheScore();
     onScoreCalculated(scoreType, score);
+    onOpenChange(false);
   };
 
   const handleSofaChange = (field: keyof typeof sofaState, value: string) => {
