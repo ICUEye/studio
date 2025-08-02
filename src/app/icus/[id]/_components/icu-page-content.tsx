@@ -268,8 +268,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                    )}
                                </div>
                                {bed.patient.criticalValues && (
-                                   <div className="text-center text-red-600 font-semibold truncate pt-1">
-                                       {bed.patient.criticalValues}
+                                   <div className="text-center pt-1">
+                                       <div className="inline-block border border-red-600 text-red-600 rounded-full px-3 py-1 text-sm font-semibold truncate">
+                                           {bed.patient.criticalValues}
+                                       </div>
                                    </div>
                                )}
                            </>
@@ -341,5 +343,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
+
+    
 
     
