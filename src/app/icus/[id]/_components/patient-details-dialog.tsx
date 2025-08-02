@@ -101,9 +101,7 @@ export function PatientDetailsDialog({
   const [admissionDate, setAdmissionDate] = useState<Date | undefined>(
     patient?.admissionDate ? new Date(patient.admissionDate) : new Date()
   );
-  const [intubationDate, setIntubationDate] = useState<Date | undefined>(
-    patient?.intubationDate ? new Date(patient.intubationDate) : undefined
-  );
+  
   const { toast } = useToast();
 
   const [calculatorType, setCalculatorType] = useState<'sofa' | 'apache' | null>(null);
@@ -112,7 +110,7 @@ export function PatientDetailsDialog({
     const initialState = getInitialPatientState(bed.patient);
     setPatient(initialState);
     setAdmissionDate(initialState.admissionDate ? new Date(initialState.admissionDate) : new Date());
-    setIntubationDate(initialState.intubationDate ? new Date(initialState.intubationDate) : undefined);
+    
     if (accessLevel === 'view') {
         setIsEditing(false);
     } else {
@@ -136,7 +134,7 @@ export function PatientDetailsDialog({
     }
 
     const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
-    if (isVentilatorSelected && !intubationDate) {
+    if (isVentilatorSelected && !patient.intubationDate) {
         toast({
             title: "Error",
             description: "Intubation Date is required when Ventilator is selected.",
@@ -177,7 +175,7 @@ export function PatientDetailsDialog({
     const result = await updatePatientDetails(icuId, bed.id, {
         ...patient,
         admissionDate: admissionDate?.toISOString(),
-        intubationDate: isVentilatorSelected ? intubationDate?.toISOString() : undefined,
+        intubationDate: isVentilatorSelected ? patient.intubationDate : undefined,
         sofaScore: sofaScore,
         apacheScore: apacheScore,
         oxygenationType: (oxygenationTypeValue.length === 0) ? ['Room Air'] : oxygenationTypeValue,
@@ -225,11 +223,11 @@ export function PatientDetailsDialog({
         const justSelectedVentilator = !currentValues.includes('Ventilator') && newValues.includes('Ventilator');
 
         if (justSelectedVentilator) {
-             setIntubationDate(patient.intubationDate ? new Date(patient.intubationDate) : undefined);
+             handleChange('intubationDate', undefined);
         }
 
         if (optionValue === 'Ventilator' && !newValues.includes('Ventilator')) {
-            setIntubationDate(undefined);
+            handleChange('intubationDate', undefined);
         }
 
         setPatient(prev => prev ? {
@@ -251,7 +249,7 @@ export function PatientDetailsDialog({
   const isVentilatorSelected = oxygenationTypeValue.includes('Ventilator');
   const isTracheostomySelected = oxygenationTypeValue.includes('Tracheostomy');
   if (isTracheostomySelected && isVentilatorSelected && patient.intubationDate) {
-      setIntubationDate(undefined);
+      handleChange('intubationDate', undefined);
   }
   
   return (
@@ -382,16 +380,21 @@ export function PatientDetailsDialog({
                                         variant={"outline"}
                                         className={cn(
                                             "w-full justify-start text-left font-normal",
-                                            !intubationDate && "text-muted-foreground"
+                                            !patient.intubationDate && "text-muted-foreground"
                                         )}
                                         disabled={!isEditing}
                                         >
                                         <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {intubationDate ? format(intubationDate, "PPP") : <span>Pick a date</span>}
+                                        {patient.intubationDate ? format(new Date(patient.intubationDate), "PPP") : <span>Pick a date</span>}
                                         </Button>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-auto p-0">
-                                        <Calendar mode="single" selected={intubationDate} onSelect={setIntubationDate} initialFocus />
+                                        <Calendar 
+                                            mode="single" 
+                                            selected={patient.intubationDate ? new Date(patient.intubationDate) : undefined} 
+                                            onSelect={(date) => handleChange('intubationDate', date?.toISOString())} 
+                                            initialFocus 
+                                        />
                                     </PopoverContent>
                                 </Popover>
                             </div>
