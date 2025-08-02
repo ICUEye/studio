@@ -14,6 +14,7 @@ import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dial
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Label } from './ui/label';
+import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
 
 function ManageICUsButton() {
   const [isOpen, setIsOpen] = useState(false);
@@ -219,21 +220,7 @@ export default function Header() {
                 </TooltipProvider>
                 <IconMeaningDialog />
                 {accessLevel === 'edit' && icuId && (
-                     <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button asChild variant="outline" size="icon">
-                                    <Link href={`/icus/edit`}>
-                                        <Settings className="h-4 w-4" />
-                                        <span className="sr-only">Manage Halls & Beds</span>
-                                    </Link>
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>Manage Halls & Beds</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
+                     <HallsBedsManagementDialog icuId={icuId} />
                 )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
