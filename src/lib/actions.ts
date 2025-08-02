@@ -18,7 +18,7 @@ const icus: ICU[] = [
             name: 'Hall A', 
             beds: [
                 { id: 'b1', name: '1', patient: { id: '1234567890', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', lastUpdated: '2024-07-20T10:00:00Z', gender: 'Male', vasopressors: 'Norepinephrine', anticoagulant: '', isolationRequired: true, canBeTransferred: false, feeding: 'NG Tube' }, status: 'Isolation' },
-                { id: 'b2', name: '2', patient: { id: '2345678901', name: 'Jane Smith', age: 48, admissionDate: '2024-07-10T15:30:00Z', lastUpdated: '2024-07-24T10:00:00Z', gender: 'Female', oxygenationType: 'Ventilator', canBeTransferred: true, feeding: 'IV' }, status: 'CPR' },
+                { id: 'b2', name: '2', patient: { id: '2345678901', name: 'Jane Smith', age: 48, admissionDate: '2024-07-10T15:30:00Z', lastUpdated: '2024-07-24T10:00:00Z', gender: 'Female', oxygenationType: ['Ventilator'], canBeTransferred: true, feeding: 'IV' }, status: 'CPR' },
                 { id: 'b3', name: '3', status: null, isBooked: false, isUnavailable: true }
             ] 
         },
@@ -182,11 +182,13 @@ export async function manageHallsAndBeds(
             const newHall: Hall = { id: `h${nextHallId++}`, name: payload.name, beds: [] };
             icu.halls.push(newHall);
             revalidatePath(`/icus/${icuId}`);
+            revalidatePath(`/icus/${icuId}/edit`);
             return { success: true };
 
         case 'delete-hall':
             icu.halls = icu.halls.filter(h => h.id !== payload.hallId);
             revalidatePath(`/icus/${icuId}`);
+            revalidatePath(`/icus/${icuId}/edit`);
             return { success: true };
 
         case 'rename-hall':
@@ -194,6 +196,7 @@ export async function manageHallsAndBeds(
             if (hallToRename) {
                 hallToRename.name = payload.newName;
                 revalidatePath(`/icus/${icuId}`);
+                revalidatePath(`/icus/${icuId}/edit`);
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -201,9 +204,10 @@ export async function manageHallsAndBeds(
         case 'add-bed':
             const hallForNewBed = icu.halls.find(h => h.id === payload.hallId);
             if (hallForNewBed) {
-                const newBed: Bed = { id: `b${nextBedId++}`, name: `${hallForNewBed.beds.length + 1}`, status: null };
+                const newBed: Bed = { id: `b${nextBedId++}`, name: payload.name || `${hallForNewBed.beds.length + 1}`, status: null };
                 hallForNewBed.beds.push(newBed);
                 revalidatePath(`/icus/${icuId}`);
+                revalidatePath(`/icus/${icuId}/edit`);
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -213,6 +217,7 @@ export async function manageHallsAndBeds(
              if (hallForBedDeletion) {
                 hallForBedDeletion.beds = hallForBedDeletion.beds.filter(b => b.id !== payload.bedId);
                 revalidatePath(`/icus/${icuId}`);
+                revalidatePath(`/icus/${icuId}/edit`);
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -237,6 +242,7 @@ export async function manageHallsAndBeds(
                 if (bedToRename) {
                     bedToRename.name = payload.newName;
                     revalidatePath(`/icus/${icuId}`);
+                    revalidatePath(`/icus/${icuId}/edit`);
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };

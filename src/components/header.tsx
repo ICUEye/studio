@@ -5,6 +5,7 @@ import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Ed
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import React from 'react';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input } from './ui/input';
@@ -69,12 +70,13 @@ function HeaderActions() {
     const router = useRouter();
     const searchParams = useSearchParams();
 
-    const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)$/);
+    const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)(\/edit)?$/);
     const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
     
-    const isEditPage = pathname.startsWith('/icus/edit');
+    const isIcuEditPage = pathname.endsWith('/edit') && icuId;
+    const isIcusEditPage = pathname === '/icus/edit';
     const accessLevel = searchParams.get('accessLevel');
-    const isIcuPage = !!(icuId && accessLevel);
+    const isIcuPage = !!(icuId && accessLevel && !isIcuEditPage);
     
     const viewMode = searchParams.get('view') || 'detailed';
     const isMinimized = viewMode === 'compact';
@@ -107,18 +109,15 @@ function HeaderActions() {
     }
 
     const toggleViewMode = () => {
-        const newViewMode = isMinimized ? 'detailed' : 'compact';
-        router.replace(`${pathname}?${createQueryString('view', newViewMode)}`);
+        router.replace(`${pathname}?${createQueryString('view', isMinimized ? 'detailed' : 'compact')}`);
     }
 
     const toggleCriticalFilter = () => {
-        const newShowCriticalOnly = !showCriticalOnly;
-        router.replace(`${pathname}?${createQueryString('showCriticalOnly', newShowCriticalOnly ? 'true' : '')}`);
+        router.replace(`${pathname}?${createQueryString('showCriticalOnly', !showCriticalOnly ? 'true' : '')}`);
     }
 
     const toggleHighScoresFilter = () => {
-        const newShowHighScoresOnly = !showHighScoresOnly;
-        router.replace(`${pathname}?${createQueryString('showHighScoresOnly', newShowHighScoresOnly ? 'true' : '')}`);
+        router.replace(`${pathname}?${createQueryString('showHighScoresOnly', !showHighScoresOnly ? 'true' : '')}`);
     }
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -147,7 +146,7 @@ function HeaderActions() {
         }
     };
     
-    if (isEditPage) {
+    if (isIcusEditPage || isIcuEditPage) {
         return (
             <Button variant="ghost" size="icon" onClick={() => router.back()}>
                 <ArrowLeft />
@@ -225,7 +224,7 @@ function HeaderActions() {
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button asChild variant="outline" size="icon">
-                                        <Link href="/icu-manager">
+                                        <Link href={`/icus/${icuId}/edit`}>
                                             <Edit className="h-4 w-4" />
                                         </Link>
                                     </Button>
@@ -253,7 +252,7 @@ export default function Header() {
   const [mounted, setMounted] = useState(false);
   const [icu, setIcu] = useState<ICU | null>(null);
   const pathname = usePathname();
-  const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)$/);
+  const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)/);
   const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
 
   useEffect(() => {
@@ -267,7 +266,7 @@ export default function Header() {
         }
     }
     fetchICU();
-  }, [icuId]);
+  }, [icuId, pathname]);
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -286,7 +285,9 @@ export default function Header() {
             </div>
             )}
         </div>
-        {mounted && <HeaderActions />}
+        <div className="flex items-center gap-4">
+            {mounted ? <HeaderActions /> : <div className="h-8 w-24 rounded-md bg-muted animate-pulse" />}
+        </div>
       </div>
     </header>
   );
