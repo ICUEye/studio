@@ -18,6 +18,7 @@ export interface Patient {
     anticoagulant?: string;
     icuFellow?: string;
     plan?: string;
+    ventilatorStartDate?: string;
 }
 
 export interface Bed {
@@ -30,7 +31,7 @@ export interface Bed {
 }
 
 export interface Hall {
-  id: string;
+  id:string;
   name: string;
   beds: Bed[];
 }

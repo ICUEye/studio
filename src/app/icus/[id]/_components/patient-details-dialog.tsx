@@ -26,7 +26,6 @@ import { useToast } from '@/hooks/use-toast';
 import { updatePatientDetails } from '@/lib/actions';
 import { ScoreCalculatorDialog } from './score-calculator-dialog';
 import { Option } from '@/components/ui/multi-select';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 const oxygenationOptions: Option[] = [
     { label: 'Room Air', value: 'Room Air' },
@@ -60,10 +59,11 @@ const getInitialPatientState = (patient?: Patient): Patient => {
         anticoagulant: '',
         icuFellow: '',
         plan: '',
+        ventilatorStartDate: undefined,
     };
 
     if (!initialState.oxygenationType || !Array.isArray(initialState.oxygenationType)) {
-        initialState.oxygenationType = ['Room Air'];
+        initialState.oxygenationType = [];
     }
     
     if (initialState.oxygenationType.length === 0) {
@@ -141,13 +141,14 @@ export function PatientDetailsDialog({
         return;
     }
 
+    const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
 
     const result = await updatePatientDetails(icuId, bed.id, {
         ...patient,
         admissionDate: admissionDate?.toISOString(),
         sofaScore: sofaScore,
         apacheScore: apacheScore,
-        oxygenationType: (patient.oxygenationType?.length === 0) ? ['Room Air'] : patient.oxygenationType,
+        oxygenationType: (oxygenationTypeValue.length === 0) ? ['Room Air'] : oxygenationTypeValue,
     });
 
     if (result.error) {
@@ -174,14 +175,21 @@ export function PatientDetailsDialog({
     const handleOxygenationChange = (optionValue: string) => {
         const currentValues = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
         let newValues: string[];
+        let ventilatorStartDate = patient.ventilatorStartDate;
 
         if (optionValue === 'Room Air') {
             newValues = ['Room Air'];
         } else {
             if (currentValues.includes(optionValue)) {
                 newValues = currentValues.filter(v => v !== optionValue);
+                if (optionValue === 'Ventilator') {
+                    ventilatorStartDate = undefined;
+                }
             } else {
                 newValues = [...currentValues.filter(v => v !== 'Room Air'), optionValue];
+                if (optionValue === 'Ventilator') {
+                    ventilatorStartDate = new Date().toISOString();
+                }
             }
         }
 
@@ -189,7 +197,11 @@ export function PatientDetailsDialog({
             newValues = ['Room Air'];
         }
 
-        handleChange('oxygenationType', newValues);
+        setPatient(prev => prev ? {
+            ...prev,
+            oxygenationType: newValues,
+            ventilatorStartDate: ventilatorStartDate
+        } : undefined!);
     };
 
   const handleScoreCalculated = (scoreType: 'sofa' | 'apache', score: number) => {
@@ -201,7 +213,7 @@ export function PatientDetailsDialog({
     setCalculatorType(null);
   }
 
-  const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : (patient.oxygenationType ? [patient.oxygenationType] : []);
+  const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
 
   return (
     <>
@@ -380,7 +392,3 @@ export function PatientDetailsDialog({
     </>
   );
 }
-
-    
-
-    

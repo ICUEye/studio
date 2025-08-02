@@ -56,15 +56,15 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
 
         const isOnlyVentilator = Array.isArray(patient.oxygenationType) && patient.oxygenationType.length === 1 && patient.oxygenationType[0] === 'Ventilator';
 
-        if (isOnlyVentilator && patient.admissionDate) {
-            const admissionDate = new Date(patient.admissionDate);
+        if (isOnlyVentilator && patient.ventilatorStartDate) {
+            const ventilatorStartDate = new Date(patient.ventilatorStartDate);
             const now = new Date();
-            const diffDays = (now.getTime() - admissionDate.getTime()) / (1000 * 60 * 60 * 24);
+            const diffDays = (now.getTime() - ventilatorStartDate.getTime()) / (1000 * 60 * 60 * 24);
             setOnVentilatorLong(diffDays >= 10);
         } else {
             setOnVentilatorLong(false);
         }
-    }, [patient.lastUpdated, patient.oxygenationType, patient.admissionDate]);
+    }, [patient.lastUpdated, patient.oxygenationType, patient.ventilatorStartDate]);
     
     const icons = [
         { condition: !patient.vasopressors, icon: NoVasopressorsIcon, tooltip: 'Not on Vasopressors', color: 'text-orange-500' },
@@ -166,10 +166,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
     }
   };
-
-  const handleDialogClose = () => {
-    fetchICU();
-  };
   
   const hallOptions = icu.halls?.map(hall => ({ label: hall.name, value: hall.id })) || [];
   
@@ -198,13 +194,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     .filter((hall): hall is Hall => hall !== null);
 
   const defaultActiveHalls = searchedAndFilteredHalls.map(h => h.id) || [];
-
-  const bedsToShow = (hall: Hall) => {
-    if (isMinimized) {
-        return hall.beds.filter(bed => bed.patient || accessLevel === 'edit');
-    }
-    return hall.beds;
-  };
 
   return (
     <div className="container mx-auto py-8 px-4">
@@ -268,7 +257,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                 </div>
                 <AccordionContent className="pt-4">
                   <div className={cn("grid gap-4", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(180px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
-                    {bedsToShow(hall).map((bed: Bed) => (
+                    {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
                         className={cn(
@@ -297,7 +286,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 </div>
                             </div>
                         )}
-                        <CardHeader className={cn('flex flex-col p-3', !isMinimized && bed.status && 'pl-10', isMinimized && 'p-2 space-y-1.5')}>
+                        <CardHeader className={cn('flex flex-col p-3', !isMinimized && bed.status && 'pl-10', isMinimized && 'p-2 space-y-0.5')}>
                             <div className="flex justify-between items-start gap-x-2">
                                 <div className="flex items-center gap-2">
                                     {isMinimized && bed.status && (
@@ -309,7 +298,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                     <CardTitle className={cn('font-semibold', isMinimized ? 'text-base' : 'text-lg')}>{bed.name || `Bed ${bed.id}`}</CardTitle>
                                 </div>
                                 {bed.patient && (
-                                     <div className={cn("flex items-center gap-2 text-xs shrink-0", isMinimized && "gap-1")}>
+                                     <div className={cn("flex items-center gap-1 text-xs shrink-0")}>
                                         <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap">
                                             <span className="font-bold">{bed.patient.apacheScore === '' ? 0 : bed.patient.apacheScore}</span>
                                         </div>
@@ -326,9 +315,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 {bed.patient && bed.patient.id && !isMinimized && <span className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</span>}
                            </div>
                            {bed.patient && !isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
-                           {bed.patient && isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                         </CardHeader>
-                        <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', !isMinimized && bed.status && 'pl-10', isMinimized ? "p-2" : "")}>
+                        <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', !isMinimized && bed.status && 'pl-10', isMinimized ? "p-2 pt-0" : "")}>
                           {bed.patient ? (
                            <>
                                 <div className="text-xs space-y-1 mt-1">
@@ -342,6 +330,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                            <span className="font-semibold">Diagnosis:</span> {bed.patient.diagnosis}
                                        </div>
                                    )}
+                                   {isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                                 </div>
                                {bed.patient.criticalValues && (
                                    <div className={cn("text-center pt-1 flex-grow flex items-end justify-center", isMinimized && "pb-1")}>
@@ -353,90 +342,41 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                            </>
                           ) : (
                              <div className="flex flex-col items-center justify-between h-full">
-                                {isMinimized && accessLevel === 'edit' ? (
-                                    <div className="space-y-2 py-4 flex-grow flex flex-col justify-center items-center" onClick={(e) => e.stopPropagation()}>
-                                        {bed.isBooked && (
-                                            <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className="flex flex-col items-center gap-2 text-blue-800 cursor-pointer">
-                                                <Bookmark className="h-8 w-8" />
-                                                <p className="font-semibold">Booked</p>
-                                            </div>
-                                        )}
-                                        {bed.isUnavailable && (
-                                            <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className="flex flex-col items-center gap-2 text-gray-800 cursor-pointer">
-                                                <Wrench className="h-8 w-8" />
-                                                <p className="font-semibold">Unavailable</p>
-                                            </div>
-                                        )}
-                                        {!bed.isBooked && !bed.isUnavailable && (
-                                            <>
-                                                <div className="flex items-center space-x-2">
-                                                    <Checkbox 
-                                                        id={`booked-${bed.id}`} 
-                                                        checked={bed.isBooked}
-                                                        disabled={bed.isUnavailable}
-                                                        onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
-                                                    />
-                                                    <Label htmlFor={`booked-${bed.id}`} className={cn(bed.isUnavailable && 'text-muted-foreground')}>Booked</Label>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <Checkbox 
-                                                        id={`unavailable-${bed.id}`}
-                                                        checked={bed.isUnavailable}
-                                                        disabled={bed.isBooked}
-                                                        onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
-                                                    />
-                                                    <Label htmlFor={`unavailable-${bed.id}`} className={cn(bed.isBooked && 'text-muted-foreground')}>Unavailable</Label>
-                                                </div>
-                                            </>
-                                        )}
-                                    </div>
-                                ) : (
-                                    <>
-                                        { !bed.isBooked && !bed.isUnavailable && <p className="text-muted-foreground font-semibold mb-2">Empty Bed</p> }
-                                        {accessLevel === 'edit' ? (
-                                        <div className="space-y-2 py-4 flex-grow flex flex-col justify-center items-center" onClick={(e) => e.stopPropagation()}>
-                                            {bed.isBooked && (
-                                                <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className="flex flex-col items-center gap-2 text-blue-800 cursor-pointer">
-                                                    <Bookmark className="h-8 w-8" />
-                                                    <p className="font-semibold">Booked</p>
-                                                </div>
-                                            )}
-                                            {bed.isUnavailable && (
-                                                <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className="flex flex-col items-center gap-2 text-gray-800 cursor-pointer">
-                                                    <Wrench className="h-8 w-8" />
-                                                    <p className="font-semibold">Unavailable</p>
-                                                </div>
-                                            )}
-                                            {!bed.isBooked && !bed.isUnavailable && (
-                                                <>
-                                                    <div className="flex items-center space-x-2">
-                                                        <Checkbox 
-                                                            id={`booked-${bed.id}`} 
-                                                            checked={bed.isBooked}
-                                                            disabled={bed.isUnavailable}
-                                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
-                                                        />
-                                                        <Label htmlFor={`booked-${bed.id}`} className={cn(bed.isUnavailable && 'text-muted-foreground')}>Booked</Label>
-                                                    </div>
-                                                    <div className="flex items-center space-x-2">
-                                                        <Checkbox 
-                                                            id={`unavailable-${bed.id}`}
-                                                            checked={bed.isUnavailable}
-                                                            disabled={bed.isBooked}
-                                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
-                                                        />
-                                                        <Label htmlFor={`unavailable-${bed.id}`} className={cn(bed.isBooked && 'text-muted-foreground')}>Unavailable</Label>
-                                                    </div>
-                                                </>
-                                            )}
+                                <div className="flex-grow flex flex-col justify-center items-center w-full space-y-2 p-2" onClick={(e) => e.stopPropagation()}>
+                                    {bed.isBooked ? (
+                                        <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className="flex flex-col items-center gap-2 text-blue-800 cursor-pointer">
+                                            <Bookmark className="h-8 w-8" />
+                                            <p className="font-semibold">Booked</p>
                                         </div>
+                                    ) : bed.isUnavailable ? (
+                                        <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className="flex flex-col items-center gap-2 text-gray-800 cursor-pointer">
+                                            <Wrench className="h-8 w-8" />
+                                            <p className="font-semibold">Unavailable</p>
+                                        </div>
+                                    ) : (
+                                        accessLevel === 'edit' ? (
+                                            <>
+                                            <p className="text-muted-foreground font-semibold mb-2">Empty Bed</p>
+                                            <div className="flex items-center space-x-2">
+                                                <Checkbox 
+                                                    id={`booked-${bed.id}`} 
+                                                    onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
+                                                />
+                                                <Label htmlFor={`booked-${bed.id}`}>Booked</Label>
+                                            </div>
+                                            <div className="flex items-center space-x-2">
+                                                <Checkbox 
+                                                    id={`unavailable-${bed.id}`}
+                                                    onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
+                                                />
+                                                <Label htmlFor={`unavailable-${bed.id}`}>Unavailable</Label>
+                                            </div>
+                                            </>
                                         ) : (
-                                            <p className="text-muted-foreground text-center flex-grow flex items-center justify-center">
-                                                {bed.isBooked ? 'Booked' : bed.isUnavailable ? 'Unavailable' : 'Empty'}
-                                            </p>
-                                        )}
-                                    </>
-                                )}
+                                          <p className="text-muted-foreground text-center">Empty</p>
+                                        )
+                                    )}
+                                </div>
                                 <div/> 
                             </div>
                           )}
