@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -82,6 +82,7 @@ export default function Header() {
   const viewMode = searchParams.get('view') || 'detailed';
   const isMinimized = viewMode === 'compact';
   const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
+  const showHighScoresOnly = searchParams.get('showHighScoresOnly') === 'true';
   const searchTerm = searchParams.get('search') || '';
 
   useEffect(() => {
@@ -114,6 +115,11 @@ export default function Header() {
   const toggleCriticalFilter = () => {
     const newShowCriticalOnly = !showCriticalOnly;
     router.replace(`${pathname}?${createQueryString('showCriticalOnly', newShowCriticalOnly ? 'true' : '')}`);
+  }
+
+  const toggleHighScoresFilter = () => {
+    const newShowHighScoresOnly = !showHighScoresOnly;
+    router.replace(`${pathname}?${createQueryString('showHighScoresOnly', newShowHighScoresOnly ? 'true' : '')}`);
   }
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -202,6 +208,18 @@ export default function Header() {
                         </TooltipTrigger>
                         <TooltipContent>
                             <p>{showCriticalOnly ? 'Show All Patients' : 'Show Critical Only'}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+                 <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="icon" onClick={toggleHighScoresFilter} data-active={showHighScoresOnly} className="data-[active=true]:border-blue-500 data-[active=true]:text-blue-500">
+                                <ShieldAlert className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{showHighScoresOnly ? 'Show All Patients' : 'Show High-Score Patients Only'}</p>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>

@@ -86,6 +86,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const viewMode = searchParams.get('view') || 'detailed';
   const isMinimized = viewMode === 'compact';
   const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
+  const showHighScoresOnly = searchParams.get('showHighScoresOnly') === 'true';
   const searchTerm = searchParams.get('search') || '';
 
   const hallFilterParams = searchParams.get('halls');
@@ -174,6 +175,15 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
              return false;
            }
         }
+
+        if (showHighScoresOnly) {
+          if (!bed.patient) return false;
+          const sofa = typeof bed.patient.sofaScore === 'number' ? bed.patient.sofaScore : -1;
+          const apache = typeof bed.patient.apacheScore === 'number' ? bed.patient.apacheScore : -1;
+          if (sofa <= 9 && apache <= 24) {
+            return false;
+          }
+        }
         
         return true;
       });
@@ -204,7 +214,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             </CardContent>
           </Card>
         ) : (
-          <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={hallFilter.join(',') + searchTerm + showCriticalOnly}>
+          <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={hallFilter.join(',') + searchTerm + showCriticalOnly + showHighScoresOnly}>
             {searchedAndFilteredHalls.map((hall: Hall) => (
               <AccordionItem value={hall.id} key={hall.id}>
                  <div className="flex items-center w-full">
@@ -365,5 +375,4 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
-
     
