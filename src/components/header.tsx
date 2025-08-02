@@ -14,7 +14,6 @@ import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-bed
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { cn } from '@/lib/utils';
-import { MultiSelect } from './ui/multi-select';
 import { Label } from './ui/label';
 
 function ManageICUsButton() {
@@ -131,9 +130,24 @@ export default function Header() {
   const hallOptions = icu?.halls?.map(hall => ({ label: hall.name, value: hall.id })) || [];
   const hallFilter = hallFilterParams ? hallFilterParams.split(',') : hallOptions.map(h => h.value);
 
-  const handleHallFilterChange = (selectedHalls: string[]) => {
-    router.replace(`${pathname}?${createQueryString('halls', selectedHalls.join(','))}`);
-  }
+  const handleHallFilterToggle = (hallId: string) => {
+    let newSelectedHalls: string[];
+    const isCurrentlySelected = hallFilter.includes(hallId);
+
+    if (isCurrentlySelected) {
+      newSelectedHalls = hallFilter.filter((id) => id !== hallId);
+    } else {
+      newSelectedHalls = [...hallFilter, hallId];
+    }
+    
+    if (newSelectedHalls.length === 0) {
+      // If no halls are selected, default to all halls
+      router.replace(`${pathname}?${createQueryString('halls', hallOptions.map(h => h.value).join(','))}`);
+    } else {
+      router.replace(`${pathname}?${createQueryString('halls', newSelectedHalls.join(','))}`);
+    }
+  };
+
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -169,16 +183,19 @@ export default function Header() {
                         className="pl-10"
                     />
                 </div>
-                {icu && icu.halls && icu.halls.length > 0 && (
-                    <div className="flex items-center gap-2">
-                        <Label htmlFor="hall-filter" className="sr-only">Filter by Hall:</Label>
-                        <MultiSelect
-                            id="hall-filter"
-                            options={hallOptions}
-                            selected={hallFilter}
-                            onChange={handleHallFilterChange}
-                            className="w-[200px]"
-                        />
+                {icu && icu.halls && icu.halls.length > 1 && (
+                    <div className="flex items-center gap-1 rounded-md border bg-muted p-0.5">
+                       {hallOptions.map(hall => (
+                         <Button
+                            key={hall.value}
+                            variant={hallFilter.includes(hall.value) ? 'secondary' : 'ghost'}
+                            size="sm"
+                            onClick={() => handleHallFilterToggle(hall.value)}
+                            className="h-8 px-2"
+                          >
+                           {hall.label}
+                         </Button>
+                       ))}
                     </div>
                 )}
                  <TooltipProvider>
@@ -207,7 +224,21 @@ export default function Header() {
                 </TooltipProvider>
                 <IconMeaningDialog />
                 {accessLevel === 'edit' && icuId && (
-                     <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose} />
+                     <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose}>
+                         <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="outline" size="icon">
+                                        <Settings className="h-4 w-4" />
+                                        <span className="sr-only">Manage Halls & Beds</span>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Manage Halls & Beds</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                     </HallsBedsManagementDialog>
                 )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
