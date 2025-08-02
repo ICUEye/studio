@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search, Rows, Columns } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search, Expand, Compress } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -229,7 +229,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button variant="outline" size="icon" onClick={() => setIsMinimized(!isMinimized)}>
-                        {isMinimized ? <Rows className="h-4 w-4" /> : <Columns className="h-4 w-4" />}
+                        {isMinimized ? <Expand className="h-4 w-4" /> : <Compress className="h-4 w-4" />}
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent>
