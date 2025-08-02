@@ -89,7 +89,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const isMinimized = viewMode === 'compact';
   const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
   const showHighSofaOnly = searchParams.get('showHighSofaOnly') === 'true';
-  const showHighApacheOnly = search_params.get('showHighApacheOnly') === 'true';
+  const showHighApacheOnly = searchParams.get('showHighApacheOnly') === 'true';
   const searchTerm = searchParams.get('search') || '';
 
   const hallFilterParams = searchParams.get('halls');
@@ -124,6 +124,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   }, [icu.id, icu.halls, accessLevel, fetchICU, toast]);
   
   const handleBedClick = (bed: Bed) => {
+    if (accessLevel === 'view' && !bed.patient) {
+        return;
+    }
     if (bed.isBooked || bed.isUnavailable) {
         return;
     }
@@ -238,7 +241,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </AccordionTrigger>
                 </div>
                 <AccordionContent className="pt-4">
-                  <div className={cn("grid gap-1", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
+                  <div className={cn("grid gap-1", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(280px,1fr))]")}>
                     {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
@@ -415,6 +418,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
 
 
+
+    
 
     
 
