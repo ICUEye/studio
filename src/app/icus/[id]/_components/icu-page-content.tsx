@@ -78,7 +78,7 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
 
     return (
         <TooltipProvider>
-            <div className={cn("flex flex-wrap gap-1 mt-1", isMinimized ? "gap-1.5" : "gap-2")}>
+            <div className={cn("flex flex-wrap gap-1 mt-1", isMinimized ? "gap-1.5 justify-center" : "gap-2")}>
                 {icons.map(({ icon: Icon, tooltip, color }, index) => (
                     <Tooltip key={index}>
                         <TooltipTrigger asChild>
@@ -263,7 +263,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                 </div>
                 <AccordionContent className="pt-4">
                   <div className={cn("grid gap-4", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(160px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(220px,1fr))]")}>
-                    {hall.beds.map((bed: Bed) => (
+                    {hall.beds.filter(bed => !isMinimized || (!bed.isBooked && !bed.isUnavailable)).map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
                         className={cn(
@@ -445,3 +445,4 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     
 
     
+
