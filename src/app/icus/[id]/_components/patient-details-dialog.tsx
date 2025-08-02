@@ -260,7 +260,6 @@ export function PatientDetailsDialog({
                             }}
                             maxLength={10}
                             required
-                            className="max-w-40" 
                         />
                     </div>
                     <div className="space-y-2">
@@ -270,7 +269,7 @@ export function PatientDetailsDialog({
                                 <Button
                                 variant={"outline"}
                                 className={cn(
-                                    "w-[200px] justify-start text-left font-normal",
+                                    "w-full justify-start text-left font-normal",
                                     !admissionDate && "text-muted-foreground"
                                 )}
                                 >
@@ -285,12 +284,12 @@ export function PatientDetailsDialog({
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="age">Age</Label>
-                        <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required className="max-w-20" />
+                        <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="gender">Gender</Label>
                         <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required>
-                            <SelectTrigger id="gender" className='w-full'>
+                            <SelectTrigger id="gender">
                                 <SelectValue placeholder="Select gender" />
                             </SelectTrigger>
                             <SelectContent>
@@ -303,14 +302,14 @@ export function PatientDetailsDialog({
                     <div className="space-y-2">
                         <Label htmlFor="sofa-score">SOFA Score</Label>
                         <div className="flex items-center gap-2">
-                            <Input id="sofa-score" type="number" value={patient.sofaScore || ''} onChange={(e) => handleChange('sofaScore', e.target.value)} className="max-w-20" />
+                            <Input id="sofa-score" type="number" value={patient.sofaScore || ''} onChange={(e) => handleChange('sofaScore', e.target.value)} />
                             <Button type="button" variant="outline" size="icon" onClick={() => setCalculatorType('sofa')}><Calculator className="h-4 w-4" /></Button>
                         </div>
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="apache-score">APACHE II Score</Label>
                         <div className="flex items-center gap-2">
-                            <Input id="apache-score" type="number" value={patient.apacheScore || ''} onChange={(e) => handleChange('apacheScore', e.target.value)} className="max-w-20" />
+                            <Input id="apache-score" type="number" value={patient.apacheScore || ''} onChange={(e) => handleChange('apacheScore', e.target.value)} />
                             <Button type="button" variant="outline" size="icon" onClick={() => setCalculatorType('apache')}><Calculator className="h-4 w-4" /></Button>
                         </div>
                     </div>
@@ -324,7 +323,7 @@ export function PatientDetailsDialog({
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="anticoagulant">Anticoagulant</Label>
-                        <Input id="anticoagulant" value={patient.anticoagulant || ''} onChange={(e) => handleChange('anticoagulant', e.target.value)} className="max-w-48" />
+                        <Input id="anticoagulant" value={patient.anticoagulant || ''} onChange={(e) => handleChange('anticoagulant', e.target.value)} />
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="icu-fellow">ICU Fellow</Label>
@@ -334,7 +333,7 @@ export function PatientDetailsDialog({
                                 value={patient.icuFellow || ''} 
                                 onChange={(e) => handleChange('icuFellow', e.target.value)} 
                                 required 
-                                className="pl-9 max-w-48"
+                                className="pl-9"
                             />
                             <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
                                 Dr.
@@ -369,7 +368,7 @@ export function PatientDetailsDialog({
                                         <Button
                                         variant={"outline"}
                                         className={cn(
-                                            "w-[200px] justify-start text-left font-normal",
+                                            "w-full justify-start text-left font-normal",
                                             !intubationDate && "text-muted-foreground"
                                         )}
                                         >
@@ -430,5 +429,3 @@ export function PatientDetailsDialog({
     </>
   );
 }
-
-    
