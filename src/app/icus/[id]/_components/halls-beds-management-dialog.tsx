@@ -29,6 +29,8 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
+  const newHallInputRef = useRef<HTMLInputElement>(null);
+  const renameHallInputRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname();
   const isManagerPage = pathname.endsWith('/edit');
 
@@ -55,6 +57,12 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
       fetchICU();
     }
   }, [isAuthenticated, fetchICU]);
+
+  useEffect(() => {
+    if (editingHallId && renameHallInputRef.current) {
+        renameHallInputRef.current.focus();
+    }
+  }, [editingHallId]);
 
   const handleOpenChange = (open: boolean) => {
     if (isManagerPage) return; // Prevent closing on manager page
@@ -85,18 +93,21 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const handleAddHall = () => {
     if (newHallName.trim()) {
       handleAction('add-hall', { name: newHallName.trim() });
+      setNewHallName('');
     }
   };
   
   const handleRenameHall = (hallId: string) => {
     if (editingHallName.trim()) {
       handleAction('rename-hall', { hallId, newName: editingHallName.trim() });
+      setEditingHallId(null);
     }
   }
 
   const handleRenameBed = (hallId: string, bedId: string) => {
     if (editingBedName.trim()) {
       handleAction('rename-bed', { hallId, bedId, newName: editingBedName.trim() });
+      setEditingBedId(null);
     }
   }
 
@@ -125,7 +136,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
         <div className="space-y-4">
             <h3 className="font-semibold text-lg">Halls</h3>
             <div className="flex gap-2">
-                <Input value={newHallName} onChange={(e) => setNewHallName(e.target.value)} placeholder="New hall name" />
+                <Input ref={newHallInputRef} value={newHallName} onChange={(e) => setNewHallName(e.target.value)} placeholder="New hall name" />
                 <Button onClick={handleAddHall}><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
             </div>
 
@@ -138,7 +149,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                         <div className="flex justify-between items-center py-4 -mt-16 pr-4">
                         {editingHallId === hall.id ? (
                             <div className="flex items-center gap-2 flex-grow ml-4">
-                                <Input autoFocus value={editingHallName} onChange={e => setEditingHallName(e.target.value)} className="h-8"/>
+                                <Input ref={renameHallInputRef} value={editingHallName} onChange={e => setEditingHallName(e.target.value)} className="h-8"/>
                                 <Button size="icon" className="h-8 w-8" onClick={() => handleRenameHall(hall.id)}><Save className="h-4 w-4"/></Button>
                                 <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingHallId(null)}><X className="h-4 w-4"/></Button>
                             </div>
