@@ -219,7 +219,7 @@ export default function Header() {
                 </TooltipProvider>
                 <IconMeaningDialog />
                 {accessLevel === 'edit' && icuId && (
-                     <HallsBedsManagementDialog icuId={icuId}>
+                    <HallsBedsManagementDialog icuId={icuId}>
                         <TooltipProvider>
                             <Tooltip>
                                 <TooltipTrigger asChild>
@@ -233,7 +233,7 @@ export default function Header() {
                                 </TooltipContent>
                             </Tooltip>
                         </TooltipProvider>
-                     </HallsBedsManagementDialog>
+                    </HallsBedsManagementDialog>
                 )}
                  <Button asChild variant="ghost" size="icon">
                     <Link href="/icus">
