@@ -116,6 +116,16 @@ export function PatientDetailsDialog({
         return;
     }
 
+    const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
+    if (oxygenationTypeValue.includes('Ventilator') && !intubationDate) {
+        toast({
+            title: "Error",
+            description: "Intubation Date is required when Ventilator is selected.",
+            variant: "destructive",
+        });
+        return;
+    }
+
     if (!/^\d{10}$/.test(patient.id)) {
         toast({
             title: "Error",
@@ -144,8 +154,6 @@ export function PatientDetailsDialog({
         });
         return;
     }
-
-    const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
 
     const result = await updatePatientDetails(icuId, bed.id, {
         ...patient,
