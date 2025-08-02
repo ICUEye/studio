@@ -254,7 +254,23 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         </CardHeader>
                         <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0', bed.status && 'pl-10')}>
                           {bed.patient ? (
-                            <div />
+                           <div className="text-xs space-y-1 mt-1">
+                                {bed.patient.oxygenationType && (
+                                    <div>
+                                        <span className="font-semibold">Oxygen:</span> {bed.patient.oxygenationType}
+                                    </div>
+                                )}
+                                {bed.patient.diagnosis && (
+                                    <div className="truncate">
+                                        <span className="font-semibold">Diagnosis:</span> {bed.patient.diagnosis}
+                                    </div>
+                                )}
+                                {bed.patient.criticalValues && (
+                                    <div className="truncate">
+                                        <span className="font-semibold">Critical:</span> {bed.patient.criticalValues}
+                                    </div>
+                                )}
+                           </div>
                           ) : (
                              <div className="flex flex-col items-center justify-between h-full">
                                 { !bed.isBooked && !bed.isUnavailable && <p className="text-muted-foreground font-semibold mb-2">Empty Bed</p> }
@@ -323,3 +339,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
+
+    
