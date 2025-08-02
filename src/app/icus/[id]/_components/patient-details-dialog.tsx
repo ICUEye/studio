@@ -243,11 +243,11 @@ export function PatientDetailsDialog({
             </DialogHeader>
             <form onSubmit={handleSubmit}>
                 <div className="flex flex-row flex-wrap gap-4 py-4">
-                    <div className="basis-1/4-gap-4 grow space-y-2">
+                    <div className="grow space-y-2">
                         <Label htmlFor="patient-name">Patient Name</Label>
                         <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
                     </div>
-                    <div className="basis-1/4-gap-4 grow space-y-2">
+                    <div className="grow space-y-2">
                         <Label htmlFor="patient-id">Patient ID</Label>
                         <Input 
                             id="patient-id" 
@@ -259,17 +259,18 @@ export function PatientDetailsDialog({
                                 }
                             }}
                             maxLength={10}
-                            required 
+                            required
+                            className="max-w-40" 
                         />
                     </div>
-                    <div className="basis-1/4-gap-4 grow space-y-2">
+                    <div className="grow space-y-2">
                         <Label htmlFor="admission-date">Admission Date</Label>
                         <Popover>
                             <PopoverTrigger asChild>
                                 <Button
                                 variant={"outline"}
                                 className={cn(
-                                    "w-full justify-start text-left font-normal",
+                                    "w-[200px] justify-start text-left font-normal",
                                     !admissionDate && "text-muted-foreground"
                                 )}
                                 >
@@ -282,11 +283,11 @@ export function PatientDetailsDialog({
                             </PopoverContent>
                         </Popover>
                     </div>
-                    <div className="basis-1/4-gap-4 grow space-y-2">
+                    <div className="grow space-y-2">
                         <Label htmlFor="age">Age</Label>
-                        <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required />
+                        <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required className="max-w-20" />
                     </div>
-                    <div className="basis-1/4-gap-4 grow space-y-2">
+                    <div className="grow space-y-2">
                         <Label htmlFor="gender">Gender</Label>
                         <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required>
                             <SelectTrigger id="gender">
@@ -299,33 +300,33 @@ export function PatientDetailsDialog({
                             </SelectContent>
                         </Select>
                     </div>
-                    <div className="basis-1/4-gap-4 grow space-y-2">
+                    <div className="grow space-y-2">
                         <Label htmlFor="sofa-score">SOFA Score</Label>
                         <div className="flex items-center gap-2">
-                            <Input id="sofa-score" type="number" value={patient.sofaScore || ''} onChange={(e) => handleChange('sofaScore', e.target.value)} />
+                            <Input id="sofa-score" type="number" value={patient.sofaScore || ''} onChange={(e) => handleChange('sofaScore', e.target.value)} className="max-w-20" />
                             <Button type="button" variant="outline" size="icon" onClick={() => setCalculatorType('sofa')}><Calculator className="h-4 w-4" /></Button>
                         </div>
                     </div>
-                    <div className="basis-1/4-gap-4 grow space-y-2">
+                    <div className="grow space-y-2">
                         <Label htmlFor="apache-score">APACHE II Score</Label>
                         <div className="flex items-center gap-2">
-                            <Input id="apache-score" type="number" value={patient.apacheScore || ''} onChange={(e) => handleChange('apacheScore', e.target.value)} />
+                            <Input id="apache-score" type="number" value={patient.apacheScore || ''} onChange={(e) => handleChange('apacheScore', e.target.value)} className="max-w-20" />
                             <Button type="button" variant="outline" size="icon" onClick={() => setCalculatorType('apache')}><Calculator className="h-4 w-4" /></Button>
                         </div>
                     </div>
-                    <div className="basis-1/4-gap-4 grow space-y-2">
+                    <div className="grow space-y-2">
                         <Label htmlFor="vasopressors">Vasopressors</Label>
                         <Input id="vasopressors" value={patient.vasopressors || ''} onChange={(e) => handleChange('vasopressors', e.target.value)} />
                     </div>
-                     <div className="basis-1/4-gap-4 grow space-y-2">
+                     <div className="grow space-y-2">
                         <Label htmlFor="feeding">Feeding</Label>
                         <Input id="feeding" value={patient.feeding || ''} onChange={(e) => handleChange('feeding', e.target.value)} />
                     </div>
-                    <div className="basis-1/4-gap-4 grow space-y-2">
+                    <div className="grow space-y-2">
                         <Label htmlFor="anticoagulant">Anticoagulant</Label>
                         <Input id="anticoagulant" value={patient.anticoagulant || ''} onChange={(e) => handleChange('anticoagulant', e.target.value)} />
                     </div>
-                     <div className="basis-1/4-gap-4 grow space-y-2">
+                     <div className="grow space-y-2">
                         <Label htmlFor="icu-fellow">ICU Fellow</Label>
                         <div className="relative">
                             <Input 
@@ -333,7 +334,7 @@ export function PatientDetailsDialog({
                                 value={patient.icuFellow || ''} 
                                 onChange={(e) => handleChange('icuFellow', e.target.value)} 
                                 required 
-                                className="pl-9"
+                                className="pl-9 max-w-48"
                             />
                             <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
                                 Dr.
@@ -367,7 +368,7 @@ export function PatientDetailsDialog({
                                     <Button
                                     variant={"outline"}
                                     className={cn(
-                                        "w-full justify-start text-left font-normal",
+                                        "w-[200px] justify-start text-left font-normal",
                                         !intubationDate && "text-muted-foreground"
                                     )}
                                     >
