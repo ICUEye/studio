@@ -250,72 +250,90 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="space-y-8">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-5 gap-2">
             <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Occupied / Total</CardTitle>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
+                    <CardTitle className="text-xs font-medium">Occupied / Total</CardTitle>
                     <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
-                <CardContent className="flex justify-center items-center h-full">
-                    <div className="text-4xl font-bold">{occupiedBeds} / {totalBeds}</div>
+                <CardContent className="flex justify-center items-center p-2">
+                    <div className="text-2xl font-bold">{occupiedBeds} / {totalBeds}</div>
                 </CardContent>
             </Card>
             <Card>
-                <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-medium">Bed Status</CardTitle>
+                <CardHeader className="pb-1 px-3">
+                    <CardTitle className="text-xs font-medium">Bed Status</CardTitle>
                 </CardHeader>
-                <CardContent>
-                    <div className="grid grid-cols-3 items-center text-xs w-full text-center gap-2">
-                        <div className="flex flex-col items-center gap-1">
-                            <BedIcon className="h-5 w-5 text-green-500"/>
-                            <span>Empty</span>
+                <CardContent className="p-2">
+                    <div className="grid grid-cols-3 items-center text-xs w-full text-center gap-1">
+                        <div className="flex flex-col items-center">
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <BedIcon className="h-4 w-4 text-green-500"/>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Empty</TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
                             <span className="font-bold">{emptyBeds}</span>
                         </div>
-                        <div className="flex flex-col items-center gap-1">
-                            <Wrench className="h-5 w-5 text-red-500"/>
-                            <span>Unavailable</span>
+                        <div className="flex flex-col items-center">
+                             <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Wrench className="h-4 w-4 text-red-500"/>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Unavailable</TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
                             <span className="font-bold">{unavailableBeds}</span>
                         </div>
-                        <div className="flex flex-col items-center gap-1">
-                            <Bookmark className="h-5 w-5 text-blue-500"/>
-                            <span>Booked</span>
+                        <div className="flex flex-col items-center">
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Bookmark className="h-4 w-4 text-blue-500"/>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Booked</TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
                             <span className="font-bold">{bookedBeds}</span>
                         </div>
                     </div>
                 </CardContent>
             </Card>
             <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">High Risk Patients</CardTitle>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
+                    <CardTitle className="text-xs font-medium">High Risk Patients</CardTitle>
                     <AlertTriangle className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
-                <CardContent>
-                    <div className="flex justify-between items-center">
-                        <span className="text-sm font-bold">SOFA &gt; 9:</span>
-                        <span className="text-base font-bold text-red-600 ml-4">{highSofaScore}</span>
+                <CardContent className="p-2">
+                    <div className="flex justify-between items-center text-xs">
+                        <span className="font-bold">SOFA &gt; 9:</span>
+                        <span className="font-bold text-red-600">{highSofaScore}</span>
                     </div>
-                    <div className="flex justify-between items-center">
-                        <span className="text-sm font-bold">APACHE &gt; 24:</span>
-                        <span className="text-base font-bold text-red-600 ml-4">{highApacheScore}</span>
+                    <div className="flex justify-between items-center text-xs">
+                        <span className="font-bold">APACHE &gt; 24:</span>
+                        <span className="font-bold text-red-600">{highApacheScore}</span>
                     </div>
                 </CardContent>
             </Card>
             <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">On Ventilator</CardTitle>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
+                    <CardTitle className="text-xs font-medium">On Ventilator</CardTitle>
                     <AirVent className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{onVentilator}</div>
+                <CardContent className="p-2">
+                    <div className="text-2xl font-bold text-center">{onVentilator}</div>
                 </CardContent>
             </Card>
             <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Isolation Required</CardTitle>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
+                    <CardTitle className="text-xs font-medium">Isolation Required</CardTitle>
                     <Biohazard className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{isolationRequired}</div>
+                <CardContent className="p-2">
+                    <div className="text-2xl font-bold text-center">{isolationRequired}</div>
                 </CardContent>
             </Card>
         </div>
