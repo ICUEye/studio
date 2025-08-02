@@ -85,21 +85,18 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   const handleAddHall = () => {
     if (newHallName.trim()) {
       handleAction('add-hall', { name: newHallName.trim() });
-      setNewHallName(''); // Clear input after adding
     }
   };
   
   const handleRenameHall = (hallId: string) => {
     if (editingHallName.trim()) {
       handleAction('rename-hall', { hallId, newName: editingHallName.trim() });
-      setEditingHallId(null);
     }
   }
 
   const handleRenameBed = (hallId: string, bedId: string) => {
     if (editingBedName.trim()) {
       handleAction('rename-bed', { hallId, bedId, newName: editingBedName.trim() });
-      setEditingBedId(null);
     }
   }
 
@@ -141,7 +138,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                         <div className="flex justify-between items-center py-4 -mt-16 pr-4">
                         {editingHallId === hall.id ? (
                             <div className="flex items-center gap-2 flex-grow ml-4">
-                                <Input value={editingHallName} onChange={e => setEditingHallName(e.target.value)} className="h-8"/>
+                                <Input autoFocus value={editingHallName} onChange={e => setEditingHallName(e.target.value)} className="h-8"/>
                                 <Button size="icon" className="h-8 w-8" onClick={() => handleRenameHall(hall.id)}><Save className="h-4 w-4"/></Button>
                                 <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingHallId(null)}><X className="h-4 w-4"/></Button>
                             </div>
@@ -185,7 +182,7 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                                         <div className="flex justify-between items-start gap-2">
                                             {editingBedId === bed.id ? (
                                                 <div className="flex items-center gap-2 flex-grow">
-                                                    <Input value={editingBedName} onChange={e => setEditingBedName(e.target.value)} className="h-8"/>
+                                                    <Input autoFocus value={editingBedName} onChange={e => setEditingBedName(e.target.value)} className="h-8"/>
                                                     <Button size="icon" className="h-8 w-8" onClick={() => handleRenameBed(hall.id, bed.id)}><Save className="h-4 w-4"/></Button>
                                                     <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingBedId(null)}><X className="h-4 w-4"/></Button>
                                                 </div>
