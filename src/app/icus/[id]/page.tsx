@@ -28,8 +28,6 @@ export default async function ICUPage({ params, searchParams }: { params: { id: 
   }
   
   return (
-    <>
       <ICUPageContent initialIcu={icu} initialAccessLevel={accessLevel as 'view' | 'edit'} />
-    </>
   );
 }

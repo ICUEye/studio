@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { IconMeaningDialog } from './icon-meaning-dialog';
 import { NoAnticoagulantIcon, NoVasopressorsIcon } from './shared-icons';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
@@ -86,7 +87,19 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const { toast } = useToast();
   const [hallFilter, setHallFilter] = useState<string[]>(initialIcu.halls?.map(h => h.id) || []);
   const [searchTerm, setSearchTerm] = useState('');
-  const [isMinimized, setIsMinimized] = useState(false);
+  
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const viewMode = searchParams.get('view') || 'detailed';
+  const isMinimized = viewMode === 'compact';
+
+  const toggleViewMode = () => {
+    const newViewMode = isMinimized ? 'detailed' : 'compact';
+    const params = new URLSearchParams(searchParams);
+    params.set('view', newViewMode);
+    router.replace(`${pathname}?${params.toString()}`);
+  }
 
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
@@ -177,41 +190,46 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <div className="flex justify-end items-center mb-4 gap-4">
-        <div className="relative w-full max-w-xs">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-                placeholder="Search by patient name or ID..."
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                className="pl-10"
-            />
+        <div className="flex justify-between items-center mb-4 gap-4">
+            <div className="flex-1 flex gap-4">
+                <div className="relative w-full max-w-xs">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        placeholder="Search by patient name or ID..."
+                        value={searchTerm}
+                        onChange={e => setSearchTerm(e.target.value)}
+                        className="pl-10"
+                    />
+                </div>
+                {icu.halls && icu.halls.length > 0 && (
+                <div className="flex items-center gap-2">
+                    <Label htmlFor="hall-filter">Filter by Hall:</Label>
+                    <MultiSelect
+                        id="hall-filter"
+                        options={hallOptions}
+                        selected={hallFilter}
+                        onChange={setHallFilter}
+                        className="w-[250px]"
+                    />
+                </div>
+                )}
+            </div>
+            <div className="flex items-center gap-2">
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="icon" onClick={toggleViewMode}>
+                                {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+                <IconMeaningDialog />
+            </div>
         </div>
-        {icu.halls && icu.halls.length > 0 && (
-          <div className="flex items-center gap-2">
-            <Label htmlFor="hall-filter">Filter by Hall:</Label>
-            <MultiSelect
-                id="hall-filter"
-                options={hallOptions}
-                selected={hallFilter}
-                onChange={setHallFilter}
-                className="w-[250px]"
-            />
-          </div>
-        )}
-         <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button variant="outline" size="icon" onClick={() => setIsMinimized(!isMinimized)}>
-                        {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
-                </TooltipContent>
-            </Tooltip>
-        </TooltipProvider>
-      </div>
       <div className="space-y-8">
         {!icu.halls || icu.halls.length === 0 ? (
           <Card>
