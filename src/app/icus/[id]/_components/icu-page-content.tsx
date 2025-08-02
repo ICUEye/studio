@@ -159,7 +159,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const unavailableBeds = allBeds.filter(b => b.isUnavailable).length;
   const bookedBeds = allBeds.filter(b => b.isBooked).length;
   const onVentilator = allBeds.filter(b => b.patient && Array.isArray(b.patient.oxygenationType) && b.patient.oxygenationType.includes('Ventilator')).length;
-  const isolationRequired = allBeds.filter(b => b.status === 'Isolation').length;
+  const isolationRequired = allBeds.filter(bed => bed.status === 'Isolation').length;
   const highSofaScore = allBeds.filter(b => b.patient && Number(b.patient.sofaScore) > 9).length;
   const highApacheScore = allBeds.filter(b => b.patient && Number(b.patient.apacheScore) > 24).length;
 
