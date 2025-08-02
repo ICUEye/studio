@@ -34,7 +34,9 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
         const onVentilator = Array.isArray(patient.oxygenationType) && patient.oxygenationType.includes('Ventilator');
         const onTracheostomy = Array.isArray(patient.oxygenationType) && patient.oxygenationType.includes('Tracheostomy');
 
-        if (onVentilator && !onTracheostomy && patient.intubationDate) {
+        if (onTracheostomy) {
+            setOnVentilatorLong(false);
+        } else if (onVentilator && patient.intubationDate) {
             const intubationDate = new Date(patient.intubationDate);
             const now = new Date();
             const diffDays = (now.getTime() - intubationDate.getTime()) / (1000 * 60 * 60 * 24);
@@ -379,4 +381,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     
 
     
+
 
