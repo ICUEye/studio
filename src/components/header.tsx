@@ -183,7 +183,7 @@ export default function Header() {
                        {hallOptions.map(hall => (
                          <Button
                             key={hall.value}
-                            variant={hallFilter.includes(hall.value) ? 'secondary' : 'ghost'}
+                            variant={hallFilter.includes(hall.value) ? 'default' : 'ghost'}
                             size="sm"
                             onClick={() => handleHallFilterToggle(hall.value)}
                             className="h-8 px-2"
@@ -229,7 +229,7 @@ export default function Header() {
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Edit Halls & Beds</p>
+                                    <p>Edit Halls &amp; Beds</p>
                                 </TooltipContent>
                             </Tooltip>
                         </TooltipProvider>
