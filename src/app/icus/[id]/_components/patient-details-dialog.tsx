@@ -61,7 +61,11 @@ const getInitialPatientState = (patient?: Patient): Patient => {
         plan: '',
     };
 
-    if (!initialState.oxygenationType || initialState.oxygenationType.length === 0) {
+    if (!initialState.oxygenationType || !Array.isArray(initialState.oxygenationType)) {
+        initialState.oxygenationType = ['Room Air'];
+    }
+    
+    if (initialState.oxygenationType.length === 0) {
         initialState.oxygenationType = ['Room Air'];
     }
 
@@ -175,6 +179,8 @@ export function PatientDetailsDialog({
     setCalculatorType(null);
   }
 
+  const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : (patient.oxygenationType ? [patient.oxygenationType] : []);
+
   return (
     <>
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -276,7 +282,7 @@ export function PatientDetailsDialog({
                             <MultiSelect 
                                 id="oxygenation"
                                 options={oxygenationOptions}
-                                selected={patient.oxygenationType || []}
+                                selected={oxygenationTypeValue}
                                 onChange={(selected) => handleChange('oxygenationType', selected)}
                                 className="w-full"
                             />
@@ -345,3 +351,5 @@ export function PatientDetailsDialog({
     </>
   );
 }
+
+    
