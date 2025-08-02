@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut, Edit, Info, Expand, Shrink } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Edit, Info, Expand, Shrink, AlertTriangle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -79,6 +79,7 @@ export default function Header() {
   
   const viewMode = searchParams.get('view') || 'detailed';
   const isMinimized = viewMode === 'compact';
+  const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
 
   useEffect(() => {
     async function fetchICU() {
@@ -98,8 +99,18 @@ export default function Header() {
 
   const toggleViewMode = () => {
     const newViewMode = isMinimized ? 'detailed' : 'compact';
-    const params = new URLSearchParams(searchParams);
+    const params = new URLSearchParams(searchParams.toString());
     params.set('view', newViewMode);
+    router.replace(`${pathname}?${params.toString()}`);
+  }
+
+  const toggleCriticalFilter = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (showCriticalOnly) {
+        params.delete('showCriticalOnly');
+    } else {
+        params.set('showCriticalOnly', 'true');
+    }
     router.replace(`${pathname}?${params.toString()}`);
   }
 
@@ -128,6 +139,18 @@ export default function Header() {
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
+                 <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="icon" onClick={toggleCriticalFilter} data-active={showCriticalOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                                <AlertTriangle className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{showCriticalOnly ? 'Show All Patients' : 'Show Critical Only'}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
                  <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>

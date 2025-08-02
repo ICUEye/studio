@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search, Expand, Shrink, Info } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search, Expand, Shrink, Info, AlertTriangle } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -93,6 +93,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const searchParams = useSearchParams();
   const viewMode = searchParams.get('view') || 'detailed';
   const isMinimized = viewMode === 'compact';
+  const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
 
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
@@ -159,21 +160,31 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
   const searchedAndFilteredHalls = filteredHalls
     .map(hall => {
-      if (!searchTerm.trim()) {
-        return hall;
-      }
-      const filteredBeds = hall.beds.filter(bed => {
-        if (!bed.patient) {
-          return false;
+      
+      const bedsWithPatients = hall.beds.filter(bed => {
+        // Search filter
+        if (searchTerm.trim()) {
+          if (!bed.patient) return false;
+          const searchTermLower = searchTerm.toLowerCase();
+          const patientName = bed.patient.name?.toLowerCase() || '';
+          const patientId = bed.patient.id?.toLowerCase() || '';
+          if (!(patientName.includes(searchTermLower) || patientId.includes(searchTermLower))) {
+            return false;
+          }
         }
-        const searchTermLower = searchTerm.toLowerCase();
-        const patientName = bed.patient.name?.toLowerCase() || '';
-        const patientId = bed.patient.id?.toLowerCase() || '';
-        return patientName.includes(searchTermLower) || patientId.includes(searchTermLower);
+
+        // Critical value filter
+        if (showCriticalOnly) {
+           if (!bed.patient || !bed.patient.criticalValues) {
+             return false;
+           }
+        }
+        
+        return true;
       });
 
-      if (filteredBeds.length > 0) {
-        return { ...hall, beds: filteredBeds };
+      if (bedsWithPatients.length > 0) {
+        return { ...hall, beds: bedsWithPatients };
       }
       return null;
     })
@@ -223,7 +234,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
             </CardContent>
           </Card>
         ) : (
-          <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={hallFilter.join(',') + searchTerm}>
+          <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={hallFilter.join(',') + searchTerm + showCriticalOnly}>
             {searchedAndFilteredHalls.map((hall: Hall) => (
               <AccordionItem value={hall.id} key={hall.id}>
                  <div className="flex items-center w-full">
