@@ -89,7 +89,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const isMinimized = viewMode === 'compact';
   const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
   const showHighSofaOnly = searchParams.get('showHighSofaOnly') === 'true';
-  const showHighApacheOnly = searchParams.get('showHighApacheOnly') === 'true';
+  const showHighApacheOnly = search_params.get('showHighApacheOnly') === 'true';
   const searchTerm = searchParams.get('search') || '';
 
   const hallFilterParams = searchParams.get('halls');
@@ -124,6 +124,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   }, [icu.id, icu.halls, accessLevel, fetchICU, toast]);
   
   const handleBedClick = (bed: Bed) => {
+    if (bed.isBooked || bed.isUnavailable) {
+        return;
+    }
     setSelectedBed(bed);
   }
   
@@ -241,7 +244,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                         key={bed.id} 
                         className={cn(
                             'transition-shadow relative overflow-hidden flex flex-col',
-                            (accessLevel === 'edit' || bed.patient) ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
+                            (accessLevel === 'edit' || bed.patient) && !bed.isBooked && !bed.isUnavailable ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
                             !bed.patient && !bed.isBooked && 'bg-muted/50',
                             bed.isBooked && 'bg-blue-200',
                             bed.isUnavailable && 'bg-gray-200 opacity-70'
