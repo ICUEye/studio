@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Settings } from 'lucide-react';
+import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Edit, ShieldAlert, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -64,113 +64,104 @@ function ManageICUsButton() {
   );
 }
 
+function HeaderActions() {
+    const pathname = usePathname();
+    const router = useRouter();
+    const searchParams = useSearchParams();
 
-export default function Header() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const searchParams = useSearchParams();
+    const [icu, setIcu] = useState<ICU | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
-  const [icu, setIcu] = useState<ICU | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const isEditPage = pathname.startsWith('/icus/edit');
-  const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)$/);
-  const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
-  
-  const accessLevel = searchParams.get('accessLevel');
-  const isIcuPage = !!(icuId && accessLevel);
-  
-  const viewMode = searchParams.get('view') || 'detailed';
-  const isMinimized = viewMode === 'compact';
-  const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
-  const showHighScoresOnly = searchParams.get('showHighScoresOnly') === 'true';
-  const searchTerm = searchParams.get('search') || '';
-
-  useEffect(() => {
-    async function fetchICU() {
-      setIsLoading(true);
-      if (icuId) {
-        const fetchedIcu = await getICUById(icuId);
-        setIcu(fetchedIcu || null);
-      } else {
-        setIcu(null);
-      }
-      setIsLoading(false);
-    }
-    fetchICU();
-  }, [icuId]);
-  
-  const createQueryString = (name: string, value: string) => {
-    const params = new URLSearchParams(searchParams.toString())
-    if (value) {
-        params.set(name, value)
-    } else {
-        params.delete(name)
-    }
-    return params.toString()
-  }
-
-  const toggleViewMode = () => {
-    const newViewMode = isMinimized ? 'detailed' : 'compact';
-    router.replace(`${pathname}?${createQueryString('view', newViewMode)}`);
-  }
-
-  const toggleCriticalFilter = () => {
-    const newShowCriticalOnly = !showCriticalOnly;
-    router.replace(`${pathname}?${createQueryString('showCriticalOnly', newShowCriticalOnly ? 'true' : '')}`);
-  }
-
-  const toggleHighScoresFilter = () => {
-    const newShowHighScoresOnly = !showHighScoresOnly;
-    router.replace(`${pathname}?${createQueryString('showHighScoresOnly', newShowHighScoresOnly ? 'true' : '')}`);
-  }
-
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    router.replace(`${pathname}?${createQueryString('search', e.target.value)}`);
-  }
-
-  const hallFilterParams = searchParams.get('halls');
-  
-  const hallOptions = icu?.halls?.map(hall => ({ label: hall.name, value: hall.id })) || [];
-  const hallFilter = hallFilterParams ? hallFilterParams.split(',') : hallOptions.map(h => h.value);
-
-  const handleHallFilterToggle = (hallId: string) => {
-    let newSelectedHalls: string[];
-    const isCurrentlySelected = hallFilter.includes(hallId);
-
-    if (isCurrentlySelected) {
-      newSelectedHalls = hallFilter.filter((id) => id !== hallId);
-    } else {
-      newSelectedHalls = [...hallFilter, hallId];
-    }
+    const isEditPage = pathname.startsWith('/icus/edit');
+    const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)$/);
+    const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
     
-    if (newSelectedHalls.length === 0) {
-      // If no halls are selected, default to all halls
-      router.replace(`${pathname}?${createQueryString('halls', hallOptions.map(h => h.value).join(','))}`);
-    } else {
-      router.replace(`${pathname}?${createQueryString('halls', newSelectedHalls.join(','))}`);
+    const accessLevel = searchParams.get('accessLevel');
+    const isIcuPage = !!(icuId && accessLevel);
+    
+    const viewMode = searchParams.get('view') || 'detailed';
+    const isMinimized = viewMode === 'compact';
+    const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
+    const showHighScoresOnly = searchParams.get('showHighScoresOnly') === 'true';
+    const searchTerm = searchParams.get('search') || '';
+
+    useEffect(() => {
+        async function fetchICU() {
+        if (icuId) {
+            setIsLoading(true);
+            const fetchedIcu = await getICUById(icuId);
+            setIcu(fetchedIcu || null);
+            setIsLoading(false);
+        } else {
+            setIcu(null);
+            setIsLoading(false);
+        }
+        }
+        fetchICU();
+    }, [icuId]);
+
+    const createQueryString = (name: string, value: string) => {
+        const params = new URLSearchParams(searchParams.toString())
+        if (value) {
+            params.set(name, value)
+        } else {
+            params.delete(name)
+        }
+        return params.toString()
     }
-  };
 
+    const toggleViewMode = () => {
+        const newViewMode = isMinimized ? 'detailed' : 'compact';
+        router.replace(`${pathname}?${createQueryString('view', newViewMode)}`);
+    }
 
-  return (
-    <header className="bg-card border-b shadow-sm sticky top-0 z-40">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2">
-            <Link href="/icus" className="flex items-center gap-2">
-                <Eye className="h-8 w-8 text-primary" />
-                <h1 className="text-2xl font-bold text-primary font-headline hidden sm:block">
-                    ICU Eye
-                </h1>
-            </Link>
-             {isIcuPage && icu && !isLoading && (
-                <>
-                    <span className="text-muted-foreground">/</span>
-                    <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
-                </>
-            )}
-        </div>
+    const toggleCriticalFilter = () => {
+        const newShowCriticalOnly = !showCriticalOnly;
+        router.replace(`${pathname}?${createQueryString('showCriticalOnly', newShowCriticalOnly ? 'true' : '')}`);
+    }
+
+    const toggleHighScoresFilter = () => {
+        const newShowHighScoresOnly = !showHighScoresOnly;
+        router.replace(`${pathname}?${createQueryString('showHighScoresOnly', newShowHighScoresOnly ? 'true' : '')}`);
+    }
+
+    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        router.replace(`${pathname}?${createQueryString('search', e.target.value)}`);
+    }
+
+    const hallFilterParams = searchParams.get('halls');
+    
+    const hallOptions = icu?.halls?.map(hall => ({ label: hall.name, value: hall.id })) || [];
+    const hallFilter = hallFilterParams ? hallFilterParams.split(',') : hallOptions.map(h => h.value);
+
+    const handleHallFilterToggle = (hallId: string) => {
+        let newSelectedHalls: string[];
+        const isCurrentlySelected = hallFilter.includes(hallId);
+
+        if (isCurrentlySelected) {
+        newSelectedHalls = hallFilter.filter((id) => id !== hallId);
+        } else {
+        newSelectedHalls = [...hallFilter, hallId];
+        }
+        
+        if (newSelectedHalls.length === 0) {
+        // If no halls are selected, default to all halls
+        router.replace(`${pathname}?${createQueryString('halls', hallOptions.map(h => h.value).join(','))}`);
+        } else {
+        router.replace(`${pathname}?${createQueryString('halls', newSelectedHalls.join(','))}`);
+        }
+    };
+    
+    return (
         <div className="flex items-center gap-4">
+             <div className="flex items-center gap-2">
+                {isIcuPage && !isLoading && icu && (
+                    <>
+                        <span className="text-muted-foreground">/</span>
+                        <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
+                    </>
+                )}
+            </div>
             {isEditPage ? (
             <Button variant="ghost" size="icon" onClick={() => router.back()}>
                 <ArrowLeft />
@@ -244,9 +235,9 @@ export default function Header() {
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button variant="outline" size="icon">
+                           <Button variant="outline" size="icon">
                              <Edit className="h-4 w-4" />
-                          </Button>
+                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
                           <p>Edit Halls &amp; Beds</p>
@@ -262,11 +253,33 @@ export default function Header() {
                     </Link>
                 </Button>
             </div>
-            ) : !isIcuPage ? (
+            ) : !isIcuPage && !isLoading ? (
                 <ManageICUsButton />
             ) : null}
         </div>
+    );
+}
+
+
+export default function Header() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  return (
+    <header className="bg-card border-b shadow-sm sticky top-0 z-40">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-2">
+            <Link href="/icus" className="flex items-center gap-2">
+                <Eye className="h-8 w-8 text-primary" />
+                <h1 className="text-2xl font-bold text-primary font-headline hidden sm:block">
+                    ICU Eye
+                </h1>
+            </Link>
+        </div>
+        {mounted && <HeaderActions />}
       </div>
     </header>
   );
 }
+
+    
