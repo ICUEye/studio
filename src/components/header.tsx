@@ -5,7 +5,7 @@ import { Eye, ArrowLeft, LogOut, Info, Expand, Shrink, AlertTriangle, Search, Ed
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Input } from './ui/input';
 import { checkManagePassword, getICUById } from '@/lib/actions';
@@ -72,9 +72,6 @@ function HeaderActions() {
     const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)$/);
     const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
     
-    const [icu, setIcu] = useState<ICU | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-
     const isEditPage = pathname.startsWith('/icus/edit');
     const accessLevel = searchParams.get('accessLevel');
     const isIcuPage = !!(icuId && accessLevel);
@@ -85,20 +82,19 @@ function HeaderActions() {
     const showHighScoresOnly = searchParams.get('showHighScoresOnly') === 'true';
     const searchTerm = searchParams.get('search') || '';
 
+    const [icu, setIcu] = useState<ICU | null>(null);
     useEffect(() => {
         async function fetchICU() {
             if (icuId) {
-                setIsLoading(true);
                 const fetchedIcu = await getICUById(icuId);
                 setIcu(fetchedIcu || null);
-                setIsLoading(false);
             } else {
                 setIcu(null);
-                setIsLoading(false);
             }
         }
         fetchICU();
     }, [icuId]);
+
 
     const createQueryString = (name: string, value: string) => {
         const params = new URLSearchParams(searchParams.toString())
@@ -151,122 +147,127 @@ function HeaderActions() {
         }
     };
     
-    if (isLoading) {
-        return <div className="flex items-center gap-2 h-10 w-64 animate-pulse bg-muted rounded-md"></div>;
+    if (isEditPage) {
+        return (
+            <Button variant="ghost" size="icon" onClick={() => router.back()}>
+                <ArrowLeft />
+                <span className="sr-only">Back</span>
+            </Button>
+        )
     }
 
-    return (
-        <div className="flex items-center gap-4">
-            {isIcuPage && !isLoading && icu && (
-                 <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground">/</span>
-                    <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
+    if(isIcuPage) {
+        return (
+            <div className="flex items-center gap-2">
+                    <div className="relative w-full max-w-xs">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        placeholder="Search by patient name or ID..."
+                        value={searchTerm}
+                        onChange={handleSearchChange}
+                        className="pl-10"
+                    />
                 </div>
-            )}
-            <div className="flex items-center gap-4">
-                {isEditPage ? (
-                <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                    <ArrowLeft />
-                    <span className="sr-only">Back</span>
-                </Button>
-                ) : isIcuPage ? (
-                <div className="flex items-center gap-2">
-                     <div className="relative w-full max-w-xs">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            placeholder="Search by patient name or ID..."
-                            value={searchTerm}
-                            onChange={handleSearchChange}
-                            className="pl-10"
-                        />
+                {icu && icu.halls && icu.halls.length > 1 && (
+                    <div className="flex items-center gap-1 rounded-md border bg-muted p-0.5">
+                        {hallOptions.map(hall => (
+                            <Button
+                            key={hall.value}
+                            variant={hallFilter.includes(hall.value) ? 'default' : 'ghost'}
+                            size="sm"
+                            onClick={() => handleHallFilterToggle(hall.value)}
+                            className={cn("h-8 px-2", hallFilter.includes(hall.value) && "bg-primary text-primary-foreground hover:bg-primary/90")}
+                            >
+                            {hall.label}
+                            </Button>
+                        ))}
                     </div>
-                    {icu && icu.halls && icu.halls.length > 1 && (
-                        <div className="flex items-center gap-1 rounded-md border bg-muted p-0.5">
-                           {hallOptions.map(hall => (
-                             <Button
-                                key={hall.value}
-                                variant={hallFilter.includes(hall.value) ? 'default' : 'ghost'}
-                                size="sm"
-                                onClick={() => handleHallFilterToggle(hall.value)}
-                                className={cn("h-8 px-2", hallFilter.includes(hall.value) && "bg-primary text-primary-foreground hover:bg-primary/90")}
-                              >
-                               {hall.label}
-                             </Button>
-                           ))}
-                        </div>
-                    )}
-                     <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button variant="outline" size="icon" onClick={toggleCriticalFilter} data-active={showCriticalOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
-                                    <AlertTriangle className="h-4 w-4" />
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{showCriticalOnly ? 'Show All Patients' : 'Show Critical Only'}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                     <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button variant="outline" size="icon" onClick={toggleHighScoresFilter} data-active={showHighScoresOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
-                                    <ShieldAlert className="h-4 w-4" />
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{showHighScoresOnly ? 'Show All Patients' : 'Show High-Score Patients Only'}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                     <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button variant="outline" size="icon" onClick={toggleViewMode}>
-                                    {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                    <IconMeaningDialog />
-                     {accessLevel === 'edit' && icuId && (
-                        <HallsBedsManagementDialog icuId={icuId}>
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button variant="outline" size="icon">
-                                            <Edit className="h-4 w-4" />
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>Edit Halls &amp; Beds</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
-                        </HallsBedsManagementDialog>
-                    )}
-                     <Button asChild variant="ghost" size="icon">
-                        <Link href="/icus">
-                            <LogOut />
-                            <span className="sr-only">Logout</span>
-                        </Link>
-                    </Button>
-                </div>
-                ) : (
-                    <ManageICUsButton />
                 )}
+                    <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="icon" onClick={toggleCriticalFilter} data-active={showCriticalOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                                <AlertTriangle className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{showCriticalOnly ? 'Show All Patients' : 'Show Critical Only'}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+                    <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="icon" onClick={toggleHighScoresFilter} data-active={showHighScoresOnly} className="data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                                <ShieldAlert className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{showHighScoresOnly ? 'Show All Patients' : 'Show High-Score Patients Only'}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+                    <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="icon" onClick={toggleViewMode}>
+                                {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+                <IconMeaningDialog />
+                    {accessLevel === 'edit' && icuId && (
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button asChild variant="outline" size="icon">
+                                        <Link href="/icu-manager">
+                                            <Edit className="h-4 w-4" />
+                                        </Link>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Edit Halls &amp; Beds</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    )}
+                    <Button asChild variant="ghost" size="icon">
+                    <Link href="/icus">
+                        <LogOut />
+                        <span className="sr-only">Logout</span>
+                    </Link>
+                </Button>
             </div>
-        </div>
-    );
-}
+        )
+    }
 
+    return <ManageICUsButton />;
+}
 
 export default function Header() {
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const [icu, setIcu] = useState<ICU | null>(null);
+  const pathname = usePathname();
+  const icuIdMatch = pathname.match(/^\/icus\/([a-zA-Z0-9]+)$/);
+  const icuId = icuIdMatch ? icuIdMatch[1] : undefined;
+
+  useEffect(() => {
+    setMounted(true);
+    async function fetchICU() {
+        if (icuId) {
+            const fetchedIcu = await getICUById(icuId);
+            setIcu(fetchedIcu || null);
+        } else {
+            setIcu(null);
+        }
+    }
+    fetchICU();
+  }, [icuId]);
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -278,6 +279,12 @@ export default function Header() {
                     ICU Eye
                 </h1>
             </Link>
+            {mounted && icu && (
+                <div className="flex items-center gap-2">
+                <span className="text-muted-foreground">/</span>
+                <h2 className="text-xl font-semibold text-foreground">{icu.name}</h2>
+            </div>
+            )}
         </div>
         {mounted && <HeaderActions />}
       </div>
