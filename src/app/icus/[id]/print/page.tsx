@@ -1,12 +1,13 @@
 
+'use client';
+
 import { getICUById } from '@/lib/actions';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Check, X } from 'lucide-react';
-
-export const dynamic = 'force-dynamic';
+import { useEffect, useState } from 'react';
 
 const getSofaScoreColor = (score: number | string | undefined | null): string => {
     const numericScore = Number(score);
@@ -56,7 +57,7 @@ const PatientRow = ({ bed }: { bed: Bed }) => {
             <td className="border p-2">{patient.diagnosis}</td>
             <td className="border p-2">{Array.isArray(patient.oxygenationType) ? patient.oxygenationType.join(', ') : ''}</td>
             <td className="border p-2">{patient.criticalValues}</td>
-            <td className="border p-2">{new Date(patient.admissionDate || '').toLocaleDateString()}</td>
+            <td className="border p-2">{patient.admissionDate ? new Date(patient.admissionDate).toLocaleDateString() : ''}</td>
         </tr>
     );
 };
@@ -90,12 +91,24 @@ const HallSection = ({ hall }: { hall: Hall }) => {
 };
 
 
-export default async function PrintICUPage({ params }: { params: { id: string } }) {
-    const { id } = params;
-    const icu = await getICUById(id);
+export default function PrintICUPage() {
+    const params = useParams();
+    const id = params.id as string;
+    const [icu, setIcu] = useState<ICU | null>(null);
+
+    useEffect(() => {
+        if(id) {
+            getICUById(id).then(icuData => {
+                if (!icuData) {
+                    notFound();
+                }
+                setIcu(icuData);
+            });
+        }
+    }, [id]);
 
     if (!icu) {
-        notFound();
+        return <div>Loading...</div>;
     }
     
     return (
