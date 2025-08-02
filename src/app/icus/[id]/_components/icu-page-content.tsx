@@ -278,19 +278,21 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                                 </div>
                             </div>
                         )}
-                        <CardHeader className={cn('flex flex-col gap-1 p-3', bed.status && 'pl-10')}>
-                           {bed.patient && (bed.patient.sofaScore || bed.patient.apacheScore) && (
-                                <div className="absolute top-2 right-2 flex gap-x-2 text-xs font-semibold">
-                                    {bed.patient.apacheScore && <div className="p-1 bg-card/70 rounded-full px-2 py-1 border border-foreground/30">APACHE II: <span className="font-bold">{bed.patient.apacheScore}</span></div>}
-                                    {bed.patient.sofaScore && <div className="p-1 bg-card/70 rounded-full px-2 py-1 border border-foreground/30">SOFA: <span className="font-bold">{bed.patient.sofaScore}</span></div>}
-                                </div>
-                           )}
+                        <CardHeader className={cn('flex flex-col gap-2 p-3', bed.status && 'pl-10')}>
+                            <div className="flex justify-between items-start">
+                                <CardTitle className="text-lg font-semibold">{bed.name || `Bed ${bed.id}`}</CardTitle>
+                                {bed.patient && (bed.patient.sofaScore || bed.patient.apacheScore) && (
+                                    <div className="flex gap-x-1 text-xs">
+                                        {bed.patient.apacheScore && <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30">APACHE II: <span className="font-bold">{bed.patient.apacheScore}</span></div>}
+                                        {bed.patient.sofaScore && <div className="p-1 bg-card/70 rounded-full px-2 py-0.5 border border-foreground/30">SOFA: <span className="font-bold">{bed.patient.sofaScore}</span></div>}
+                                    </div>
+                                )}
+                            </div>
                            <div className="flex justify-between items-start">
-                                <CardTitle className="text-lg flex items-center gap-x-2 whitespace-nowrap pt-5">
-                                  <span>{bed.name || `Bed ${bed.id}`}</span>
-                                  {bed.patient && <span className="font-normal text-base">{bed.patient.name}</span>}
-                                  {bed.patient && bed.patient.id && <span className="text-sm text-muted-foreground">{bed.patient.id}</span>}
-                                </CardTitle>
+                                <div className="text-base font-semibold flex items-center gap-x-2">
+                                  {bed.patient && <span>{bed.patient.name}</span>}
+                                </div>
+                                {bed.patient && bed.patient.id && <span className="text-sm text-muted-foreground">{bed.patient.id}</span>}
                            </div>
                            {bed.patient && <PatientStatusIcons patient={bed.patient} />}
                         </CardHeader>
@@ -385,5 +387,3 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
-
-    
