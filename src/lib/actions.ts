@@ -75,8 +75,7 @@ export async function updateAdminPassword(prevState: ManagePasswordState, formDa
   
   adminPassword = newPassword;
 
-  revalidatePath('/icus/edit');
-  revalidatePath('/icus');
+  revalidatePath('/icus', 'layout');
 
   return { success: 'Password updated successfully' };
 }
@@ -113,8 +112,7 @@ export async function addICU(prevState: any, formData: FormData) {
   };
 
   icus.push(newICU);
-  revalidatePath('/icus');
-  revalidatePath(`/icus/${newICU.id}`);
+  revalidatePath('/icus', 'layout');
   return { success: true };
 }
 
@@ -136,8 +134,7 @@ export async function updateICU(formData: FormData) {
   if (editPassword) icus[icuIndex].editPassword = editPassword;
   if (supervisorPassword) icus[icuIndex].supervisorPassword = supervisorPassword;
   
-  revalidatePath('/icus');
-  revalidatePath(`/icus/${id}`);
+  revalidatePath('/icus', 'layout');
   return { success: true };
 }
 
@@ -149,8 +146,7 @@ export async function deleteICU(id: string) {
   }
 
   icus.splice(icuIndex, 1);
-  revalidatePath('/icus');
-  revalidatePath(`/icus/${id}`);
+  revalidatePath('/icus', 'layout');
   return { success: true };
 }
 
