@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import type { ICU, ManagePasswordState, Patient, Hall, Bed } from '@/lib/types';
@@ -173,7 +174,7 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
 
 export async function manageHallsAndBeds(
   icuId: string, 
-  action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'update-bed-extra-status', 
+  action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'update-bed-extra-status' | 'discharge-all-beds-in-hall', 
   payload: any
 ) {
     const icu = icus.find(i => i.id === icuId);
@@ -264,6 +265,20 @@ export async function manageHallsAndBeds(
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
+            }
+            return { error: 'Hall not found.' };
+        }
+
+        case 'discharge-all-beds-in-hall': {
+            const { hallId } = payload;
+            const hall = icu.halls.find(h => h.id === hallId);
+            if (hall) {
+                hall.beds.forEach(bed => {
+                    bed.patient = undefined;
+                });
+                revalidatePath(`/icus/${icuId}`);
+                revalidatePath(`/icus/${icuId}/edit`);
+                return { success: true };
             }
             return { error: 'Hall not found.' };
         }
