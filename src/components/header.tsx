@@ -262,6 +262,7 @@ export default function Header() {
   const isIcusEditPage = pathname === '/icus/edit';
   const isIcuManagerPage = /^\/icus\/[a-zA-Z0-9]+\/edit$/.test(pathname);
   const isLoginPage = pathname === '/login';
+  const isPrintPage = pathname.endsWith('/print');
   const [mounted, setMounted] = React.useState(false);
 
   useEffect(() => {
@@ -279,7 +280,7 @@ export default function Header() {
 
   if (!mounted) {
     return (
-        <header className="bg-card border-b shadow-sm sticky top-0 z-40">
+        <header className="bg-card border-b shadow-sm sticky top-0 z-40 print:hidden">
             <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center gap-2">
                     <Link href="/icus" className="flex items-center gap-2">
@@ -295,6 +296,10 @@ export default function Header() {
             </div>
         </header>
     );
+  }
+
+  if (isPrintPage) {
+      return null;
   }
 
   return (
