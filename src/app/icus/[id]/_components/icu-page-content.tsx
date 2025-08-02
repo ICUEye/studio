@@ -112,6 +112,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   }, [icu.id, toast]);
 
   useEffect(() => {
+    setIcu(initialIcu);
+  }, [initialIcu]);
+
+  useEffect(() => {
     if (accessLevel === 'edit' && (!icu.halls || icu.halls.length === 0)) {
         const addInitialHall = async () => {
             const result = await manageHallsAndBeds(icu.id, 'add-hall', { name: 'Hall A', withBeds: true });

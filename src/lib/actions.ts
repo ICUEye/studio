@@ -113,6 +113,7 @@ export async function addICU(prevState: any, formData: FormData) {
 
   icus.push(newICU);
   revalidatePath('/icus', 'layout');
+  revalidatePath('/icus/[id]', 'page');
   return { success: true };
 }
 
@@ -135,6 +136,7 @@ export async function updateICU(formData: FormData) {
   if (supervisorPassword) icus[icuIndex].supervisorPassword = supervisorPassword;
   
   revalidatePath('/icus', 'layout');
+  revalidatePath(`/icus/${id}`, 'page');
   return { success: true };
 }
 
@@ -147,6 +149,7 @@ export async function deleteICU(id: string) {
 
   icus.splice(icuIndex, 1);
   revalidatePath('/icus', 'layout');
+  revalidatePath(`/icus/${id}`, 'page');
   return { success: true };
 }
 
@@ -164,7 +167,7 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
     bed.isBooked = false; // When patient is added, it's no longer booked
     bed.isUnavailable = false; // Or unavailable
 
-    revalidatePath(`/icus/${icuId}`);
+    revalidatePath(`/icus/${icuId}`, 'page');
 
     return { success: true };
 }
@@ -190,23 +193,23 @@ export async function manageHallsAndBeds(
                 newHall.beds.push({ id: `b${nextBedId++}`, name: '2', status: null });
             }
             icu.halls.push(newHall);
-            revalidatePath(`/icus/${icuId}`);
-            revalidatePath(`/icus/${icuId}/edit`);
+            revalidatePath(`/icus/${icuId}`, 'page');
+            revalidatePath(`/icus/${icuId}/edit`, 'page');
             return { success: true, hallId: newHall.id };
         }
 
         case 'delete-hall':
             icu.halls = icu.halls.filter(h => h.id !== payload.hallId);
-            revalidatePath(`/icus/${icuId}`);
-            revalidatePath(`/icus/${icuId}/edit`);
+            revalidatePath(`/icus/${icuId}`, 'page');
+            revalidatePath(`/icus/${icuId}/edit`, 'page');
             return { success: true };
 
         case 'rename-hall':
             const hallToRename = icu.halls.find(h => h.id === payload.hallId);
             if (hallToRename) {
                 hallToRename.name = payload.newName;
-                revalidatePath(`/icus/${icuId}`);
-                revalidatePath(`/icus/${icuId}/edit`);
+                revalidatePath(`/icus/${icuId}`, 'page');
+                revalidatePath(`/icus/${icuId}/edit`, 'page');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -216,8 +219,8 @@ export async function manageHallsAndBeds(
             if (hallForNewBed) {
                 const newBed: Bed = { id: `b${nextBedId++}`, name: payload.name || `${hallForNewBed.beds.length + 1}`, status: null };
                 hallForNewBed.beds.push(newBed);
-                revalidatePath(`/icus/${icuId}`);
-                revalidatePath(`/icus/${icuId}/edit`);
+                revalidatePath(`/icus/${icuId}`, 'page');
+                revalidatePath(`/icus/${icuId}/edit`, 'page');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -226,8 +229,8 @@ export async function manageHallsAndBeds(
              const hallForBedDeletion = icu.halls.find(h => h.id === payload.hallId);
              if (hallForBedDeletion) {
                 hallForBedDeletion.beds = hallForBedDeletion.beds.filter(b => b.id !== payload.bedId);
-                revalidatePath(`/icus/${icuId}`);
-                revalidatePath(`/icus/${icuId}/edit`);
+                revalidatePath(`/icus/${icuId}`, 'page');
+                revalidatePath(`/icus/${icuId}/edit`, 'page');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -238,7 +241,7 @@ export async function manageHallsAndBeds(
                 const bedToUpdate = hallForBedStatus.beds.find(b => b.id === payload.bedId);
                 if (bedToUpdate) {
                     bedToUpdate.status = payload.status;
-                    revalidatePath(`/icus/${icuId}`);
+                    revalidatePath(`/icus/${icuId}`, 'page');
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -251,8 +254,8 @@ export async function manageHallsAndBeds(
                 const bedToRename = hallToFind.beds.find(b => b.id === payload.bedId);
                 if (bedToRename) {
                     bedToRename.name = payload.newName;
-                    revalidatePath(`/icus/${icuId}`);
-                    revalidatePath(`/icus/${icuId}/edit`);
+                    revalidatePath(`/icus/${icuId}`, 'page');
+                    revalidatePath(`/icus/${icuId}/edit`, 'page');
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -267,7 +270,7 @@ export async function manageHallsAndBeds(
                 if (bed) {
                     if(isBooked !== undefined) bed.isBooked = isBooked;
                     if(isUnavailable !== undefined) bed.isUnavailable = isUnavailable;
-                    revalidatePath(`/icus/${icuId}`);
+                    revalidatePath(`/icus/${icuId}`, 'page');
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -282,8 +285,8 @@ export async function manageHallsAndBeds(
                 hall.beds.forEach(bed => {
                     bed.patient = undefined;
                 });
-                revalidatePath(`/icus/${icuId}`);
-                revalidatePath(`/icus/${icuId}/edit`);
+                revalidatePath(`/icus/${icuId}`, 'page');
+                revalidatePath(`/icus/${icuId}/edit`, 'page');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -303,8 +306,8 @@ export async function manageHallsAndBeds(
             
             icu.halls = reorderedHalls;
 
-            revalidatePath(`/icus/${icuId}`);
-            revalidatePath(`/icus/${icuId}/edit`);
+            revalidatePath(`/icus/${icuId}`, 'page');
+            revalidatePath(`/icus/${icuId}/edit`, 'page');
             return { success: true };
         }
     }

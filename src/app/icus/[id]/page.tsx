@@ -7,11 +7,10 @@ import { notFound } from 'next/navigation';
 export const dynamic = 'force-dynamic';
 
 export default async function ICUPage({ params, searchParams }: { params: { id: string }, searchParams: { [key: string]: string | string[] | undefined } }) {
-  const resolvedParams = await params;
-  const { id } = resolvedParams;
+  const { id } = params;
+  const accessLevel = searchParams?.accessLevel;
+
   const icu = await getICUById(id);
-  const resolvedSearchParams = await searchParams;
-  const accessLevel = resolvedSearchParams?.accessLevel;
 
   if (!icu) {
     notFound();
