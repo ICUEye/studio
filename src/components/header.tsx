@@ -1,7 +1,7 @@
 
 'use client';
 
-import { ArrowLeft, Eye, Lock, LogOut, Edit, Info, Expand, Shrink, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Eye, Lock, LogOut, Edit, Info, Expand, Shrink, AlertTriangle, Search } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -75,13 +75,14 @@ export default function Header() {
   const [icu, setIcu] = useState<ICU | null>(null);
 
   const isEditPage = pathname.startsWith('/icus/edit');
-  const icuId = pathname.startsWith('/icus/') && pathname.split('/')[2] !== 'edit' ? pathname.split('/')[2] : undefined;
+  const icuId = pathname.startsWith('/icus/') && pathname.split('/')[2] !== 'edit' ? pathname.split('/[2]') : undefined;
   const accessLevel = searchParams.get('accessLevel');
   const isIcuPage = !!(icuId && accessLevel);
   
   const viewMode = searchParams.get('view') || 'detailed';
   const isMinimized = viewMode === 'compact';
   const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
+  const searchTerm = searchParams.get('search') || '';
 
   useEffect(() => {
     async function fetchICU() {
@@ -119,6 +120,10 @@ export default function Header() {
     router.replace(`${pathname}?${createQueryString('showCriticalOnly', newShowCriticalOnly ? 'true' : '')}`);
   }
 
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    router.replace(`${pathname}?${createQueryString('search', e.target.value)}`);
+  }
+
   const hallFilterParams = searchParams.get('halls');
   const hallFilter = hallFilterParams ? hallFilterParams.split(',') : (icu?.halls?.map(h => h.id) || []);
 
@@ -153,6 +158,15 @@ export default function Header() {
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
+                 <div className="relative w-full max-w-xs">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                        placeholder="Search by patient name or ID..."
+                        value={searchTerm}
+                        onChange={handleSearchChange}
+                        className="pl-10"
+                    />
+                </div>
                 {icu && icu.halls && icu.halls.length > 0 && (
                     <div className="flex items-center gap-2">
                         <Label htmlFor="hall-filter" className="sr-only">Filter by Hall:</Label>

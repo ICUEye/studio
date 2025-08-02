@@ -8,12 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Input } from '@/components/ui/input';
 import { NoAnticoagulantIcon, NoVasopressorsIcon } from './shared-icons';
 import { useSearchParams } from 'next/navigation';
 
@@ -82,12 +81,12 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const [accessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
-  const [searchTerm, setSearchTerm] = useState('');
   
   const searchParams = useSearchParams();
   const viewMode = searchParams.get('view') || 'detailed';
   const isMinimized = viewMode === 'compact';
   const showCriticalOnly = searchParams.get('showCriticalOnly') === 'true';
+  const searchTerm = searchParams.get('search') || '';
 
   const hallFilterParams = searchParams.get('halls');
   const hallFilter = hallFilterParams ? hallFilterParams.split(',') : (initialIcu.halls?.map(h => h.id) || []);
@@ -189,19 +188,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
 
   return (
     <div className="container mx-auto py-8 px-4">
-        <div className="flex justify-between items-center mb-4 gap-4">
-            <div className="flex-1 flex gap-4">
-                <div className="relative w-full max-w-xs">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        placeholder="Search by patient name or ID..."
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
-                        className="pl-10"
-                    />
-                </div>
-            </div>
-        </div>
       <div className="space-y-8">
         {!icu.halls || icu.halls.length === 0 ? (
           <Card>
