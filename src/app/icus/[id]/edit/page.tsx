@@ -109,8 +109,9 @@ export default function ICUManagerPage() {
   }
 
   const handleDialogClose = () => {
-    const accessLevel = searchParams.get('accessLevel');
-    router.push(`/icus/${id}?accessLevel=${accessLevel || 'view'}`);
+    const newSearchParams = new URLSearchParams(searchParams.toString());
+    newSearchParams.delete('password'); // Clean up password from URL
+    router.push(`/icus/${id}?${newSearchParams.toString()}`);
   };
 
   return (
