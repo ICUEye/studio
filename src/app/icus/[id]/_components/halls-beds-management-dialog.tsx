@@ -46,15 +46,14 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   useEffect(() => {
     if (isManagerPage) {
         setIsAuthenticated(true); // Auto-auth on manager page
-        setIsOpen(true);
     }
   }, [isManagerPage]);
 
   useEffect(() => {
-    if (isAuthenticated && isOpen) {
+    if (isAuthenticated) {
       fetchICU();
     }
-  }, [isAuthenticated, fetchICU, isOpen]);
+  }, [isAuthenticated, fetchICU]);
 
   const handleOpenChange = (open: boolean) => {
     if (isManagerPage) return; // Prevent closing on manager page
@@ -140,116 +139,105 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   }
 
   const ManagementContent = () => (
-     <>
-        <DialogHeader>
-            <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-6 py-4">
-            <div className="space-y-4">
-                <h3 className="font-semibold text-lg">Halls</h3>
-                <div className="flex gap-2">
-                    <Input value={newHallName} onChange={(e) => setNewHallName(e.target.value)} placeholder="New hall name" />
-                    <Button onClick={handleAddHall}><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
-                </div>
-
-                <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
-                    {icu?.halls?.map((hall) => (
-                        <AccordionItem value={hall.id} key={hall.id}>
-                            <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-4">
-                                <span>{hall.name}</span>
-                            </AccordionTrigger>
-                            <div className="flex justify-between items-center py-4 -mt-16 pr-4">
-                            {editingHallId === hall.id ? (
-                                <div className="flex items-center gap-2 flex-grow ml-4">
-                                    <Input value={editingHallName} onChange={e => setEditingHallName(e.target.value)} className="h-8"/>
-                                    <Button size="icon" className="h-8 w-8" onClick={() => handleRenameHall(hall.id)}><Save className="h-4 w-4"/></Button>
-                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingHallId(null)}><X className="h-4 w-4"/></Button>
-                                </div>
-                            ) : (
-                                <div className="flex items-center gap-2 ml-auto">
-                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingHallId(hall.id); setEditingHallName(hall.name);}}>
-                                        <Edit className="h-4 w-4" />
-                                    </Button>
-                                    <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleAction('delete-hall', { hallId: hall.id }); }}>
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                            )}
-                            </div>
-                            <AccordionContent className="space-y-4">
-                                <h4 className="font-semibold">Beds</h4>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                                    {hall.beds.map((bed) => (
-                                        <div key={bed.id} className="border p-4 rounded-lg flex flex-col justify-between gap-2">
-                                            <div className="flex justify-between items-start gap-2">
-                                                {editingBedId === bed.id ? (
-                                                    <div className="flex items-center gap-2 flex-grow">
-                                                        <Input value={editingBedName} onChange={e => setEditingBedName(e.target.value)} className="h-8"/>
-                                                        <Button size="icon" className="h-8 w-8" onClick={() => handleRenameBed(hall.id, bed.id)}><Save className="h-4 w-4"/></Button>
-                                                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingBedId(null)}><X className="h-4 w-4"/></Button>
-                                                    </div>
-                                                ) : (
-                                                    <div className="flex items-center gap-2">
-                                                        <p className="font-semibold">{bed.name || `Bed ${bed.id}`}</p>
-                                                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
-                                                            <Edit className="h-4 w-4" />
-                                                        </Button>
-                                                    </div>
-                                                )}
-                                                <Button size="sm" variant="destructive" onClick={() => handleAction('delete-bed', { hallId: hall.id, bedId: bed.id })}>
-                                                    <Trash2 className="h-4 w-4" />
-                                                </Button>
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor={`status-${bed.id}`}>Status</Label>
-                                                <Select
-                                                value={bed.status || 'None'}
-                                                onValueChange={(value) => handleUpdateBedStatus(hall.id, bed.id, value === 'None' ? null : value as Bed['status'])}
-                                                >
-                                                    <SelectTrigger id={`status-${bed.id}`}>
-                                                        <SelectValue placeholder="Select status" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="None">None</SelectItem>
-                                                        <SelectItem value="Isolation">Isolation</SelectItem>
-                                                        <SelectItem value="CPR">CPR</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                        </div>
-                                    ))}
-                                    <Button variant="outline" className="h-full min-h-[100px]" onClick={() => handleAction('add-bed', { hallId: hall.id })}>
-                                        <Plus className="mr-2 h-4 w-4"/> Add Bed
-                                    </Button>
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
-                    ))}
-                </Accordion>
-                <div className="space-y-4 pt-4 border-t">
-                    <h3 className="font-semibold text-lg">Settings</h3>
-                    <form ref={formRef} onSubmit={handlePasswordUpdate} className="space-y-2 max-w-sm">
-                        <input type="hidden" name="id" value={icuId} />
-                        <Label htmlFor="managementPassword">Management Password</Label>
-                        <div className="flex gap-2">
-                        <Input id="managementPassword" name="managementPassword" type="password" placeholder="New management password" />
-                        <Button type="submit">Save Password</Button>
-                        </div>
-                    </form>
-                </div>
+     <div className="space-y-6 py-4">
+        <div className="space-y-4">
+            <h3 className="font-semibold text-lg">Halls</h3>
+            <div className="flex gap-2">
+                <Input value={newHallName} onChange={(e) => setNewHallName(e.target.value)} placeholder="New hall name" />
+                <Button onClick={handleAddHall}><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
             </div>
-            {!isManagerPage && (
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button type="button" variant="secondary">Close</Button>
-                    </DialogClose>
-                </DialogFooter>
-            )}
+
+            <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
+                {icu?.halls?.map((hall) => (
+                    <AccordionItem value={hall.id} key={hall.id}>
+                        <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-4">
+                            <span>{hall.name}</span>
+                        </AccordionTrigger>
+                        <div className="flex justify-between items-center py-4 -mt-16 pr-4">
+                        {editingHallId === hall.id ? (
+                            <div className="flex items-center gap-2 flex-grow ml-4">
+                                <Input value={editingHallName} onChange={e => setEditingHallName(e.target.value)} className="h-8"/>
+                                <Button size="icon" className="h-8 w-8" onClick={() => handleRenameHall(hall.id)}><Save className="h-4 w-4"/></Button>
+                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingHallId(null)}><X className="h-4 w-4"/></Button>
+                            </div>
+                        ) : (
+                            <div className="flex items-center gap-2 ml-auto">
+                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingHallId(hall.id); setEditingHallName(hall.name);}}>
+                                    <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleAction('delete-hall', { hallId: hall.id }); }}>
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                            </div>
+                        )}
+                        </div>
+                        <AccordionContent className="space-y-4">
+                            <h4 className="font-semibold">Beds</h4>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                                {hall.beds.map((bed) => (
+                                    <div key={bed.id} className="border p-4 rounded-lg flex flex-col justify-between gap-2">
+                                        <div className="flex justify-between items-start gap-2">
+                                            {editingBedId === bed.id ? (
+                                                <div className="flex items-center gap-2 flex-grow">
+                                                    <Input value={editingBedName} onChange={e => setEditingBedName(e.target.value)} className="h-8"/>
+                                                    <Button size="icon" className="h-8 w-8" onClick={() => handleRenameBed(hall.id, bed.id)}><Save className="h-4 w-4"/></Button>
+                                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingBedId(null)}><X className="h-4 w-4"/></Button>
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center gap-2">
+                                                    <p className="font-semibold">{bed.name || `Bed ${bed.id}`}</p>
+                                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
+                                                        <Edit className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            )}
+                                            <Button size="sm" variant="destructive" onClick={() => handleAction('delete-bed', { hallId: hall.id, bedId: bed.id })}>
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor={`status-${bed.id}`}>Status</Label>
+                                            <Select
+                                            value={bed.status || 'None'}
+                                            onValueChange={(value) => handleUpdateBedStatus(hall.id, bed.id, value === 'None' ? null : value as Bed['status'])}
+                                            >
+                                                <SelectTrigger id={`status-${bed.id}`}>
+                                                    <SelectValue placeholder="Select status" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="None">None</SelectItem>
+                                                    <SelectItem value="Isolation">Isolation</SelectItem>
+                                                    <SelectItem value="CPR">CPR</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                ))}
+                                <Button variant="outline" className="h-full min-h-[100px]" onClick={() => handleAction('add-bed', { hallId: hall.id })}>
+                                    <Plus className="mr-2 h-4 w-4"/> Add Bed
+                                </Button>
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                ))}
+            </Accordion>
+            <div className="space-y-4 pt-4 border-t">
+                <h3 className="font-semibold text-lg">Settings</h3>
+                <form ref={formRef} onSubmit={handlePasswordUpdate} className="space-y-2 max-w-sm">
+                    <input type="hidden" name="id" value={icuId} />
+                    <Label htmlFor="managementPassword">Management Password</Label>
+                    <div className="flex gap-2">
+                    <Input id="managementPassword" name="managementPassword" type="password" placeholder="New management password" />
+                    <Button type="submit">Save Password</Button>
+                    </div>
+                </form>
+            </div>
         </div>
-    </>
+    </div>
   );
 
   if (isManagerPage) {
+    if (!isAuthenticated) return <p>Loading...</p>
     return <div className="max-w-4xl mx-auto"><ManagementContent/></div>;
   }
 
@@ -279,11 +267,21 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
         ) : loading ? (
             <p>Loading...</p>
         ) : (
+          <>
+            <DialogHeader>
+                <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
+            </DialogHeader>
             <ManagementContent />
+            {!isManagerPage && (
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button type="button" variant="secondary">Close</Button>
+                    </DialogClose>
+                </DialogFooter>
+            )}
+           </>
         )}
       </DialogContent>
     </Dialog>
   );
 }
-
-    
