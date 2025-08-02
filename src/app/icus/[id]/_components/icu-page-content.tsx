@@ -260,14 +260,23 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                 </CardContent>
             </Card>
             <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <div/>
-                </CardHeader>
-                <CardContent>
-                    <div className="text-xl space-y-1">
-                        <div className="flex items-center gap-2"><BedIcon className="h-5 w-5 text-green-500"/><span>Empty Beds</span> <span>{emptyBeds}</span></div>
-                        <div className="flex items-center gap-2"><Wrench className="h-5 w-5 text-red-500"/><span>Unavailable Beds</span> <span>{unavailableBeds}</span></div>
-                        <div className="flex items-center gap-2"><Bookmark className="h-5 w-5 text-blue-500"/><span>Booked Beds</span> <span>{bookedBeds}</span></div>
+                <CardContent className="flex items-center justify-center p-2 h-full">
+                    <div className="grid grid-cols-3 items-center text-sm w-full">
+                        <div className="flex flex-col items-center gap-1">
+                            <BedIcon className="h-5 w-5 text-green-500"/>
+                            <span>Empty Beds</span>
+                            <span className="font-bold">{emptyBeds}</span>
+                        </div>
+                        <div className="flex flex-col items-center gap-1">
+                            <Wrench className="h-5 w-5 text-red-500"/>
+                            <span>Unavailable Beds</span>
+                            <span className="font-bold">{unavailableBeds}</span>
+                        </div>
+                        <div className="flex flex-col items-center gap-1">
+                            <Bookmark className="h-5 w-5 text-blue-500"/>
+                            <span>Booked Beds</span>
+                            <span className="font-bold">{bookedBeds}</span>
+                        </div>
                     </div>
                 </CardContent>
             </Card>
@@ -493,4 +502,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   );
 }
     
+    
+
     
