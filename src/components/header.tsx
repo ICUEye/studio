@@ -228,7 +228,7 @@ function HeaderActions() {
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
-                                    <Link href={`/icus/${icuId}/print?${searchParams.toString()}`}>
+                                    <Link href={`/icus/${icuId}/print?${searchParams.toString()}`} target="_blank">
                                         <FileText className="h-4 w-4" />
                                     </Link>
                                 </Button>
@@ -249,7 +249,7 @@ function HeaderActions() {
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
-                                        <Link href={`/icus/${icuId}/edit?password=${icu?.supervisorPassword}`}>
+                                        <Link href={`${pathname}/edit?${searchParams.toString()}`} scroll={false}>
                                             <Wrench className="h-4 w-4" />
                                         </Link>
                                     </Button>
@@ -343,12 +343,7 @@ function HeaderActions() {
     if (isIcuManagerPage) {
         return (
             <div className="flex-1 justify-end flex">
-                <Button variant="outline" onClick={() => {
-                    router.back();
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 200);
-                }}>
+                <Button variant="outline" onClick={() => router.back()}>
                     <Save className="mr-2 h-4 w-4" />
                     Save & Close
                 </Button>

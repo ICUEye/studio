@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useParams } from 'next/navigation';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 export default function ICUManagerPage() {
   const [icu, setIcu] = useState<ICU | null>(null);
@@ -42,7 +43,7 @@ export default function ICUManagerPage() {
     if(preAuthPassword){
       checkPassword(preAuthPassword);
     }
-  }, [searchParams]);
+  }, [searchParams, icu]); // add icu to dependencies
 
   const checkPassword = async (pass: string) => {
     if (!icu) return false;
@@ -77,11 +78,15 @@ export default function ICUManagerPage() {
 
   if (!isAuthenticated) {
      return (
-        <div className="container mx-auto flex items-center justify-center py-12">
-           <div className="w-full max-w-md">
-            <form onSubmit={handleAccess} className="space-y-4 border p-8 rounded-lg shadow-lg">
-                <h2 className="text-2xl font-bold text-center">Supervisor Access Required</h2>
-                <p className="text-muted-foreground text-center">Enter the Supervisor password to manage this ICU.</p>
+        <Dialog open={true} onOpenChange={(open) => !open && router.back()}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Supervisor Access Required</DialogTitle>
+              <DialogDescription>
+                Enter the Supervisor password to manage {icu.name}.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleAccess} className="space-y-4">
                 <div className="space-y-2">
                     <Label htmlFor="password">Supervisor Password</Label>
                     <Input
@@ -98,18 +103,16 @@ export default function ICUManagerPage() {
                 Access Manager
                 </Button>
             </form>
-           </div>
-        </div>
+          </DialogContent>
+        </Dialog>
      )
   }
 
   return (
-    <div className="container mx-auto py-8">
+    <Dialog open={true} onOpenChange={(open) => !open && router.back()}>
       <HallsBedsManagementDialog icuId={id} onDialogClose={() => router.refresh()}>
-        <div className="p-4 border-2 border-dashed rounded-lg text-center">
-            <p className="text-muted-foreground">The management interface is now within this component.</p>
-        </div>
+        {/* This content is not visible as the dialog takes over */}
       </HallsBedsManagementDialog>
-    </div>
+    </Dialog>
   );
 }

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback, useRef, ReactNode } from 'react';
@@ -12,7 +13,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Plus, Trash2, Edit, Save, X, ClipboardX, ArrowUp, ArrowDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 function AddHallDialog({ onAddHall }: { onAddHall: (name: string) => Promise<boolean> }) {
@@ -128,19 +129,15 @@ function RenameHallDialog({ hall, onRenameHall, children }: { hall: Hall, onRena
 
 
 export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { icuId: string, onDialogClose?: () => void, children: ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const router = useRouter();
   const [error, setError] = useState('');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [icu, setIcu] = useState<ICU | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
-  const pathname = usePathname();
-  const isManagerPage = pathname.endsWith('/edit');
-
-
+  
   const fetchICU = useCallback(async () => {
     setLoading(true);
     try {
@@ -154,29 +151,8 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
   }, [icuId, toast]);
 
   useEffect(() => {
-    if (isManagerPage) {
-        setIsAuthenticated(true); // Auto-auth on manager page
-    }
-  }, [isManagerPage]);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      fetchICU();
-    }
-  }, [isAuthenticated, fetchICU]);
-
-  const handleOpenChange = (open: boolean) => {
-    if (isManagerPage) return; // Prevent closing on manager page
-    setIsOpen(open);
-    if (!open) {
-        setIsAuthenticated(false);
-        setError('');
-        if (onDialogClose) {
-            onDialogClose();
-        }
-    }
-  };
-  
+    fetchICU();
+  }, [fetchICU]);
 
   const defaultActiveHalls = (icu?.halls && icu.halls.length > 0) ? icu.halls.map(hall => hall.id) : [];
 
@@ -393,22 +369,9 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     </div>
   );
 
-  if (isManagerPage) {
-    if (!isAuthenticated) return <p>Loading...</p>
-    return <div className="max-w-4xl mx-auto"><ManagementContent/></div>;
-  }
-
   return (
-    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        {!isAuthenticated ? (
-            <>
-                <DialogHeader>
-                    <DialogTitle>Enter Password</DialogTitle>
-                </DialogHeader>
-            </>
-        ) : loading ? (
+        {loading ? (
             <p>Loading...</p>
         ) : (
           <>
@@ -416,16 +379,13 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
                 <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
             </DialogHeader>
             <ManagementContent />
-            {!isManagerPage && (
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button type="button" variant="secondary">Close</Button>
+                        <Button type="button" variant="secondary" onClick={() => router.back()}>Close</Button>
                     </DialogClose>
                 </DialogFooter>
-            )}
            </>
         )}
       </DialogContent>
-    </Dialog>
   );
 }
