@@ -59,5 +59,3 @@ export default function ICUManagerPage({ params }: { params: { id: string } }) {
     </div>
   );
 }
-
-    
