@@ -284,3 +284,5 @@ export function HallsBedsManagementDialog({ icuId, onDialogClose, children }: { 
     </Dialog>
   );
 }
+
+    

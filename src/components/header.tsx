@@ -76,6 +76,9 @@ export default function Header() {
   const icuId = pathname.startsWith('/icus/') && pathname.split('/')[2] !== 'edit' ? pathname.split('/')[2] : undefined;
   const accessLevel = searchParams.get('accessLevel');
   const isIcuPage = !!(icuId && accessLevel);
+  
+  const viewMode = searchParams.get('view') || 'detailed';
+  const isMinimized = viewMode === 'compact';
 
   useEffect(() => {
     async function fetchICU() {
@@ -92,6 +95,13 @@ export default function Header() {
   const handleDialogClose = () => {
     router.refresh();
   };
+
+  const toggleViewMode = () => {
+    const newViewMode = isMinimized ? 'detailed' : 'compact';
+    const params = new URLSearchParams(searchParams);
+    params.set('view', newViewMode);
+    router.replace(`${pathname}?${params.toString()}`);
+  }
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -118,13 +128,34 @@ export default function Header() {
             </Button>
             ) : isIcuPage ? (
             <div className="flex items-center gap-2">
+                 <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="icon" onClick={toggleViewMode}>
+                                {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
                 <IconMeaningDialog />
                 {accessLevel === 'edit' && icuId && (
                      <HallsBedsManagementDialog icuId={icuId} onDialogClose={handleDialogClose}>
-                        <Button variant="outline" size="icon">
-                            <Edit className="h-4 w-4" />
-                            <span className="sr-only">Edit Halls & Beds</span>
-                        </Button>
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="outline" size="icon">
+                                        <Edit className="h-4 w-4" />
+                                        <span className="sr-only">Edit Halls & Beds</span>
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Edit Halls & Beds</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
                     </HallsBedsManagementDialog>
                 )}
                  <Button asChild variant="ghost" size="icon">
@@ -142,3 +173,5 @@ export default function Header() {
     </header>
   );
 }
+
+    

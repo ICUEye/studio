@@ -94,13 +94,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   const viewMode = searchParams.get('view') || 'detailed';
   const isMinimized = viewMode === 'compact';
 
-  const toggleViewMode = () => {
-    const newViewMode = isMinimized ? 'detailed' : 'compact';
-    const params = new URLSearchParams(searchParams);
-    params.set('view', newViewMode);
-    router.replace(`${pathname}?${params.toString()}`);
-  }
-
   const fetchICU = useCallback(async () => {
     if (!icu.id) return;
     try {
@@ -213,21 +206,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     />
                 </div>
                 )}
-            </div>
-            <div className="flex items-center gap-2">
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button variant="outline" size="icon" onClick={toggleViewMode}>
-                                {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
-                <IconMeaningDialog />
             </div>
         </div>
       <div className="space-y-8">
@@ -406,5 +384,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
+
+    
 
     
