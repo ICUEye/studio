@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from './patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search, Expand, Shrink } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Syringe, Droplet, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Search, Expand, Shrink, Info } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -16,8 +16,9 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { MultiSelect } from '@/components/ui/multi-select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { IconMeaningDialog } from './icon-meaning-dialog';
 
-const NoAnticoagulantIcon = () => (
+export const NoAnticoagulantIcon = () => (
     <div className="relative">
         <Droplet className="h-5 w-5" />
         <div className="absolute inset-0 flex items-center justify-center">
@@ -28,7 +29,7 @@ const NoAnticoagulantIcon = () => (
     </div>
 )
 
-const NoVasopressorsIcon = () => (
+export const NoVasopressorsIcon = () => (
     <div className="relative">
         <Syringe className="h-5 w-5" />
         <div className="absolute inset-0 flex items-center justify-center">
@@ -198,6 +199,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="flex justify-end items-center mb-4 gap-4">
+        <IconMeaningDialog />
         <div className="relative w-full max-w-xs">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -408,3 +410,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     </div>
   );
 }
+
+    
