@@ -215,6 +215,26 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
     return 'bg-card/70';
   }
 
+  const getCardBackgroundColor = (patient?: Patient): string => {
+    if (!patient) return '';
+    const sofaScore = Number(patient.sofaScore);
+    const apacheScore = Number(patient.apacheScore);
+
+    const isSofaRed = !isNaN(sofaScore) && sofaScore >= 10;
+    const isApacheRed = !isNaN(apacheScore) && apacheScore > 24;
+    if (isSofaRed || isApacheRed) return 'bg-red-200';
+
+    const isSofaYellow = !isNaN(sofaScore) && sofaScore >= 7;
+    const isApacheYellow = !isNaN(apacheScore) && apacheScore >= 15;
+    if (isSofaYellow || isApacheYellow) return 'bg-yellow-200';
+
+    const isSofaGreen = !isNaN(sofaScore) && sofaScore >= 0;
+    const isApacheGreen = !isNaN(apacheScore) && apacheScore >= 0;
+    if (isSofaGreen || isApacheGreen) return 'bg-green-200';
+    
+    return '';
+  };
+
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="space-y-8">
@@ -241,7 +261,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                     </AccordionTrigger>
                 </div>
                 <AccordionContent className="pt-4">
-                  <div className={cn("grid gap-1", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(240px,1fr))]")}>
+                  <div className={cn("grid gap-2", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(300px,1fr))]")}>
                     {hall.beds.map((bed: Bed) => (
                       <Card 
                         key={bed.id} 
@@ -250,7 +270,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu:
                             (accessLevel === 'edit' || bed.patient) && !bed.isBooked && !bed.isUnavailable ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
                             !bed.patient && !bed.isBooked && 'bg-muted/50',
                             bed.isBooked && 'bg-blue-200',
-                            bed.isUnavailable && 'bg-gray-200 opacity-70'
+                            bed.isUnavailable && 'bg-gray-200 opacity-70',
+                             getCardBackgroundColor(bed.patient)
                         )}
                         onClick={() => handleBedClick(bed)}
                       >
