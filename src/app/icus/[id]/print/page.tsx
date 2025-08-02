@@ -31,8 +31,11 @@ const PatientRow = ({ bed }: { bed: Bed }) => {
     const patient = bed.patient;
     if (!patient) {
         let statusText = 'Empty';
-        if (bed.isBooked) statusText = 'Booked';
-        if (bed.isUnavailable) statusText = 'Unavailable';
+        if (bed.isBooked) {
+            statusText = 'Booked';
+        } else if (bed.isUnavailable) {
+            statusText = 'Unavailable';
+        }
 
         return (
             <tr>
