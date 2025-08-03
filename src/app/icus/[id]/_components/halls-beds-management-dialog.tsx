@@ -124,11 +124,10 @@ function RenameHallDialog({ hall, onRenameHall, children }: { hall: Hall, onRena
     );
 }
 
-function SupervisorAuthDialog({ onAuthenticated, children, onOpenChange, open }: { onAuthenticated: (authenticated: boolean) => void, children: React.ReactNode, open: boolean, onOpenChange: (open: boolean) => void }) {
+function SupervisorAuthDialog({ icuId, onAuthenticated, children, onOpenChange, open }: { icuId: string, onAuthenticated: (authenticated: boolean) => void, children: React.ReactNode, open: boolean, onOpenChange: (open: boolean) => void }) {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const icuId = (children as any)?.props?.icuId;
     
     const handleAuth = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -488,8 +487,12 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
 
   return (
     <>
-      <SupervisorAuthDialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen} onAuthenticated={onAuthenticated}>
-          {React.cloneElement(children as React.ReactElement, { icuId })}
+      <span onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsAuthDialogOpen(true); }}>
+        {children}
+      </span>
+      
+      <SupervisorAuthDialog icuId={icuId} open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen} onAuthenticated={onAuthenticated}>
+          <></>
       </SupervisorAuthDialog>
       
       <Dialog open={isManagementDialogOpen} onOpenChange={(open) => {
@@ -517,4 +520,3 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     </>
   );
 }
-

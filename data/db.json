@@ -184,7 +184,8 @@
             {
               "id": "b15",
               "name": "2",
-              "status": null
+              "status": null,
+              "isUnavailable": true
             }
           ]
         },
@@ -195,7 +196,8 @@
             {
               "id": "b10",
               "name": "1",
-              "status": null
+              "status": null,
+              "isBooked": false
             },
             {
               "id": "b11",
