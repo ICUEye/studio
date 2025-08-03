@@ -146,7 +146,7 @@ function SupervisorAuthDialog({ icuId, onAuthenticated, children, onOpenChange, 
 
     return (
         <Dialog open={open} onOpenChange={(open) => { onOpenChange(open); if(!open) { setPassword(''); setError('')} }}>
-            {children}
+            <DialogTrigger asChild>{children}</DialogTrigger>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Supervisor Authentication</DialogTitle>
@@ -177,7 +177,6 @@ function SupervisorAuthDialog({ icuId, onAuthenticated, children, onOpenChange, 
 
 export function HallsBedsManagementDialog({ icuId, children, onManagementClose }: { icuId: string, children: React.ReactNode, onManagementClose: () => void }) {
   const [icu, setIcu] = useState<ICU | null>(null);
-  const [loading, setLoading] = useState(true);
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
@@ -185,8 +184,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [isManagementDialogOpen, setIsManagementDialogOpen] = useState(false);
   
-  const fetchICU = useCallback(async (showLoading = true) => {
-    if (showLoading) setLoading(true);
+  const fetchICU = useCallback(async () => {
     try {
       const { icu: fetchedIcu, error } = await getICUById(icuId);
       if (error) {
@@ -197,8 +195,6 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
       }
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
-    } finally {
-        if (showLoading) setLoading(false);
     }
   }, [icuId, toast]);
 
@@ -274,10 +270,12 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
-      await fetchICU(false); 
+      if (action !== 'reorder-halls' && action !== 'rename-bed') {
+          await fetchICU(); 
+      }
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      await fetchICU(false);
+      await fetchICU();
     }
 
     return result.success;
@@ -328,7 +326,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                 toast({ title: 'Error', description: result.error, variant: 'destructive' });
                 setIcu(prevIcu => prevIcu ? { ...prevIcu, halls: originalHalls } : null);
             } else {
-               fetchICU(false);
+               fetchICU();
             }
         });
   };
@@ -356,29 +354,33 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     }
   }
   
-  const ManagementContent = () => (
+  const ManagementContent = () => {
+    if (!icu) {
+        return <p>Loading...</p>;
+    }
+    return (
      <div className="space-y-6 py-4">
         <div className="space-y-4">
             <h3 className="font-semibold text-lg">Halls</h3>
             <AddHallDialog onAddHall={handleAddHall} />
 
             <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={icu?.halls?.map(h => h.id).join(',')}>
-                {icu?.halls?.map((hall, index) => (
+                {icu.halls?.map((hall, index) => (
                     <AccordionItem value={hall.id} key={hall.id}>
                         <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-4">
                             <span>{hall.name}</span>
                         </AccordionTrigger>
                         <div className="flex justify-between items-center py-4 -mt-16 pr-4">
                             <div className="flex items-center gap-2 ml-auto">
-                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleReorderHall(hall.id, 'up')} disabled={index === 0}>
+                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleReorderHall(hall.id, 'up'); }} disabled={index === 0}>
                                     <ArrowUp className="h-4 w-4" />
                                 </Button>
-                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleReorderHall(hall.id, 'down')} disabled={index === (icu?.halls?.length ?? 0) - 1}>
+                                <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleReorderHall(hall.id, 'down'); }} disabled={index === (icu?.halls?.length ?? 0) - 1}>
                                     <ArrowDown className="h-4 w-4" />
                                 </Button>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
-                                        <Button size="icon" variant="outline" className="h-8 w-8">
+                                        <Button size="icon" variant="outline" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
                                             <BedIcon className="h-4 w-4" />
                                         </Button>
                                     </AlertDialogTrigger>
@@ -398,7 +400,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                     </AlertDialogContent>
                                 </AlertDialog>
                                 <RenameHallDialog hall={hall} onRenameHall={handleRenameHall}>
-                                    <Button size="icon" variant="ghost" className="h-8 w-8">
+                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
                                         <Edit className="h-4 w-4" />
                                     </Button>
                                 </RenameHallDialog>
@@ -438,7 +440,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                             ) : (
                                                 <div className="flex items-center gap-2">
                                                     <p className="font-semibold">{bed.name || `Bed ${bed.id}`}</p>
-                                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
+                                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
                                                         <Edit className="h-4 w-4" />
                                                     </Button>
                                                 </div>
@@ -504,14 +506,18 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
             </div>
         </div>
     </div>
-  );
+  )};
 
   return (
     <>
       <SupervisorAuthDialog icuId={icuId} open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen} onAuthenticated={onAuthenticated}>
-          <span onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsAuthDialogOpen(true); }}>
-            {children}
-          </span>
+        {React.cloneElement(children as React.ReactElement, {
+            onClick: (e: MouseEvent) => {
+                e.preventDefault(); 
+                e.stopPropagation(); 
+                setIsAuthDialogOpen(true);
+            }
+        })}
       </SupervisorAuthDialog>
       
       <Dialog open={isManagementDialogOpen} onOpenChange={(open) => {
@@ -519,9 +525,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
           if (!open) onManagementClose();
       }}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-            {loading ? (
-                <p>Loading...</p>
-            ) : (
+            
             <>
                 <DialogHeader>
                     <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
@@ -533,7 +537,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                         </DialogClose>
                     </DialogFooter>
             </>
-            )}
+           
         </DialogContent>
       </Dialog>
     </>
