@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -654,7 +655,11 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                         </div>
                         <AccordionContent className="pt-4">
                         <div className={cn("grid gap-2", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(250px,1fr))]")}>
-                            {hall.beds.map((bed: Bed) => (
+                            {hall.beds.map((bed: Bed) => {
+                             const criticalValuesArray = bed.patient?.criticalValues?.split(',').map(v => v.trim()).filter(Boolean) || [];
+                             const hasMultipleCriticals = criticalValuesArray.length > 1;
+
+                            return (
                             <Card 
                                 key={bed.id} 
                                 className={cn(
@@ -754,15 +759,19 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                         </div>
                                     {bed.patient.criticalValues && (
                                         <div className={cn("pt-1 flex-grow flex items-end justify-center", isMinimized && "pb-1")}>
-                                            <div className="flex flex-wrap gap-1 justify-center">
-                                                {bed.patient.criticalValues.split(',').map((value, index) => (
-                                                    value.trim() && (
+                                             {isMinimized && hasMultipleCriticals ? (
+                                                <div className="animate-pulse bg-red-500 text-white rounded-full px-3 py-1 text-xs font-bold">
+                                                    CRITICAL
+                                                </div>
+                                            ) : (
+                                                <div className="flex flex-wrap gap-1 justify-center">
+                                                    {criticalValuesArray.map((value, index) => (
                                                         <div key={index} className="inline-block border border-red-600 text-red-600 rounded-full px-2 py-0.5 text-xs font-semibold">
-                                                            {value.trim()}
+                                                            {value}
                                                         </div>
-                                                    )
-                                                ))}
-                                            </div>
+                                                    ))}
+                                                </div>
+                                            )}
                                         </div>
                                     )}
                                 </>
@@ -807,7 +816,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                 )}
                                 </CardContent>
                             </Card>
-                            ))}
+                            )})}
                         </div>
                         </AccordionContent>
                     </AccordionItem>
@@ -844,3 +853,4 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     
 
     
+
