@@ -9,9 +9,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { updatePatientDetails } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Edit, Save } from 'lucide-react';
+import { Edit, Save, Info } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface LabsDialogProps {
   open: boolean;
@@ -143,23 +143,40 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
             })}
             </div>
             <div className="mt-6 pt-4 border-t">
-                <h3 className="font-semibold text-lg mb-4">Calculated Values</h3>
+                <div className="flex items-center gap-2 mb-4">
+                    <h3 className="font-semibold text-lg">Calculated Values</h3>
+                     <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent side="right" className="max-w-xs">
+                                <div className="space-y-2 p-2 text-sm">
+                                   <p><strong>Anion Gap:</strong> Helps identify the cause of metabolic acidosis. (Na - (Cl + HCO3))</p>
+                                   <p><strong>Delta Ratio:</strong> Differentiates between pure and mixed acid-base disorders. ((AG - 12) / (24 - HCO3))</p>
+                                   <p><strong>Serum Osmolality:</strong> Measures the concentration of solutes in the blood. (2*Na + Glucose/18 + BUN/2.8)</p>
+                                   <p><strong>MDRD GFR:</strong> Estimates glomerular filtration rate, a measure of kidney function.</p>
+                                </div>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="space-y-2">
                         <Label>Anion Gap</Label>
                         <Input value={calculatedValues.anionGap} disabled className="font-bold" />
                     </div>
-                     <div className="space-y-2">
+                    <div className="space-y-2">
+                        <Label>Delta Ratio</Label>
+                        <Input value={calculatedValues.deltaRatio} disabled className="font-bold" />
+                    </div>
+                    <div className="space-y-2">
                         <Label>Serum Osmolality</Label>
                         <Input value={calculatedValues.osmolarity} disabled className="font-bold" />
                     </div>
                     <div className="space-y-2">
                         <Label>MDRD GFR</Label>
                         <Input value={calculatedValues.gfr} disabled className="font-bold" />
-                    </div>
-                    <div className="space-y-2">
-                        <Label>Delta Ratio</Label>
-                        <Input value={calculatedValues.deltaRatio} disabled className="font-bold" />
                     </div>
                 </div>
             </div>
