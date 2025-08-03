@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
-import { getICUById, manageHallsAndBeds } from '@/lib/actions';
+import { getICUById, manageHallsAndBeds, authenticateSupervisor } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from '@/app/icus/[id]/_components/patient-details-dialog';
@@ -169,6 +169,143 @@ function SearchDialog({ searchTerm, onSearchTermChange }: { searchTerm: string, 
             </SearchDialogContent>
         </Dialog>
     )
+}
+
+function SupervisorAuthDialog({ onAuthenticated, children }: { onAuthenticated: () => void, children: React.ReactNode }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const { toast } = useToast();
+    // This is a placeholder for the actual supervisor password check.
+    // In a real application, this would involve an API call.
+    const checkPassword = async () => {
+        const data = await fetch('/api/placeholder-auth', { method: 'POST', body: JSON.stringify({ password }) });
+        return data.json();
+    }
+    
+    const handleAuth = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError('');
+        setIsSubmitting(true);
+        
+        // This is a simplified example. In a real app, you would get the icuId
+        // and check the specific supervisor password for that ICU via a server action.
+        if (password === 'S') { // Placeholder for real authentication
+            onAuthenticated();
+            setIsOpen(false);
+            toast({ title: 'Success', description: 'Authenticated successfully.' });
+        } else {
+            setError('Invalid supervisor password');
+            toast({ title: 'Error', description: 'Invalid supervisor password.', variant: 'destructive' });
+        }
+        
+        setIsSubmitting(false);
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if(!open) { setPassword(''); setError('')} }}>
+            <DialogTrigger asChild>{children}</DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Supervisor Authentication</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleAuth}>
+                    <div className="py-4 space-y-2">
+                        <Label htmlFor="supervisor-password">Supervisor Password</Label>
+                        <Input
+                            id="supervisor-password"
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            autoFocus
+                        />
+                         {error && <p className="text-sm text-destructive">{error}</p>}
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+                        <Button type="submit" disabled={isSubmitting || !password}>
+                            {isSubmitting ? 'Authenticating...' : 'Authenticate'}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function EditHallsAndBeds({ icuId, onManagementClose }: { icuId: string, onManagementClose: () => void }) {
+    const [isAuthOpen, setIsAuthOpen] = useState(false);
+    const [isManagementOpen, setIsManagementOpen] = useState(false);
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const handleAuth = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError('');
+        setIsSubmitting(true);
+        const result = await authenticateSupervisor(icuId, password);
+        if (result.success) {
+            setIsAuthOpen(false);
+            setIsManagementOpen(true);
+        } else {
+            setError(result.error || 'Invalid password');
+        }
+        setIsSubmitting(false);
+    };
+    
+    return (
+        <>
+            <Dialog open={isAuthOpen} onOpenChange={setIsAuthOpen}>
+                <DialogTrigger asChild>
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button variant="outline" size="icon" className="h-8 w-8">
+                                    <Wrench className="h-4 w-4" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Edit Halls &amp; Beds</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Supervisor Authentication</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleAuth}>
+                        <div className="py-4 space-y-2">
+                            <Label htmlFor="supervisor-password-edit">Supervisor Password</Label>
+                            <Input
+                                id="supervisor-password-edit"
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                autoFocus
+                            />
+                            {error && <p className="text-sm text-destructive">{error}</p>}
+                        </div>
+                        <DialogFooter>
+                            <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+                            <Button type="submit" disabled={isSubmitting || !password}>
+                                {isSubmitting ? 'Authenticating...' : 'Authenticate'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            <HallsBedsManagementDialog
+                icuId={icuId}
+                open={isManagementOpen}
+                onOpenChange={setIsManagementOpen}
+                onManagementClose={onManagementClose}
+            />
+        </>
+    );
 }
 
 export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string }) {
@@ -495,22 +632,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
           <HelpDialog />
        </div>
        {accessLevel === 'edit' && icu.id && (
-          <div className="h-8 w-8">
-            <HallsBedsManagementDialog icuId={icu.id} onManagementClose={fetchICU}>
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button variant="outline" size="icon" className="h-full w-full">
-                                <Wrench className="h-4 w-4" />
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>Edit Halls &amp; Beds</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
-            </HallsBedsManagementDialog>
-          </div>
+          <EditHallsAndBeds icuId={icu.id} onManagementClose={fetchICU} />
       )}
       <TooltipProvider>
           <Tooltip>
@@ -717,6 +839,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                             </div>
                                             <div className={cn('font-semibold flex-col items-start gap-x-2', isMinimized ? 'text-sm whitespace-normal' : 'text-base truncate')}>
                                                 {bed.patient && !isMinimized && <span>{bed.patient.name}</span>}
+                                                {bed.patient && isMinimized && <span className="whitespace-normal">{bed.patient.name}</span>}
                                             </div>
                                             {bed.patient && !isMinimized && bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
                                         </div>

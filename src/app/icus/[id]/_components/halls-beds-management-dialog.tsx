@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
-import { getICUById, manageHallsAndBeds, updateICU, authenticateSupervisor } from '@/lib/actions';
+import { getICUById, manageHallsAndBeds, updateICU } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -15,66 +15,12 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
-function SupervisorAuthDialog({ icuId, onAuthenticated, children }: { icuId: string, onAuthenticated: (authenticated: boolean) => void, children: React.ReactNode }) {
-    const [isOpen, setIsOpen] = useState(false);
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    
-    const handleAuth = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setError('');
-        setIsSubmitting(true);
-        
-        const result = await authenticateSupervisor(icuId, password);
-        if (result.success) {
-            onAuthenticated(true);
-            setIsOpen(false);
-        } else {
-            setError(result.error || 'Invalid password');
-            onAuthenticated(false);
-        }
-        setIsSubmitting(false);
-    };
-
-    return (
-        <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if(!open) { setPassword(''); setError('')} }}>
-            <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Supervisor Authentication</DialogTitle>
-                </DialogHeader>
-                <form onSubmit={handleAuth}>
-                    <div className="py-4 space-y-2">
-                        <Label htmlFor="supervisor-password">Supervisor Password</Label>
-                        <Input
-                            id="supervisor-password"
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            autoFocus
-                        />
-                         {error && <p className="text-sm text-destructive">{error}</p>}
-                    </div>
-                    <DialogFooter>
-                        <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-                        <Button type="submit" disabled={isSubmitting || !password}>
-                            {isSubmitting ? 'Authenticating...' : 'Authenticate'}
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-export function HallsBedsManagementDialog({ icuId, onManagementClose, children }: { icuId: string, onManagementClose: () => void, children: React.ReactNode }) {
+export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagementClose }: { icuId: string, open: boolean, onOpenChange: (open: boolean) => void, onManagementClose: () => void }) {
   const [icu, setIcu] = useState<ICU | null>(null);
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
-  const [isManagementDialogOpen, setIsManagementDialogOpen] = useState(false);
   const [initialDataLoading, setInitialDataLoading] = useState(true);
   
   const fetchICU = useCallback(async (showToast = false) => {
@@ -98,10 +44,10 @@ export function HallsBedsManagementDialog({ icuId, onManagementClose, children }
   }, [icuId, toast]);
 
   useEffect(() => {
-    if (isManagementDialogOpen) {
+    if (open) {
       fetchICU();
     }
-  }, [isManagementDialogOpen, fetchICU]);
+  }, [open, fetchICU]);
   
   const handleOptimisticUpdate = (updateFn: (currentIcu: ICU) => ICU) => {
     setIcu(prevIcu => prevIcu ? updateFn(JSON.parse(JSON.stringify(prevIcu))) : null);
@@ -384,13 +330,8 @@ export function HallsBedsManagementDialog({ icuId, onManagementClose, children }
   )};
   
   return (
-    <>
-      <SupervisorAuthDialog icuId={icuId} onAuthenticated={(auth) => { if(auth) setIsManagementDialogOpen(true)}}>
-        {children}
-      </SupervisorAuthDialog>
-      
-      <Dialog open={isManagementDialogOpen} onOpenChange={(open) => {
-          setIsManagementDialogOpen(open)
+      <Dialog open={open} onOpenChange={(open) => {
+          onOpenChange(open)
           if (!open) onManagementClose();
       }}>
         <DialogContent className="max-w-7xl max-h-[90vh] flex flex-col">
@@ -407,7 +348,6 @@ export function HallsBedsManagementDialog({ icuId, onManagementClose, children }
             </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
   );
 }
 
