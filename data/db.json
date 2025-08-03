@@ -1,12 +1,11 @@
-
 {
   "icus": [
     {
       "id": "1",
       "name": "General ICU",
-      "peekPassword": "peek",
-      "editPassword": "edit",
-      "supervisorPassword": "supervisor1",
+      "peekPassword": "P",
+      "editPassword": "E",
+      "supervisorPassword": "S",
       "halls": [
         {
           "id": "h1",
@@ -147,5 +146,3 @@
   "nextHallId": 4,
   "nextBedId": 8
 }
-
-    

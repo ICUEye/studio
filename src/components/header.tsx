@@ -1,10 +1,8 @@
 
-
 'use client';
 
 import { Eye } from 'lucide-react';
 import Link from 'next/link';
-import { ManageICUsButton } from './manage-icus-button';
 import { usePathname } from 'next/navigation';
 
 export default function Header() {
@@ -24,7 +22,7 @@ export default function Header() {
             </Link>
         </div>
         <div className="flex items-center gap-4">
-            {isIcuRelatedPage && <ManageICUsButton />}
+            {/* The "Manage ICUs" button is now handled within the page where it's needed */}
         </div>
       </div>
     </header>

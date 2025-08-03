@@ -24,6 +24,7 @@ import { Dialog, DialogClose, DialogContent as SearchDialogContent, DialogDescri
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ManageICUsButton } from '@/components/manage-icus-button';
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
     const [needsUpdate, setNeedsUpdate] = useState(false);
@@ -377,7 +378,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                  <h1 className="text-3xl font-bold tracking-tight">{icu.name}</h1>
             </div>
              <div className="flex flex-col gap-2 items-end w-full">
-                <div className="flex items-center gap-2 flex-nowrap justify-end">
+                <div className="flex items-center gap-2 flex-nowrap justify-end ml-auto">
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>
@@ -424,6 +425,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                             </Tooltip>
                         </TooltipProvider>
                     )}
+                    <ManageICUsButton />
                 </div>
                 <div className="flex items-center gap-2 flex-nowrap justify-end w-full overflow-x-auto">
                     <SearchDialog searchTerm={searchTerm} onSearchTermChange={setSearchTerm} />
