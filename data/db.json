@@ -260,7 +260,8 @@
             {
               "id": "b23",
               "name": "A5",
-              "status": null
+              "status": null,
+              "isUnavailable": true
             },
             {
               "id": "b24",

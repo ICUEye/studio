@@ -4,7 +4,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
-import { getICUById, manageHallsAndBeds } from '@/lib/actions';
+import { getICUById, manageHallsAndBeds, authenticateSupervisor } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from '@/app/icus/[id]/_components/patient-details-dialog';
@@ -172,10 +172,131 @@ function SearchDialog({ searchTerm, onSearchTermChange }: { searchTerm: string, 
     )
 }
 
+const SupervisorAuthDialog = ({ onAuthenticated }: { onAuthenticated: () => void }) => {
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [isOpen, setIsOpen] = useState(false);
+    const { toast } = useToast();
+    const { icu } = useICUContext();
+    
+    const handleAuth = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!icu) return;
+        
+        const result = await authenticateSupervisor(icu.id, password);
+        if(result.success) {
+            setIsOpen(false);
+            onAuthenticated();
+        } else {
+            setError(result.error || 'Incorrect password.');
+        }
+    };
+    
+    return (
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="icon" className="h-8 w-8">
+                  <Wrench className="h-4 w-4" />
+                </Button>
+              </DialogTrigger>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Edit Halls &amp; Beds</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Supervisor Authentication</DialogTitle>
+            <DialogDescription>
+              Enter the supervisor password to manage halls and beds.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleAuth} className="space-y-4">
+            <Input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Supervisor Password"
+              autoFocus
+            />
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>Cancel</Button>
+              <Button type="submit">Authenticate</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    );
+};
+
+interface ICUContextType {
+    icu: ICU | null;
+    accessLevel: 'view' | 'edit';
+    token: string;
+    fetchICU: () => void;
+}
+
+const ICUContext = React.createContext<ICUContextType | null>(null);
+
+const useICUContext = () => {
+    const context = React.useContext(ICUContext);
+    if (!context) {
+        throw new Error('useICUContext must be used within a ICUProvider');
+    }
+    return context;
+};
+
+const ICUProvider = ({ initialIcu, initialAccessLevel, token, children }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string, children: React.ReactNode }) => {
+    const [icu, setIcu] = useState<ICU | null>(initialIcu);
+    const [accessLevel, setAccessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
+    const { toast } = useToast();
+    const [loading, setLoading] = useState(false);
+
+    const fetchICU = useCallback(async () => {
+        if (!initialIcu?.id) return;
+        setLoading(true);
+        try {
+            const { icu: fetchedIcu, error } = await getICUById(initialIcu.id, token);
+            if (error) {
+                toast({ title: 'Error', description: error, variant: 'destructive' });
+                setIcu(null);
+            } else if (fetchedIcu) {
+                setIcu(fetchedIcu);
+            }
+        } catch (e) {
+            console.error("Failed to refetch ICU data", e);
+            toast({ title: 'Error', description: 'Failed to refetch ICU data.', variant: 'destructive' });
+        } finally {
+            setLoading(false);
+        }
+    }, [initialIcu.id, token, toast]);
+
+    useEffect(() => {
+        setIcu(initialIcu);
+        setAccessLevel(initialAccessLevel);
+    }, [initialIcu, initialAccessLevel]);
+
+    const value = { icu, accessLevel, token, fetchICU, loading };
+
+    return <ICUContext.Provider value={value}>{children}</ICUContext.Provider>;
+}
+
 export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string }) {
-  const [icu, setIcu] = useState<ICU | null>(initialIcu);
-  const [accessLevel, setAccessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
-  const [loading, setLoading] = useState(false);
+    return (
+        <ICUProvider initialIcu={initialIcu} initialAccessLevel={initialAccessLevel} token={token}>
+            <PageContent />
+        </ICUProvider>
+    );
+}
+
+
+function PageContent() {
+  const { icu, accessLevel, fetchICU, loading } = useICUContext();
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
   
@@ -185,36 +306,15 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-
-  const fetchICU = useCallback(async () => {
-    if (!icu?.id) return;
-    setLoading(true);
-    try {
-      const { icu: fetchedIcu, error } = await getICUById(icu.id, token);
-      if (error) {
-        toast({ title: 'Error', description: error, variant: 'destructive' });
-        setIcu(null);
-      } else if(fetchedIcu) {
-        setIcu(fetchedIcu);
-      }
-    } catch (e) {
-      console.error("Failed to refetch ICU data", e);
-      toast({ title: 'Error', description: 'Failed to refetch ICU data.', variant: 'destructive' });
-    } finally {
-        setLoading(false);
-    }
-  }, [icu?.id, toast, token]);
+  const [hallFilter, setHallFilter] = useState<string[]>([]);
 
   useEffect(() => {
-    setIcu(initialIcu);
-    setAccessLevel(initialAccessLevel);
-    if (initialIcu?.halls) {
-        setHallFilter(initialIcu.halls.map(h => h.id));
+    if (icu?.halls) {
+        setHallFilter(icu.halls.map(h => h.id));
     }
-  }, [initialIcu, initialAccessLevel]);
+  }, [icu]);
 
   const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
-  const [hallFilter, setHallFilter] = useState<string[]>(initialIcu.halls?.map(h => h.id) || []);
   
   useEffect(() => {
       if (icu?.halls && hallFilter.length === 0 && icu.halls.length > 0) {
@@ -244,23 +344,24 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
 
   const handleBedStatusChange = async (hallId: string, bedId: string, status: Partial<Bed>) => {
     if (!icu) return;
-    setIcu(prevIcu => {
-      if (!prevIcu) return null;
-      const newIcu = JSON.parse(JSON.stringify(prevIcu));
-      const hall = newIcu.halls.find((h: Hall) => h.id === hallId);
-      if (hall) {
-        const bed = hall.beds.find((b: Bed) => b.id === bedId);
-        if (bed) {
-            Object.assign(bed, status);
-        }
+    
+    // Optimistic UI update
+    const newIcu = JSON.parse(JSON.stringify(icu));
+    const hall = newIcu.halls.find((h: Hall) => h.id === hallId);
+    if (hall) {
+      const bed = hall.beds.find((b: Bed) => b.id === bedId);
+      if (bed) {
+          Object.assign(bed, status);
       }
-      return newIcu;
-    });
+    }
+    // setIcu(newIcu); // This would require setIcu in context
 
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
     if (!result.success) {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
       fetchICU(); // Revert on error
+    } else {
+      fetchICU();
     }
   };
 
@@ -499,18 +600,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
           <HelpDialog />
        </div>
        {accessLevel === 'edit' && (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setIsManagementOpen(true)}>
-                  <Wrench className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Edit Halls &amp; Beds</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <SupervisorAuthDialog onAuthenticated={() => setIsManagementOpen(true)} />
         )}
       <TooltipProvider>
           <Tooltip>
