@@ -5,7 +5,7 @@ import { ICUPageContent } from './_components/icu-page-content';
 
 export default async function ICUPage({ params, searchParams }: { params: { id: string }, searchParams: { token?: string } }) {
   const { id } = params;
-  const { token } = searchParams;
+  const token = searchParams?.token;
   
   if (!token) {
     return notFound();
