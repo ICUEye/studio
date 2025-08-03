@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Switch } from '@/components/ui/switch';
 
 export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagementClose }: { icuId: string, open: boolean, onOpenChange: (open: boolean) => void, onManagementClose: () => void }) {
   const [icu, setIcu] = useState<ICU | null>(null);
@@ -151,21 +152,32 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
         });
   };
   
-  const handlePasswordUpdate = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const result = await updateICU(formData);
-    if (result.success) {
-        toast({ title: "Success", description: "Password updated successfully." });
-        formRef.current?.reset();
-    } else {
-        toast({
-            title: "Error",
-            description: result.error,
-            variant: "destructive",
-        });
-    }
-  }
+  const handleSettingsUpdate = async (event: React.FormEvent<HTMLFormElement> | { target: { name: string, value: any, type?: string, checked?: boolean } }) => {
+        if ('preventDefault' in event) event.preventDefault();
+        
+        const target = event.target as any;
+        const formData = 'elements' in target ? new FormData(target) : new FormData();
+        if (!('elements' in target)) {
+           if(target.type === 'checkbox') {
+                formData.append(target.name, target.checked ? 'µmol/L' : 'mg/dL');
+           } else {
+                formData.append(target.name, target.value);
+           }
+        }
+        
+        const result = await updateICU(formData);
+        if (result.success) {
+            toast({ title: "Success", description: "Settings updated successfully." });
+            if ('reset' in target) (target as HTMLFormElement).reset();
+            fetchICU();
+        } else {
+            toast({
+                title: "Error",
+                description: result.error,
+                variant: "destructive",
+            });
+        }
+    };
   
   const ManagementContent = () => {
     if (!icu) {
@@ -180,7 +192,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
             <h3 className="font-semibold text-lg">Halls &amp; Beds</h3>
              <AddHallDialog onAddHall={handleAddHall} />
 
-            <div className="border rounded-lg overflow-x-auto">
+            <div className="border rounded-lg overflow-x-auto" style={{ scrollbarGutter: 'stable both-edges' }}>
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -341,14 +353,32 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
             </div>
             <div className="space-y-4 pt-4 border-t">
                 <h3 className="font-semibold text-lg">Settings</h3>
-                <form ref={formRef} onSubmit={handlePasswordUpdate} className="space-y-2 max-w-sm">
-                    <input type="hidden" name="id" value={icuId} />
-                    <Label htmlFor="supervisorPassword">Supervisor Password</Label>
-                    <div className="flex gap-2">
-                    <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="New supervisor password" />
-                    <Button type="submit">Save Password</Button>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <form ref={formRef} onSubmit={(e) => handleSettingsUpdate(e)} className="space-y-4">
+                        <input type="hidden" name="id" value={icuId} />
+                        <div className="space-y-2">
+                            <Label htmlFor="supervisorPassword">Supervisor Password</Label>
+                            <div className="flex gap-2">
+                                <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="New supervisor password" />
+                                <Button type="submit">Save Password</Button>
+                            </div>
+                        </div>
+                    </form>
+                    <div className="space-y-2">
+                        <Label>Bilirubin &amp; Creatinine Unit</Label>
+                        <div className="flex items-center space-x-2">
+                            <span>mg/dL</span>
+                            <Switch
+                                name="units"
+                                checked={icu.units === 'µmol/L'}
+                                onCheckedChange={(checked) => {
+                                    handleSettingsUpdate({ target: { name: 'units', value: checked ? 'µmol/L' : 'mg/dL', type: 'checkbox', checked } });
+                                }}
+                            />
+                            <span>µmol/L</span>
+                        </div>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
     </div>
@@ -568,3 +598,5 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
+
+    

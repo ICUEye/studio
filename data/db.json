@@ -447,6 +447,11 @@
               "id": "b53",
               "name": "D9",
               "status": null
+            },
+            {
+              "id": "b54",
+              "name": "10",
+              "status": null
             }
           ]
         }
@@ -456,5 +461,5 @@
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 10,
-  "nextBedId": 54
+  "nextBedId": 55
 }

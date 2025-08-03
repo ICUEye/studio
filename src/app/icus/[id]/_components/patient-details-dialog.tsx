@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Bed, Patient } from '@/lib/types';
+import { Bed, ICU, Patient } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -74,14 +74,14 @@ const getInitialPatientState = (patient?: Patient): Patient => {
 };
 
 export function PatientDetailsDialog({
+  icu,
   bed,
-  icuId,
   open,
   onOpenChange,
   accessLevel
 }: {
+  icu: ICU;
   bed: Bed;
-  icuId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   accessLevel: 'view' | 'edit';
@@ -175,7 +175,7 @@ export function PatientDetailsDialog({
         return;
     }
 
-    const result = await updatePatientDetails(icuId, bed.id, {
+    const result = await updatePatientDetails(icu.id, bed.id, {
         ...patient,
         admissionDate: admissionDate?.toISOString(),
         intubationDate: isVentilatorSelected ? patient.intubationDate : undefined,
@@ -249,7 +249,7 @@ export function PatientDetailsDialog({
   }
 
   const handleDischarge = async () => {
-    const result = await dischargePatient(icuId, bed.id);
+    const result = await dischargePatient(icu.id, bed.id);
     if (result.success) {
         toast({
             title: 'Patient Discharged',
@@ -517,6 +517,7 @@ export function PatientDetailsDialog({
         {calculatorType && (
             <ScoreCalculatorDialog
                 scoreType={calculatorType}
+                units={icu.units || 'mg/dL'}
                 open={!!calculatorType}
                 onOpenChange={(open) => !open && setCalculatorType(null)}
                 onScoreCalculated={handleScoreCalculated}
@@ -525,3 +526,5 @@ export function PatientDetailsDialog({
     </>
   );
 }
+
+    

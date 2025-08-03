@@ -18,6 +18,7 @@ const initialData = {
       peekPassword: 'P', 
       editPassword: 'E',
       supervisorPassword: 'S',
+      units: 'mg/dL',
       halls: [
           { 
               id: 'h1', 
@@ -44,6 +45,7 @@ const initialData = {
       peekPassword: 'peek', 
       editPassword: 'edit',
       supervisorPassword: 'supervisor2',
+      units: 'mg/dL',
       halls: [
         {
           id: 'h3',
@@ -55,7 +57,7 @@ const initialData = {
         }
       ]
     },
-    { id: '3', name: 'Neurological ICU', peekPassword: 'peek', editPassword: 'edit', supervisorPassword: 'supervisor3', halls: [] },
+    { id: '3', name: 'Neurological ICU', peekPassword: 'peek', editPassword: 'edit', supervisorPassword: 'supervisor3', units: 'mg/dL', halls: [] },
   ],
   adminPassword: 'Saja',
   nextId: 4,
@@ -207,6 +209,7 @@ export async function addICU(prevState: any, formData: FormData) {
     peekPassword,
     editPassword,
     supervisorPassword,
+    units: 'mg/dL', // Default units
     halls: [],
   };
 
@@ -222,6 +225,7 @@ export async function updateICU(formData: FormData) {
   const peekPassword = formData.get('peekPassword') as string;
   const editPassword = formData.get('editPassword') as string;
   const supervisorPassword = formData.get('supervisorPassword') as string;
+  const units = formData.get('units') as 'mg/dL' | 'µmol/L';
 
   const data = await readData();
   const icuIndex = data.icus.findIndex((icu: ICU) => icu.id === id);
@@ -234,6 +238,7 @@ export async function updateICU(formData: FormData) {
   if (peekPassword) data.icus[icuIndex].peekPassword = peekPassword;
   if (editPassword) data.icus[icuIndex].editPassword = editPassword;
   if (supervisorPassword) data.icus[icuIndex].supervisorPassword = supervisorPassword;
+  if (units) data.icus[icuIndex].units = units;
   
   await writeData(data);
   revalidatePath('/icus', 'layout');
@@ -479,3 +484,5 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
+
+    

@@ -11,6 +11,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface ScoreCalculatorDialogProps {
   scoreType: 'sofa' | 'apache';
+  units: 'mg/dL' | 'µmol/L';
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onScoreCalculated: (scoreType: 'sofa' | 'apache', score: number) => void;
@@ -29,7 +30,7 @@ const SelectWithLabel = ({ label, id, value, onValueChange, children }: { label:
 );
 
 
-export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCalculated }: ScoreCalculatorDialogProps) {
+export function ScoreCalculatorDialog({ scoreType, units, open, onOpenChange, onScoreCalculated }: ScoreCalculatorDialogProps) {
   const [sofaState, setSofaState] = useState({
     respiration: '0',
     coagulation: '0',
@@ -77,6 +78,10 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
   const handleApacheChange = (field: keyof typeof apacheState, value: string) => {
     setApacheState(s => ({ ...s, [field]: value }));
   };
+  
+  const getBilirubinLabel = () => `Liver (Bilirubin, ${units})`;
+  const getCreatinineLabel = () => `Renal (Creatinine, ${units})`;
+  const getApacheCreatinineLabel = () => `Serum Creatinine (${units})`;
 
   const renderSofaCalculator = () => (
     <ScrollArea className="h-96 pr-4">
@@ -95,12 +100,24 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
             <SelectItem value="3">&lt; 50</SelectItem>
             <SelectItem value="4">&lt; 20</SelectItem>
         </SelectWithLabel>
-        <SelectWithLabel label="Liver (Bilirubin)" id="sofa-liver" value={sofaState.liver} onValueChange={v => handleSofaChange('liver', v)}>
-            <SelectItem value="0">&lt; 1.2</SelectItem>
-            <SelectItem value="1">1.2 - 1.9</SelectItem>
-            <SelectItem value="2">2.0 - 5.9</SelectItem>
-            <SelectItem value="3">6.0 - 11.9</SelectItem>
-            <SelectItem value="4">&gt; 12.0</SelectItem>
+        <SelectWithLabel label={getBilirubinLabel()} id="sofa-liver" value={sofaState.liver} onValueChange={v => handleSofaChange('liver', v)}>
+          {units === 'mg/dL' ? (
+              <>
+                  <SelectItem value="0">&lt; 1.2</SelectItem>
+                  <SelectItem value="1">1.2 - 1.9</SelectItem>
+                  <SelectItem value="2">2.0 - 5.9</SelectItem>
+                  <SelectItem value="3">6.0 - 11.9</SelectItem>
+                  <SelectItem value="4">&gt;= 12.0</SelectItem>
+              </>
+          ) : (
+              <>
+                  <SelectItem value="0">&lt; 20</SelectItem>
+                  <SelectItem value="1">20 - 32</SelectItem>
+                  <SelectItem value="2">33 - 101</SelectItem>
+                  <SelectItem value="3">102 - 204</SelectItem>
+                  <SelectItem value="4">&gt; 204</SelectItem>
+              </>
+          )}
         </SelectWithLabel>
         <SelectWithLabel label="Cardiovascular" id="sofa-cardio" value={sofaState.cardiovascular} onValueChange={v => handleSofaChange('cardiovascular', v)}>
             <SelectItem value="0">MAP &gt;= 70 mmHg</SelectItem>
@@ -116,12 +133,24 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
             <SelectItem value="3">6-9</SelectItem>
             <SelectItem value="4">&lt; 6</SelectItem>
         </SelectWithLabel>
-        <SelectWithLabel label="Renal (Creatinine or Urine Output)" id="sofa-renal" value={sofaState.renal} onValueChange={v => handleSofaChange('renal', v)}>
-            <SelectItem value="0">Creatinine &lt; 1.2</SelectItem>
-            <SelectItem value="1">Creatinine 1.2-1.9</SelectItem>
-            <SelectItem value="2">Creatinine 2.0-3.4</SelectItem>
-            <SelectItem value="3">Creatinine 3.5-4.9 or UO &lt; 500 ml/d</SelectItem>
-            <SelectItem value="4">Creatinine &gt; 5.0 or UO &lt; 200 ml/d</SelectItem>
+        <SelectWithLabel label={getCreatinineLabel()} id="sofa-renal" value={sofaState.renal} onValueChange={v => handleSofaChange('renal', v)}>
+            {units === 'mg/dL' ? (
+                <>
+                    <SelectItem value="0">Creatinine &lt; 1.2</SelectItem>
+                    <SelectItem value="1">Creatinine 1.2-1.9</SelectItem>
+                    <SelectItem value="2">Creatinine 2.0-3.4</SelectItem>
+                    <SelectItem value="3">Creatinine 3.5-4.9 or UO &lt; 500 ml/d</SelectItem>
+                    <SelectItem value="4">Creatinine &gt;= 5.0 or UO &lt; 200 ml/d</SelectItem>
+                </>
+            ) : (
+                <>
+                    <SelectItem value="0">Creatinine &lt; 110</SelectItem>
+                    <SelectItem value="1">Creatinine 110-170</SelectItem>
+                    <SelectItem value="2">Creatinine 171-299</SelectItem>
+                    <SelectItem value="3">Creatinine 300-440 or UO &lt; 500 ml/d</SelectItem>
+                    <SelectItem value="4">Creatinine &gt; 440 or UO &lt; 200 ml/d</SelectItem>
+                </>
+            )}
         </SelectWithLabel>
       </div>
     </ScrollArea>
@@ -189,11 +218,22 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
             <SelectItem value="1">5.5-5.9 or 3-3.4</SelectItem>
             <SelectItem value="0">3.5-5.4</SelectItem>
         </SelectWithLabel>
-        <SelectWithLabel label="Serum Creatinine (mg/dL)" id="apache-creatinine" value={apacheState.serumCreatinine} onValueChange={v => handleApacheChange('serumCreatinine', v)}>
-            <SelectItem value="4">&gt;= 3.5</SelectItem>
-            <SelectItem value="3">2-3.4</SelectItem>
-            <SelectItem value="2">1.5-1.9</SelectItem>
-            <SelectItem value="0">0.6-1.4</SelectItem>
+        <SelectWithLabel label={getApacheCreatinineLabel()} id="apache-creatinine" value={apacheState.serumCreatinine} onValueChange={v => handleApacheChange('serumCreatinine', v)}>
+            {units === 'mg/dL' ? (
+                <>
+                    <SelectItem value="4">&gt;= 3.5</SelectItem>
+                    <SelectItem value="3">2.0-3.4</SelectItem>
+                    <SelectItem value="2">1.5-1.9 or (Acute Renal Failure)</SelectItem>
+                    <SelectItem value="0">&lt; 1.5</SelectItem>
+                </>
+            ) : (
+                <>
+                    <SelectItem value="4">&gt;= 309</SelectItem>
+                    <SelectItem value="3">177-308</SelectItem>
+                    <SelectItem value="2">133-176 or (Acute Renal Failure)</SelectItem>
+                    <SelectItem value="0">&lt; 133</SelectItem>
+                </>
+            )}
         </SelectWithLabel>
         <SelectWithLabel label="Hematocrit (%)" id="apache-hct" value={apacheState.hematocrit} onValueChange={v => handleApacheChange('hematocrit', v)}>
             <SelectItem value="4">&gt;= 60 or &lt; 20</SelectItem>
@@ -243,6 +283,5 @@ export function ScoreCalculatorDialog({ scoreType, open, onOpenChange, onScoreCa
     </Dialog>
   );
 }
-
 
     

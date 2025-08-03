@@ -504,7 +504,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>Edit</p>
+                <p>Edit Halls &amp; Beds</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -814,7 +814,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
 
         {selectedBed && icu && (
             <PatientDetailsDialog
-                icuId={icu.id}
+                icu={icu}
                 bed={selectedBed}
                 accessLevel={accessLevel}
                 open={!!selectedBed}
@@ -835,3 +835,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     </div>
   );
 }
+
+    

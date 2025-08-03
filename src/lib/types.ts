@@ -43,6 +43,7 @@ export interface ICU {
   peekPassword?: string;
   editPassword?: string;
   supervisorPassword?: string;
+  units?: 'mg/dL' | 'µmol/L';
   halls?: Hall[];
 }
 
@@ -50,3 +51,5 @@ export interface ManagePasswordState {
     success?: string | null;
     error?: string | null;
 }
+
+    
