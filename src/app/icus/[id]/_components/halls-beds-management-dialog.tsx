@@ -194,35 +194,43 @@ const ManagementContent = memo(({
             </div>
             <div className="space-y-4 pt-4 border-t">
                 <h3 className="font-semibold text-lg">Settings</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <form ref={formRef} onSubmit={(e) => { e.preventDefault(); onSettingsUpdate(new FormData(e.currentTarget)); }} className="space-y-4">
-                        <input type="hidden" name="id" value={icu.id} />
+                <form ref={formRef} onSubmit={(e) => { e.preventDefault(); onSettingsUpdate(new FormData(e.currentTarget)); }} className="space-y-4">
+                     <input type="hidden" name="id" value={icu.id} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
                         <div className="space-y-2">
                             <Label htmlFor="supervisorPassword">Supervisor Password</Label>
-                            <div className="flex gap-2">
-                                <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="New supervisor password" />
-                                <Button type="submit">Save Password</Button>
+                            <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="Leave blank to keep current" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="peekPassword">Peek Password (View-only)</Label>
+                            <Input id="peekPassword" name="peekPassword" type="password" placeholder="Leave blank to keep current" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="editPassword">Edit Password (Full access)</Label>
+                            <Input id="editPassword" name="editPassword" type="password" placeholder="Leave blank to keep current" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Bilirubin &amp; Creatinine Unit</Label>
+                            <div className="flex items-center space-x-2 h-10">
+                                <span>mg/dL</span>
+                                <Switch
+                                    name="units"
+                                    checked={icu.units === 'µmol/L'}
+                                    onCheckedChange={(checked) => {
+                                        const formData = new FormData();
+                                        formData.append('id', icu.id);
+                                        formData.append('units', checked ? 'µmol/L' : 'mg/dL');
+                                        onSettingsUpdate(formData);
+                                    }}
+                                />
+                                <span>µmol/L</span>
                             </div>
                         </div>
-                    </form>
-                    <div className="space-y-2">
-                        <Label>Bilirubin &amp; Creatinine Unit</Label>
-                        <div className="flex items-center space-x-2">
-                            <span>mg/dL</span>
-                            <Switch
-                                name="units"
-                                checked={icu.units === 'µmol/L'}
-                                onCheckedChange={(checked) => {
-                                    const formData = new FormData();
-                                    formData.append('id', icu.id);
-                                    formData.append('units', checked ? 'µmol/L' : 'mg/dL');
-                                    onSettingsUpdate(formData);
-                                }}
-                            />
-                            <span>µmol/L</span>
+                        <div className="flex justify-end col-span-full">
+                            <Button type="submit">Save Settings</Button>
                         </div>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
     </div>

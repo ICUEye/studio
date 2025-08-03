@@ -51,7 +51,19 @@ export function HistoryDialog({ open, onOpenChange, patient, onPatientUpdate, ic
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent 
+        className="max-w-2xl"
+        onPointerDownOutside={(e) => {
+          if (isEditing) {
+            e.preventDefault();
+          }
+        }}
+        onEscapeKeyDown={(e) => {
+           if (isEditing) {
+            e.preventDefault();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>Patient History</DialogTitle>
         </DialogHeader>

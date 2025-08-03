@@ -289,13 +289,13 @@ const ICUProvider = ({ initialIcu, initialAccessLevel, token, children }: { init
 export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string }) {
     return (
         <ICUProvider initialIcu={initialIcu} initialAccessLevel={initialAccessLevel} token={token}>
-            <PageContent />
+            <PageContent initialIcu={initialIcu}/>
         </ICUProvider>
     );
 }
 
 
-function PageContent() {
+function PageContent({ initialIcu } : { initialIcu: ICU}) {
   const { icu, accessLevel, fetchICU, loading } = useICUContext();
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
@@ -446,7 +446,7 @@ function PageContent() {
   if (loading || !icu) {
       return (
         <div className="flex flex-col h-full">
-            <Header icuName={icu?.name}>
+            <Header icuName={initialIcu?.name}>
                  <div className="flex items-center gap-2 animate-pulse">
                     <Skeleton className="h-8 w-8" />
                     <Skeleton className="h-8 w-24" />

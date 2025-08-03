@@ -154,7 +154,19 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl">
+      <DialogContent 
+        className="max-w-5xl"
+        onPointerDownOutside={(e) => {
+          if (isEditing) {
+            e.preventDefault();
+          }
+        }}
+        onEscapeKeyDown={(e) => {
+           if (isEditing) {
+            e.preventDefault();
+          }
+        }}
+        >
         <DialogHeader>
           <DialogTitle>Patient Laboratory Results</DialogTitle>
         </DialogHeader>
