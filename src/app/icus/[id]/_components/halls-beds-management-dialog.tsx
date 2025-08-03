@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useCallback, useRef, ReactNode } from 'react';
+import React, { useState, useEffect, useCallback, useRef, ReactNode } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { getICUById, manageHallsAndBeds, updateICU, authenticateSupervisor } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -518,4 +518,3 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   );
 }
 
-    
