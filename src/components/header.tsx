@@ -4,7 +4,7 @@
 import { Eye } from 'lucide-react';
 import Link from 'next/link';
 
-export default function Header() {
+export default function Header({ icuName }: { icuName?: string }) {
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40 print:hidden">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8 py-2">
@@ -15,6 +15,12 @@ export default function Header() {
                     ICU Eye
                 </h1>
             </Link>
+             {icuName && (
+                <>
+                    <div className="h-6 w-px bg-border mx-2 hidden sm:block"></div>
+                    <h2 className="text-xl font-semibold text-foreground hidden sm:block">{icuName}</h2>
+                </>
+            )}
         </div>
         <div className="flex items-center gap-4">
             {/* The "Manage ICUs" button is now handled within the page where it's needed */}

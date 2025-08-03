@@ -1,5 +1,5 @@
 
-import { ManageICUsButton } from '@/components/manage-icus-button';
+import Header from '@/components/header';
 
 export default function ICULayout({
     children,
@@ -7,8 +7,11 @@ export default function ICULayout({
     children: React.ReactNode;
 }) {
     return (
-        <>
-            {children}
-        </>
+        <div className="flex flex-col h-screen">
+           <Header />
+            <main className="flex-1 overflow-y-auto">
+                {children}
+            </main>
+        </div>
     )
 }
