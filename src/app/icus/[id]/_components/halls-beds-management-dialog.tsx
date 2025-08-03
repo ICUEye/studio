@@ -380,9 +380,9 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     };
   
   return (
-      <Dialog open={open} onOpenChange={(open) => {
-          onOpenChange(open)
-          if (!open) onManagementClose();
+      <Dialog open={open} onOpenChange={(isOpen) => {
+          onOpenChange(isOpen)
+          if (!isOpen) onManagementClose();
       }}>
         <DialogContent className="max-w-7xl max-h-[90vh] flex flex-col">
             <DialogHeader>
@@ -641,3 +641,5 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
+
+    

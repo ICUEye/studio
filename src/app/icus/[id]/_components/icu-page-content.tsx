@@ -258,7 +258,7 @@ const ICUProvider = ({ initialIcu, initialAccessLevel, token, children }: { init
     const [loading, setLoading] = useState(false);
 
     const fetchICU = useCallback(async () => {
-        if (!initialIcu?.id) return;
+        if (!initialIcu?.id || !token) return;
         setLoading(true);
         try {
             const { icu: fetchedIcu, error } = await getICUById(initialIcu.id, token);
@@ -933,7 +933,6 @@ function PageContent({ initialIcu }: { initialIcu: ICU }) {
                 open={isManagementOpen}
                 onOpenChange={setIsManagementOpen}
                 onManagementClose={() => {
-                    setIsManagementOpen(false);
                     fetchICU();
                 }}
             />
@@ -941,5 +940,7 @@ function PageContent({ initialIcu }: { initialIcu: ICU }) {
     </div>
   );
 }
+
+    
 
     

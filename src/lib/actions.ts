@@ -173,23 +173,25 @@ export async function getICUs(): Promise<Omit<ICU, 'halls' | 'peekPassword' | 'e
   return JSON.parse(JSON.stringify(data.icus.map(({halls, peekPassword, editPassword, supervisorPassword, ...rest}: ICU) => rest)));
 }
 
-export async function getICUById(id: string, token: string): Promise<{ icu?: ICU, accessLevel?: 'view' | 'edit', error?: string }> {
+export async function getICUById(id: string, token?: string): Promise<{ icu?: ICU, accessLevel?: 'view' | 'edit', error?: string }> {
     const data = await readData();
     const icu = data.icus.find((icu: ICU) => icu.id === id);
     if (!icu) {
         return { error: 'ICU not found.' };
     }
 
-    const session = validateToken(token);
-    if (!session) {
-        return { error: 'Invalid or expired session.' };
+    if (token) {
+        const session = validateToken(token);
+        if (!session) {
+            return { error: 'Invalid or expired session.' };
+        }
+        const accessLevel = session.accessLevel;
+        const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
+        return { icu: JSON.parse(JSON.stringify(secureIcu)), accessLevel };
     }
-    const accessLevel = session.accessLevel;
 
-    // Don't send passwords to the client
     const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
-
-    return { icu: JSON.parse(JSON.stringify(secureIcu)), accessLevel };
+    return { icu: JSON.parse(JSON.stringify(secureIcu)) };
 }
 
 export async function addICU(prevState: any, formData: FormData) {
@@ -486,3 +488,5 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
+
+    
