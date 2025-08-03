@@ -198,12 +198,12 @@ function EditHallsAndBeds({ icuId, onAuthenticated }: { icuId: string, onAuthent
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="outline" size="icon" className="h-8 w-8">
+                           <Button variant="outline" size="icon" className="h-8 w-8">
                                 <Wrench className="h-4 w-4" />
                             </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                            <p>Edit Halls &amp; Beds</p>
+                            <p>Edit</p>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
@@ -892,5 +892,3 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     </div>
   );
 }
-
-    
