@@ -154,7 +154,32 @@
             {
               "id": "b9",
               "name": "1",
-              "status": null
+              "status": null,
+              "patient": {
+                "id": "1268795463",
+                "name": "عيسى احمد رائد محمد",
+                "age": 50,
+                "admissionDate": "2025-08-03T15:05:14.564Z",
+                "gender": "Male",
+                "criticalValues": "High K level",
+                "sofaScore": 20,
+                "apacheScore": 1,
+                "isolationRequired": true,
+                "canBeTransferred": true,
+                "vasopressors": "HMWH",
+                "oxygenationType": [
+                  "Ventilator"
+                ],
+                "diagnosis": "Sepsis",
+                "feeding": "",
+                "anticoagulant": "",
+                "icuFellow": "obaidah",
+                "plan": "",
+                "intubationDate": "2025-06-29T21:00:00.000Z",
+                "lastUpdated": "2025-08-03T15:06:24.564Z"
+              },
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b15",

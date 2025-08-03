@@ -4,7 +4,7 @@
 import { Eye } from 'lucide-react';
 import Link from 'next/link';
 
-export default function Header({ icuName, children }: { icuName?: string, children?: React.ReactNode }) {
+export default function Header({ icuName, children, actions }: { icuName?: string, children?: React.ReactNode, actions?: React.ReactNode }) {
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40 print:hidden">
       <div className="container mx-auto flex h-auto min-h-16 items-center justify-between px-4 sm:px-6 lg:px-8 py-2 flex-wrap gap-y-2">
@@ -22,10 +22,13 @@ export default function Header({ icuName, children }: { icuName?: string, childr
                 </>
             )}
         </div>
-        {children && (
-            <div className="flex items-center gap-2 justify-end w-full sm:w-auto">
-                {children}
-            </div>
+        <div className="flex-grow flex items-center justify-end gap-2 w-full sm:w-auto">
+             {children}
+        </div>
+        {actions && (
+          <div className="flex items-center gap-2">
+            {actions}
+          </div>
         )}
       </div>
     </header>

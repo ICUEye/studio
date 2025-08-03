@@ -12,7 +12,7 @@ export default async function ICUPage({ params, searchParams }: { params: { id: 
     return notFound();
   }
 
-  const { icu, accessLevel, error } = await getICUById(id, token);
+  const { icu, accessLevel, error } = await getICUById(id);
 
   if (error || !icu || !accessLevel) {
     return notFound();

@@ -183,22 +183,17 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   const [showHighSofaOnly, setShowHighSofaOnly] = useState(false);
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [isManagementDialogOpen, setIsManagementDialogOpen] = useState(false);
-
-  const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
-  const [hallFilter, setHallFilter] = useState<string[]>(hallOptions.map(h => h.value));
 
   const fetchICU = useCallback(async () => {
-    if (!icu?.id || !token) return;
+    if (!icu?.id) return;
     setLoading(true);
     try {
-      const { icu: fetchedIcu, error } = await getICUById(icu.id, token);
+      const { icu: fetchedIcu, error } = await getICUById(icu.id);
       if (error) {
         toast({ title: 'Error', description: error, variant: 'destructive' });
         setIcu(null);
       } else if(fetchedIcu) {
         setIcu(fetchedIcu);
-        setHallFilter(fetchedIcu.halls?.map(h => h.id) || []);
       }
     } catch (e) {
       console.error("Failed to refetch ICU data", e);
@@ -206,14 +201,21 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     } finally {
         setLoading(false);
     }
-  }, [icu?.id, token, toast]);
+  }, [icu?.id, toast]);
 
   useEffect(() => {
     setIcu(initialIcu);
     setAccessLevel(initialAccessLevel);
-    setHallFilter(initialIcu.halls?.map(h => h.id) || []);
   }, [initialIcu, initialAccessLevel]);
+
+  const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
+  const [hallFilter, setHallFilter] = useState<string[]>([]);
   
+  useEffect(() => {
+      setHallFilter(hallOptions.map(h => h.value));
+  }, [icu?.halls]);
+
+
   const handleBedClick = (bed: Bed) => {
     if (accessLevel === 'view' && !bed.patient) {
         return;
@@ -295,34 +297,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                 <div className="h-9 w-9">
                     <HelpDialog />
                 </div>
-                 {accessLevel === 'edit' && icu.id && (
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button variant="outline" size="icon" className="h-9 w-9 px-2" onClick={() => setIsManagementDialogOpen(true)}>
-                                    <Wrench className="h-4 w-4" />
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>Edit Halls &amp; Beds</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                )}
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
-                                <Link href="/icus">
-                                    <LogOut className="h-4 w-4" />
-                                </Link>
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>Logout</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
             </div>
             <SearchDialog searchTerm={searchTerm} onSearchTermChange={setSearchTerm} />
             {icu && icu.halls && icu.halls.length > 1 && (
@@ -502,9 +476,44 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     return '';
   };
 
+  const headerActions = (
+    <>
+       {accessLevel === 'edit' && icu.id && (
+          <HallsBedsManagementDialog icuId={icu.id} onManagementClose={fetchICU}>
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button variant="outline" size="icon" className="h-9 w-9 px-2">
+                            <Wrench className="h-4 w-4" />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Edit Halls &amp; Beds</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+          </HallsBedsManagementDialog>
+      )}
+      <TooltipProvider>
+          <Tooltip>
+              <TooltipTrigger asChild>
+                  <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
+                      <Link href="/icus">
+                          <LogOut className="h-4 w-4" />
+                      </Link>
+                  </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                  <p>Logout</p>
+              </TooltipContent>
+          </Tooltip>
+      </TooltipProvider>
+    </>
+  );
+
   return (
     <div className="flex flex-col h-full">
-        <Header icuName={icu.name}>
+        <Header icuName={icu.name} actions={headerActions}>
             {renderHeaderActions()}
         </Header>
         
@@ -798,19 +807,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                 accessLevel={accessLevel}
                 open={!!selectedBed}
                 onOpenChange={handleDialogChange}
-            />
-        )}
-        {icu && accessLevel === 'edit' && (
-            <HallsBedsManagementDialog 
-                icuId={icu.id} 
-                token={token}
-                open={isManagementDialogOpen} 
-                onOpenChange={async (open) => {
-                    setIsManagementDialogOpen(open);
-                    if (!open) {
-                        await fetchICU();
-                    }
-                }} 
             />
         )}
     </div>
