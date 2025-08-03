@@ -209,11 +209,11 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   }, [initialIcu, initialAccessLevel]);
 
   const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
-  const [hallFilter, setHallFilter] = useState<string[]>([]);
+  const [hallFilter, setHallFilter] = useState<string[]>(hallOptions.map(h => h.value));
   
   useEffect(() => {
-      setHallFilter(hallOptions.map(h => h.value));
-  }, [icu?.halls]);
+      setHallFilter(icu?.halls?.map(h => h.value) || []);
+  }, [icu]);
 
 
   const handleBedClick = (bed: Bed) => {
@@ -510,7 +510,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
       <TooltipProvider>
           <Tooltip>
               <TooltipTrigger asChild>
-                  <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
+                  <Button asChild variant="destructive" size="icon" className="h-9 w-9 px-2">
                       <Link href="/icus">
                           <LogOut className="h-4 w-4" />
                       </Link>
