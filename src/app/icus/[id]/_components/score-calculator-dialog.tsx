@@ -283,5 +283,3 @@ export function ScoreCalculatorDialog({ scoreType, units, open, onOpenChange, on
     </Dialog>
   );
 }
-
-    

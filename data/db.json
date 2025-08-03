@@ -226,7 +226,32 @@
               "id": "b21",
               "name": "A3",
               "status": null,
-              "isUnavailable": false
+              "isUnavailable": false,
+              "isBooked": false,
+              "patient": {
+                "id": "1235677897",
+                "name": "Sara",
+                "age": 6,
+                "admissionDate": "2025-08-03T22:23:24.094Z",
+                "gender": "Female",
+                "criticalValues": "",
+                "sofaScore": 4,
+                "apacheScore": 6,
+                "isolationRequired": true,
+                "canBeTransferred": true,
+                "vasopressors": "",
+                "oxygenationType": [
+                  "tracheostomy"
+                ],
+                "diagnosis": "Dfhjbcc\n",
+                "feeding": "",
+                "anticoagulant": "",
+                "icuFellow": "Obaidah",
+                "plan": "",
+                "history": "",
+                "labs": {},
+                "lastUpdated": "2025-08-03T22:24:08.925Z"
+              }
             },
             {
               "id": "b22",

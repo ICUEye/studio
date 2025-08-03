@@ -251,7 +251,6 @@ export function PatientDetailsDialog({
     } else {
         handleChange('apacheScore', score);
     }
-    setCalculatorType(null);
   }
 
   const handleDischarge = async () => {
