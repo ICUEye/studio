@@ -82,13 +82,15 @@ export function PatientDetailsDialog({
   bed,
   open,
   onOpenChange,
-  accessLevel
+  accessLevel,
+  onPatientUpdate
 }: {
   icu: ICU;
   bed: Bed;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   accessLevel: 'view' | 'edit';
+  onPatientUpdate: () => void;
 }) {
   const [patient, setPatient] = useState<Patient>(() => getInitialPatientState(bed.patient));
   const isNewPatient = !bed.patient?.id;
@@ -199,6 +201,7 @@ export function PatientDetailsDialog({
     }
 
     if (result.success) {
+        onPatientUpdate();
         onOpenChange(false);
     }
   };
@@ -256,6 +259,7 @@ export function PatientDetailsDialog({
   const handleDischarge = async () => {
     const result = await dischargePatient(icu.id, bed.id);
     if (result.success) {
+        onPatientUpdate();
         onOpenChange(false);
     } else {
         toast({
@@ -266,8 +270,9 @@ export function PatientDetailsDialog({
     }
   };
 
-  const handlePatientUpdate = (updatedPatient: Patient) => {
+  const handlePatientSubUpdate = (updatedPatient: Patient) => {
     setPatient(updatedPatient);
+    // No full page refresh, just update state
   }
 
   const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
@@ -560,7 +565,7 @@ export function PatientDetailsDialog({
                 open={isHistoryDialogOpen}
                 onOpenChange={setIsHistoryDialogOpen}
                 patient={patient}
-                onPatientUpdate={handlePatientUpdate}
+                onPatientUpdate={handlePatientSubUpdate}
                 icuId={icu.id}
                 bedId={bed.id}
                 accessLevel={accessLevel}
@@ -572,7 +577,7 @@ export function PatientDetailsDialog({
                 open={isLabsDialogOpen}
                 onOpenChange={setIsLabsDialogOpen}
                 patient={patient}
-                onPatientUpdate={handlePatientUpdate}
+                onPatientUpdate={handlePatientSubUpdate}
                 icuId={icu.id}
                 bedId={bed.id}
                 accessLevel={accessLevel}

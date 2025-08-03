@@ -13,7 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { NoAnticoagulantIcon, NoVasopressorsIcon } from '@/app/icus/[id]/_components/shared-icons';
+import { NoAnticoagulantIcon } from '@/app/icus/[id]/_components/shared-icons';
 import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
 import { Button } from '@/components/ui/button';
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
@@ -289,13 +289,13 @@ const ICUProvider = ({ initialIcu, initialAccessLevel, token, children }: { init
 export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string }) {
     return (
         <ICUProvider initialIcu={initialIcu} initialAccessLevel={initialAccessLevel} token={token}>
-            <PageContent initialIcu={initialIcu} />
+            <PageContent />
         </ICUProvider>
     );
 }
 
 
-function PageContent({ initialIcu }: { initialIcu: ICU }) {
+function PageContent() {
   const { icu, accessLevel, fetchICU, loading } = useICUContext();
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
@@ -446,7 +446,7 @@ function PageContent({ initialIcu }: { initialIcu: ICU }) {
   if (loading || !icu) {
       return (
         <div className="flex flex-col h-full">
-            <Header icuName={initialIcu.name}>
+            <Header icuName={icu?.name}>
                  <div className="flex items-center gap-2 animate-pulse">
                     <Skeleton className="h-8 w-8" />
                     <Skeleton className="h-8 w-24" />
@@ -925,6 +925,7 @@ function PageContent({ initialIcu }: { initialIcu: ICU }) {
                 accessLevel={accessLevel}
                 open={!!selectedBed}
                 onOpenChange={handleDialogChange}
+                onPatientUpdate={fetchICU}
             />
         )}
          {isManagementOpen && icu && (

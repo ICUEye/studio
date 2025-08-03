@@ -514,11 +514,11 @@
           ]
         }
       ],
-      "units": "µmol/L"
+      "units": "mg/dL"
     }
   ],
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 10,
-  "nextBedId": 59
+  "nextBedId": 60
 }
