@@ -714,7 +714,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                             </div>
                                             <div className={cn('font-semibold flex-col items-start gap-x-2', isMinimized ? 'text-sm whitespace-normal' : 'text-base truncate')}>
                                                 {bed.patient && !isMinimized && <span>{bed.patient.name}</span>}
-                                                {bed.patient && isMinimized && <span className="whitespace-normal">{bed.patient.name}</span>}
                                             </div>
                                             {bed.patient && !isMinimized && bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
                                         </div>

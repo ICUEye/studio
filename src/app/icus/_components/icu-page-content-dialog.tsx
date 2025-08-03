@@ -188,10 +188,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   const [hallFilter, setHallFilter] = useState<string[]>(hallOptions.map(h => h.value));
 
   const fetchICU = useCallback(async () => {
-    if (!icu?.id || !token) return;
+    if (!icu?.id) return;
     setLoading(true);
     try {
-      const { icu: fetchedIcu, error } = await getICUById(icu.id, token);
+      const { icu: fetchedIcu, error } = await getICUById(icu.id);
       if (error) {
         toast({ title: 'Error', description: error, variant: 'destructive' });
         setIcu(null);
@@ -204,7 +204,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     } finally {
         setLoading(false);
     }
-  }, [icu?.id, token, toast]);
+  }, [icu?.id, toast]);
 
   useEffect(() => {
     setIcu(initialIcu);
@@ -321,7 +321,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
         return true;
       });
 
-      if (bedsWithPatients.length > 0) {
+      if (bedsWithPatients.length > 0 || searchTerm.trim() === '') {
         return { ...hall, beds: bedsWithPatients };
       }
       return null;
@@ -655,7 +655,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                                 )}
                                         </div>
                                         <div className={cn('font-semibold flex-col items-start gap-x-2 truncate', isMinimized ? 'text-sm' : 'text-base')}>
-                                        {bed.patient && <span className="truncate">{bed.patient.name}</span>}
+                                        {bed.patient && !isMinimized && <span className="truncate">{bed.patient.name}</span>}
                                         </div>
                                         {bed.patient && !isMinimized && bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
                                     </div>
@@ -696,8 +696,14 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                     </div>
                                 {bed.patient.criticalValues && (
                                         <div className={cn("text-center pt-1 flex-grow flex items-end justify-center", isMinimized && "pb-1")}>
-                                            <div className="inline-block border border-red-600 text-red-600 rounded-full px-3 py-1 text-sm font-semibold truncate max-w-full">
-                                                {bed.patient.criticalValues.split(',')[0]}
+                                            <div className="flex flex-wrap gap-1 justify-center">
+                                                {bed.patient.criticalValues.split(',').map((value, index) => (
+                                                    value.trim() && (
+                                                        <div key={index} className="inline-block border border-red-600 text-red-600 rounded-full px-2 py-0.5 text-xs font-semibold">
+                                                            {value.trim()}
+                                                        </div>
+                                                    )
+                                                ))}
                                             </div>
                                         </div>
                                     )}
@@ -757,7 +763,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
 
         {selectedBed && icu && (
             <PatientDetailsDialog
-                icuId={icu.id}
+                icu={icu}
                 bed={selectedBed}
                 accessLevel={accessLevel}
                 open={!!selectedBed}
