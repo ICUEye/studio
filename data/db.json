@@ -1,0 +1,151 @@
+
+{
+  "icus": [
+    {
+      "id": "1",
+      "name": "General ICU",
+      "peekPassword": "peek",
+      "editPassword": "edit",
+      "supervisorPassword": "supervisor1",
+      "halls": [
+        {
+          "id": "h1",
+          "name": "Hall A",
+          "beds": [
+            {
+              "id": "b1",
+              "name": "1",
+              "patient": {
+                "id": "1234567890",
+                "name": "John Doe",
+                "age": 65,
+                "admissionDate": "2024-07-20T10:00:00Z",
+                "lastUpdated": "2024-07-20T10:00:00Z",
+                "gender": "Male",
+                "vasopressors": "Norepinephrine",
+                "anticoagulant": "",
+                "isolationRequired": true,
+                "canBeTransferred": false,
+                "feeding": "NG Tube",
+                "sofaScore": 12,
+                "apacheScore": 28,
+                "diagnosis": "Pneumonia"
+              },
+              "status": "Isolation"
+            },
+            {
+              "id": "b2",
+              "name": "2",
+              "patient": {
+                "id": "2345678901",
+                "name": "Jane Smith",
+                "age": 48,
+                "admissionDate": "2024-07-10T15:30:00Z",
+                "lastUpdated": "2024-07-24T10:00:00Z",
+                "gender": "Female",
+                "oxygenationType": [
+                  "Ventilator"
+                ],
+                "canBeTransferred": true,
+                "feeding": "IV",
+                "sofaScore": 8,
+                "apacheScore": 22,
+                "diagnosis": "Sepsis",
+                "intubationDate": "2024-07-11T00:00:00Z"
+              },
+              "status": "CPR"
+            },
+            {
+              "id": "b3",
+              "name": "3",
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": true
+            }
+          ]
+        },
+        {
+          "id": "h2",
+          "name": "Hall B",
+          "beds": [
+            {
+              "id": "b4",
+              "name": "1",
+              "patient": {
+                "id": "3456789012",
+                "name": "Peter Jones",
+                "age": 72,
+                "admissionDate": "2024-07-21T08:00:00Z",
+                "lastUpdated": "2024-07-21T08:00:00Z",
+                "gender": "Male",
+                "feeding": "Oral",
+                "sofaScore": 5,
+                "apacheScore": 18,
+                "diagnosis": "Myocardial Infarction"
+              },
+              "status": null
+            },
+            {
+              "id": "b5",
+              "name": "2",
+              "status": null,
+              "isBooked": true,
+              "isUnavailable": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Cardiac ICU",
+      "peekPassword": "peek",
+      "editPassword": "edit",
+      "supervisorPassword": "supervisor2",
+      "halls": [
+        {
+          "id": "h3",
+          "name": "Heart Hall",
+          "beds": [
+            {
+              "id": "b6",
+              "name": "1",
+              "patient": {
+                "id": "4567890123",
+                "name": "Emily White",
+                "age": 55,
+                "admissionDate": "2024-07-23T12:00:00Z",
+                "lastUpdated": "2024-07-23T12:00:00Z",
+                "gender": "Female",
+                "feeding": "",
+                "sofaScore": 9,
+                "apacheScore": 25,
+                "diagnosis": "Heart Failure"
+              },
+              "status": null
+            },
+            {
+              "id": "b7",
+              "name": "2",
+              "status": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Neurological ICU",
+      "peekPassword": "peek",
+      "editPassword": "edit",
+      "supervisorPassword": "supervisor3",
+      "halls": []
+    }
+  ],
+  "adminPassword": "Saja",
+  "nextId": 4,
+  "nextHallId": 4,
+  "nextBedId": 8
+}
+
+    

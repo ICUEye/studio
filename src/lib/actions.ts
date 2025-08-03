@@ -1,64 +1,84 @@
 
-
 'use server';
 
 import type { ICU, ManagePasswordState, Patient, Hall, Bed } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
+import fs from 'fs/promises';
+import path from 'path';
 
-// In-memory store to simulate a database.
-const icus: ICU[] = [
-  { 
-    id: '1', 
-    name: 'General ICU', 
-    peekPassword: 'peek', 
-    editPassword: 'edit',
-    supervisorPassword: 'supervisor1',
-    halls: [
-        { 
-            id: 'h1', 
-            name: 'Hall A', 
-            beds: [
-                { id: 'b1', name: '1', patient: { id: '1234567890', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', lastUpdated: '2024-07-20T10:00:00Z', gender: 'Male', vasopressors: 'Norepinephrine', anticoagulant: '', isolationRequired: true, canBeTransferred: false, feeding: 'NG Tube', sofaScore: 12, apacheScore: 28, diagnosis: 'Pneumonia' }, status: 'Isolation' },
-                { id: 'b2', name: '2', patient: { id: '2345678901', name: 'Jane Smith', age: 48, admissionDate: '2024-07-10T15:30:00Z', lastUpdated: '2024-07-24T10:00:00Z', gender: 'Female', oxygenationType: ['Ventilator'], canBeTransferred: true, feeding: 'IV', sofaScore: 8, apacheScore: 22, diagnosis: 'Sepsis', intubationDate: '2024-07-11T00:00:00Z' }, status: 'CPR' },
-                { id: 'b3', name: '3', status: null, isBooked: false, isUnavailable: true }
-            ] 
-        },
+// Path to the JSON file that will act as our database
+const dbPath = path.join(process.cwd(), 'data', 'db.json');
+
+// Default initial data structure
+const initialData = {
+  icus: [
+    { 
+      id: '1', 
+      name: 'General ICU', 
+      peekPassword: 'peek', 
+      editPassword: 'edit',
+      supervisorPassword: 'supervisor1',
+      halls: [
+          { 
+              id: 'h1', 
+              name: 'Hall A', 
+              beds: [
+                  { id: 'b1', name: '1', patient: { id: '1234567890', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', lastUpdated: '2024-07-20T10:00:00Z', gender: 'Male', vasopressors: 'Norepinephrine', anticoagulant: '', isolationRequired: true, canBeTransferred: false, feeding: 'NG Tube', sofaScore: 12, apacheScore: 28, diagnosis: 'Pneumonia' }, status: 'Isolation' },
+                  { id: 'b2', name: '2', patient: { id: '2345678901', name: 'Jane Smith', age: 48, admissionDate: '2024-07-10T15:30:00Z', lastUpdated: '2024-07-24T10:00:00Z', gender: 'Female', oxygenationType: ['Ventilator'], canBeTransferred: true, feeding: 'IV', sofaScore: 8, apacheScore: 22, diagnosis: 'Sepsis', intubationDate: '2024-07-11T00:00:00Z' }, status: 'CPR' },
+                  { id: 'b3', name: '3', status: null, isBooked: false, isUnavailable: true }
+              ] 
+          },
+          {
+              id: 'h2',
+              name: 'Hall B',
+              beds: [
+                  { id: 'b4', name: '1', patient: { id: '3456789012', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', lastUpdated: '2024-07-21T08:00:00Z', gender: 'Male', feeding: 'Oral', sofaScore: 5, apacheScore: 18, diagnosis: 'Myocardial Infarction' }, status: null },
+                  { id: 'b5', name: '2', status: null, isBooked: true, isUnavailable: false }
+              ]
+          }
+      ]
+    },
+    { 
+      id: '2', 
+      name: 'Cardiac ICU', 
+      peekPassword: 'peek', 
+      editPassword: 'edit',
+      supervisorPassword: 'supervisor2',
+      halls: [
         {
-            id: 'h2',
-            name: 'Hall B',
-            beds: [
-                { id: 'b4', name: '1', patient: { id: '3456789012', name: 'Peter Jones', age: 72, admissionDate: '2024-07-21T08:00:00Z', lastUpdated: '2024-07-21T08:00:00Z', gender: 'Male', feeding: 'Oral', sofaScore: 5, apacheScore: 18, diagnosis: 'Myocardial Infarction' }, status: null },
-                { id: 'b5', name: '2', status: null, isBooked: true, isUnavailable: false }
-            ]
+          id: 'h3',
+          name: 'Heart Hall',
+          beds: [
+            { id: 'b6', name: '1', patient: { id: '4567890123', name: 'Emily White', age: 55, admissionDate: '2024-07-23T12:00:00Z', lastUpdated: '2024-07-23T12:00:00Z', gender: 'Female', feeding: '', sofaScore: 9, apacheScore: 25, diagnosis: 'Heart Failure' }, status: null },
+            { id: 'b7', name: '2', status: null }
+          ]
         }
-    ]
-  },
-  { 
-    id: '2', 
-    name: 'Cardiac ICU', 
-    peekPassword: 'peek', 
-    editPassword: 'edit',
-    supervisorPassword: 'supervisor2',
-    halls: [
-      {
-        id: 'h3',
-        name: 'Heart Hall',
-        beds: [
-          { id: 'b6', name: '1', patient: { id: '4567890123', name: 'Emily White', age: 55, admissionDate: '2024-07-23T12:00:00Z', lastUpdated: '2024-07-23T12:00:00Z', gender: 'Female', feeding: '', sofaScore: 9, apacheScore: 25, diagnosis: 'Heart Failure' }, status: null },
-          { id: 'b7', name: '2', status: null }
-        ]
-      }
-    ]
-  },
-  { id: '3', name: 'Neurological ICU', peekPassword: 'peek', editPassword: 'edit', supervisorPassword: 'supervisor3', halls: [] },
-];
+      ]
+    },
+    { id: '3', name: 'Neurological ICU', peekPassword: 'peek', editPassword: 'edit', supervisorPassword: 'supervisor3', halls: [] },
+  ],
+  adminPassword: 'Saja',
+  nextId: 4,
+  nextHallId: 4,
+  nextBedId: 8,
+};
 
-let nextId = 4;
-let nextHallId = 4;
-let nextBedId = 8;
-let adminPassword = 'Saja';
+async function readData() {
+    try {
+        const data = await fs.readFile(dbPath, 'utf-8');
+        return JSON.parse(data);
+    } catch (error) {
+        // If the file doesn't exist, create it with initial data
+        await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2));
+        return initialData;
+    }
+}
 
-// This is a simulation of a session store. In a real app, use a secure session management library.
+async function writeData(data: any) {
+    await fs.writeFile(dbPath, JSON.stringify(data, null, 2));
+}
+
+// In-memory session store. This doesn't need to be persisted.
 const sessionStore: { [key: string]: { accessLevel: 'view' | 'edit', timestamp: number } } = {};
 const SESSION_TTL = 5 * 60 * 1000; // 5 minutes
 
@@ -82,14 +102,16 @@ function validateToken(token: string): { accessLevel: 'view' | 'edit' } | null {
 
 export async function checkAdminPassword(prevState: any, formData: FormData) {
     const password = formData.get('password') as string;
-    if (password === adminPassword) {
+    const data = await readData();
+    if (password === data.adminPassword) {
         return { success: true };
     }
     return { success: false, error: 'Incorrect password. Please try again.' };
 }
 
 export async function authenticateICU(icuId: string, password: string): Promise<{ success: boolean; error?: string; token?: string, accessLevel?: 'view' | 'edit' }> {
-    const icu = icus.find((i) => i.id === icuId);
+    const data = await readData();
+    const icu = data.icus.find((i: ICU) => i.id === icuId);
     if (!icu) {
         return { success: false, error: 'ICU not found.' };
     }
@@ -116,7 +138,9 @@ export async function updateAdminPassword(prevState: ManagePasswordState, formDa
     return { error: 'New password cannot be empty.' };
   }
   
-  adminPassword = newPassword;
+  const data = await readData();
+  data.adminPassword = newPassword;
+  await writeData(data);
 
   revalidatePath('/icus', 'layout');
 
@@ -124,8 +148,9 @@ export async function updateAdminPassword(prevState: ManagePasswordState, formDa
 }
 
 export async function getICUs(): Promise<Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>[]> {
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  return JSON.parse(JSON.stringify(icus.map(({halls, peekPassword, editPassword, supervisorPassword, ...rest}) => rest)));
+  const data = await readData();
+  // Using JSON.parse(JSON.stringify(...)) for a deep clone to avoid sending sensitive data
+  return JSON.parse(JSON.stringify(data.icus.map(({halls, peekPassword, editPassword, supervisorPassword, ...rest}: ICU) => rest)));
 }
 
 export async function getICUById(id: string, token: string): Promise<{ icu?: ICU, accessLevel?: 'view' | 'edit', error?: string }> {
@@ -134,7 +159,8 @@ export async function getICUById(id: string, token: string): Promise<{ icu?: ICU
         return { error: 'Invalid or expired session.' };
     }
     
-    const icu = icus.find((icu) => icu.id === id);
+    const data = await readData();
+    const icu = data.icus.find((icu: ICU) => icu.id === id);
     if (!icu) {
         return { error: 'ICU not found.' };
     }
@@ -156,8 +182,10 @@ export async function addICU(prevState: any, formData: FormData) {
     return { error: 'All fields are required.' };
   }
 
+  const data = await readData();
+
   const newICU: ICU = {
-    id: String(nextId++),
+    id: String(data.nextId++),
     name,
     peekPassword,
     editPassword,
@@ -165,7 +193,8 @@ export async function addICU(prevState: any, formData: FormData) {
     halls: [],
   };
 
-  icus.push(newICU);
+  data.icus.push(newICU);
+  await writeData(data);
   revalidatePath('/icus', 'layout');
   return { success: true };
 }
@@ -177,49 +206,55 @@ export async function updateICU(formData: FormData) {
   const editPassword = formData.get('editPassword') as string;
   const supervisorPassword = formData.get('supervisorPassword') as string;
 
-  const icuIndex = icus.findIndex((icu) => icu.id === id);
+  const data = await readData();
+  const icuIndex = data.icus.findIndex((icu: ICU) => icu.id === id);
 
   if (icuIndex === -1) {
     return { error: 'ICU not found.' };
   }
 
-  if (name) icus[icuIndex].name = name;
-  if (peekPassword) icus[icuIndex].peekPassword = peekPassword;
-  if (editPassword) icus[icuIndex].editPassword = editPassword;
-  if (supervisorPassword) icus[icuIndex].supervisorPassword = supervisorPassword;
+  if (name) data.icus[icuIndex].name = name;
+  if (peekPassword) data.icus[icuIndex].peekPassword = peekPassword;
+  if (editPassword) data.icus[icuIndex].editPassword = editPassword;
+  if (supervisorPassword) data.icus[icuIndex].supervisorPassword = supervisorPassword;
   
+  await writeData(data);
   revalidatePath('/icus', 'layout');
   revalidatePath(`/icus/${id}`, 'page');
   return { success: true };
 }
 
 export async function deleteICU(id: string) {
-  const icuIndex = icus.findIndex((icu) => icu.id === id);
+  const data = await readData();
+  const icuIndex = data.icus.findIndex((icu: ICU) => icu.id === id);
 
   if (icuIndex === -1) {
     return { error: 'ICU not found.' };
   }
 
-  icus.splice(icuIndex, 1);
+  data.icus.splice(icuIndex, 1);
+  await writeData(data);
   revalidatePath('/icus', 'layout');
   revalidatePath(`/icus/${id}`, 'page');
   return { success: true };
 }
 
 export async function updatePatientDetails(icuId: string, bedId: string, patientData: Patient) {
-    const icu = icus.find(i => i.id === icuId);
+    const data = await readData();
+    const icu = data.icus.find((i: ICU) => i.id === icuId);
     if (!icu) return { error: 'ICU not found.' };
 
-    const hall = icu.halls?.find(h => h.beds.some(b => b.id === bedId));
+    const hall = icu.halls?.find((h: Hall) => h.beds.some(b => b.id === bedId));
     if (!hall) return { error: 'Hall not found.' };
 
-    const bed = hall.beds.find(b => b.id === bedId);
+    const bed = hall.beds.find((b: Bed) => b.id === bedId);
     if (!bed) return { error: 'Bed not found.' };
 
     bed.patient = { ...bed.patient, ...patientData, lastUpdated: new Date().toISOString() };
     bed.isBooked = false; // When patient is added, it's no longer booked
     bed.isUnavailable = false; // Or unavailable
 
+    await writeData(data);
     revalidatePath(`/icus/${icuId}`, 'page');
 
     return { success: true };
@@ -230,65 +265,72 @@ export async function manageHallsAndBeds(
   action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'update-bed-extra-status' | 'discharge-all-beds-in-hall' | 'reorder-halls', 
   payload: any
 ) {
-    const icu = icus.find(i => i.id === icuId);
+    const data = await readData();
+    const icu = data.icus.find((i: ICU) => i.id === icuId);
     if (!icu) return { error: 'ICU not found.' };
     if (!icu.halls) icu.halls = [];
 
     switch(action) {
         case 'add-hall': {
             const newHall: Hall = { 
-                id: `h${nextHallId++}`, 
+                id: `h${data.nextHallId++}`, 
                 name: payload.name, 
                 beds: [] 
             };
             if (payload.withBeds) {
-                newHall.beds.push({ id: `b${nextBedId++}`, name: '1', status: null });
-                newHall.beds.push({ id: `b${nextBedId++}`, name: '2', status: null });
+                newHall.beds.push({ id: `b${data.nextBedId++}`, name: '1', status: null });
+                newHall.beds.push({ id: `b${data.nextBedId++}`, name: '2', status: null });
             }
             icu.halls.push(newHall);
+            await writeData(data);
             revalidatePath(`/icus/${icuId}`, 'page');
             return { success: true, hallId: newHall.id };
         }
 
         case 'delete-hall':
-            icu.halls = icu.halls.filter(h => h.id !== payload.hallId);
+            icu.halls = icu.halls.filter((h: Hall) => h.id !== payload.hallId);
+            await writeData(data);
             revalidatePath(`/icus/${icuId}`, 'page');
             return { success: true };
 
         case 'rename-hall':
-            const hallToRename = icu.halls.find(h => h.id === payload.hallId);
+            const hallToRename = icu.halls.find((h: Hall) => h.id === payload.hallId);
             if (hallToRename) {
                 hallToRename.name = payload.newName;
+                await writeData(data);
                 revalidatePath(`/icus/${icuId}`, 'page');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
 
         case 'add-bed':
-            const hallForNewBed = icu.halls.find(h => h.id === payload.hallId);
+            const hallForNewBed = icu.halls.find((h: Hall) => h.id === payload.hallId);
             if (hallForNewBed) {
-                const newBed: Bed = { id: `b${nextBedId++}`, name: payload.name || `${hallForNewBed.beds.length + 1}`, status: null };
+                const newBed: Bed = { id: `b${data.nextBedId++}`, name: payload.name || `${hallForNewBed.beds.length + 1}`, status: null };
                 hallForNewBed.beds.push(newBed);
+                await writeData(data);
                 revalidatePath(`/icus/${icuId}`, 'page');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
             
         case 'delete-bed':
-             const hallForBedDeletion = icu.halls.find(h => h.id === payload.hallId);
+             const hallForBedDeletion = icu.halls.find((h: Hall) => h.id === payload.hallId);
              if (hallForBedDeletion) {
-                hallForBedDeletion.beds = hallForBedDeletion.beds.filter(b => b.id !== payload.bedId);
+                hallForBedDeletion.beds = hallForBedDeletion.beds.filter((b: Bed) => b.id !== payload.bedId);
+                await writeData(data);
                 revalidatePath(`/icus/${icuId}`, 'page');
                 return { success: true };
             }
             return { error: 'Hall not found.' };
 
         case 'update-bed-status':
-            const hallForBedStatus = icu.halls.find(h => h.id === payload.hallId);
+            const hallForBedStatus = icu.halls.find((h: Hall) => h.id === payload.hallId);
             if (hallForBedStatus) {
-                const bedToUpdate = hallForBedStatus.beds.find(b => b.id === payload.bedId);
+                const bedToUpdate = hallForBedStatus.beds.find((b: Bed) => b.id === payload.bedId);
                 if (bedToUpdate) {
                     bedToUpdate.status = payload.status;
+                    await writeData(data);
                     revalidatePath(`/icus/${icuId}`, 'page');
                     return { success: true };
                 }
@@ -297,11 +339,12 @@ export async function manageHallsAndBeds(
             return { error: 'Hall not found.' };
         
         case 'rename-bed':
-            const hallToFind = icu.halls.find(h => h.id === payload.hallId);
+            const hallToFind = icu.halls.find((h: Hall) => h.id === payload.hallId);
             if (hallToFind) {
-                const bedToRename = hallToFind.beds.find(b => b.id === payload.bedId);
+                const bedToRename = hallToFind.beds.find((b: Bed) => b.id === payload.bedId);
                 if (bedToRename) {
                     bedToRename.name = payload.newName;
+                    await writeData(data);
                     revalidatePath(`/icus/${icuId}`, 'page');
                     return { success: true };
                 }
@@ -311,12 +354,13 @@ export async function manageHallsAndBeds(
         
         case 'update-bed-extra-status': {
             const { hallId, bedId, isBooked, isUnavailable } = payload;
-            const hall = icu.halls.find(h => h.id === hallId);
+            const hall = icu.halls.find((h: Hall) => h.id === hallId);
             if (hall) {
-                const bed = hall.beds.find(b => b.id === bedId);
+                const bed = hall.beds.find((b: Bed) => b.id === bedId);
                 if (bed) {
                     if(isBooked !== undefined) bed.isBooked = isBooked;
                     if(isUnavailable !== undefined) bed.isUnavailable = isUnavailable;
+                    await writeData(data);
                     revalidatePath(`/icus/${icuId}`, 'page');
                     return { success: true };
                 }
@@ -327,11 +371,12 @@ export async function manageHallsAndBeds(
 
         case 'discharge-all-beds-in-hall': {
             const { hallId } = payload;
-            const hall = icu.halls.find(h => h.id === hallId);
+            const hall = icu.halls.find((h: Hall) => h.id === hallId);
             if (hall) {
-                hall.beds.forEach(bed => {
+                hall.beds.forEach((bed: Bed) => {
                     bed.patient = undefined;
                 });
+                await writeData(data);
                 revalidatePath(`/icus/${icuId}`, 'page');
                 return { success: true };
             }
@@ -344,7 +389,7 @@ export async function manageHallsAndBeds(
                 return { error: 'Invalid hall IDs provided.' };
             }
             const originalHalls = icu.halls;
-            const reorderedHalls = hallIds.map(id => originalHalls.find(h => h.id === id)).filter(Boolean) as Hall[];
+            const reorderedHalls = hallIds.map((id: string) => originalHalls.find((h: Hall) => h.id === id)).filter(Boolean) as Hall[];
 
             if (reorderedHalls.length !== originalHalls.length) {
                 return { error: 'Mismatch in hall IDs.' };
@@ -352,6 +397,7 @@ export async function manageHallsAndBeds(
             
             icu.halls = reorderedHalls;
 
+            await writeData(data);
             revalidatePath(`/icus/${icuId}`, 'page');
             return { success: true };
         }
@@ -361,15 +407,16 @@ export async function manageHallsAndBeds(
 }
 
 export async function getSummary(icuId: string) {
-    const icu = icus.find(i => i.id === icuId);
+    const data = await readData();
+    const icu = data.icus.find((i: ICU) => i.id === icuId);
     if (!icu) {
         return null;
     }
     const summary = {
         icuName: icu.name,
-        halls: icu.halls?.map(hall => ({
+        halls: icu.halls?.map((hall: Hall) => ({
             hallName: hall.name,
-            beds: hall.beds.map(bed => {
+            beds: hall.beds.map((bed: Bed) => {
                 if (!bed.patient) {
                     const status = bed.isBooked ? 'Booked' : bed.isUnavailable ? 'Unavailable' : 'Empty';
                     return {
@@ -397,3 +444,5 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
+
+    
