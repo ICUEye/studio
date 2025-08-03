@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
 import { getICUById, manageHallsAndBeds, authenticateSupervisor } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -239,6 +239,7 @@ interface ICUContextType {
     accessLevel: 'view' | 'edit';
     token: string;
     fetchICU: () => void;
+    loading: boolean;
 }
 
 const ICUContext = React.createContext<ICUContextType | null>(null);
@@ -941,12 +942,3 @@ function PageContent() {
     </div>
   );
 }
-
-    
-
-    
-
-
-
-
-    
