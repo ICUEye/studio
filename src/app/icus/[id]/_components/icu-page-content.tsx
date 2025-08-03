@@ -754,12 +754,18 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                         )}
                                         </div>
                                     {bed.patient.criticalValues && (
-                                            <div className={cn("text-center pt-1 flex-grow flex items-end justify-center", isMinimized && "pb-1")}>
-                                                <div className="inline-block border border-red-600 text-red-600 rounded-full px-3 py-1 text-sm font-semibold truncate max-w-full">
-                                                    {bed.patient.criticalValues.split(',')[0]}
-                                                </div>
+                                        <div className={cn("pt-1 flex-grow flex items-end justify-center", isMinimized && "pb-1")}>
+                                            <div className="flex flex-wrap gap-1 justify-center">
+                                                {bed.patient.criticalValues.split(',').map((value, index) => (
+                                                    value.trim() && (
+                                                        <div key={index} className="inline-block border border-red-600 text-red-600 rounded-full px-2 py-0.5 text-xs font-semibold">
+                                                            {value.trim()}
+                                                        </div>
+                                                    )
+                                                ))}
                                             </div>
-                                        )}
+                                        </div>
+                                    )}
                                 </>
                                 ) : (
                                     <div className="flex flex-col items-center justify-center h-full p-2" onClick={(e) => e.stopPropagation()}>
@@ -835,5 +841,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     </div>
   );
 }
+
+    
 
     
