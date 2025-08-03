@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef, ReactNode, useLayoutEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef, ReactNode, useLayoutEffect, memo } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { getICUById, manageHallsAndBeds, updateICU } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
@@ -16,15 +16,228 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Switch } from '@/components/ui/switch';
 
+const ManagementContent = memo(({
+    icu, 
+    onAddHall, 
+    onReorderHall, 
+    onRenameHall, 
+    onDischargeAll,
+    onDeleteHall,
+    onAddBed,
+    onRenameBed,
+    onUpdateBedStatus,
+    onDeleteBed,
+    onSettingsUpdate
+}: {
+    icu: ICU,
+    onAddHall: (name: string) => Promise<any>,
+    onReorderHall: (hallId: string, direction: 'up' | 'down') => void,
+    onRenameHall: (hallId: string, newName: string) => Promise<any>,
+    onDischargeAll: (hall: Hall) => void,
+    onDeleteHall: (hall: Hall) => void,
+    onAddBed: (hallId: string) => void,
+    onRenameBed: (hallId: string, bedId: string, newName: string) => void,
+    onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
+    onDeleteBed: (hallId: string, bedId: string) => void,
+    onSettingsUpdate: (formData: FormData) => Promise<void>
+}) => {
+    const [editingBedId, setEditingBedId] = useState<string | null>(null);
+    const [editingBedName, setEditingBedName] = useState('');
+    const formRef = useRef<HTMLFormElement>(null);
+    
+    if (!icu) {
+        return <div className="flex justify-center items-center h-64"><p>Loading ICU data...</p></div>;
+    }
+
+    const maxBeds = icu.halls ? Math.max(...icu.halls.map(h => h.beds.length), 0) : 0;
+    
+    return (
+     <div className="space-y-4">
+        <div className="space-y-4">
+            <h3 className="font-semibold text-lg">Halls &amp; Beds</h3>
+             <AddHallDialog onAddHall={onAddHall} />
+
+            <div className="border rounded-lg overflow-x-auto" style={{ scrollbarGutter: 'stable both-edges' }}>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead className="w-[200px] p-2">Hall</TableHead>
+                            {Array.from({ length: maxBeds + 1 }).map((_, i) => (
+                                <TableHead key={i} className="min-w-[180px] text-center p-2">Bed {i + 1}</TableHead>
+                            ))}
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {icu.halls?.map((hall, index) => (
+                            <TableRow key={hall.id}>
+                                <TableCell className="font-medium align-top p-2">
+                                    <div className="flex flex-col gap-2">
+                                        <div className="flex items-center gap-1 font-semibold text-base">{hall.name}</div>
+                                        <div className="flex items-center gap-1">
+                                            <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                         <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onReorderHall(hall.id, 'up')} disabled={index === 0}>
+                                                            <ArrowUp className="h-4 w-4" />
+                                                        </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent><p>Move Up</p></TooltipContent>
+                                                </Tooltip>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => onReorderHall(hall.id, 'down')} disabled={index === (icu?.halls?.length ?? 0) - 1}>
+                                                            <ArrowDown className="h-4 w-4" />
+                                                        </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent><p>Move Down</p></TooltipContent>
+                                                </Tooltip>
+                                                <RenameHallDialog hall={hall} onRenameHall={onRenameHall}>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <Button size="icon" variant="ghost" className="h-7 w-7">
+                                                                <Edit className="h-4 w-4" />
+                                                            </Button>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent><p>Rename Hall</p></TooltipContent>
+                                                    </Tooltip>
+                                                </RenameHallDialog>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Tooltip>
+                                                            <TooltipTrigger asChild>
+                                                                <Button size="icon" variant="ghost" className="h-7 w-7">
+                                                                    <BedIcon className="h-4 w-4" />
+                                                                </Button>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent><p>Discharge All</p></TooltipContent>
+                                                        </Tooltip>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This will discharge all patients from beds in <strong>{hall.name}</strong>. This action cannot be undone.
+                                                        </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => onDischargeAll(hall)}>
+                                                            Discharge All
+                                                        </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                          <Tooltip>
+                                                            <TooltipTrigger asChild>
+                                                                <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive">
+                                                                    <Trash2 className="h-4 w-4" />
+                                                                </Button>
+                                                             </TooltipTrigger>
+                                                            <TooltipContent><p>Delete Hall</p></TooltipContent>
+                                                        </Tooltip>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This action cannot be undone. This will permanently delete the <strong>{hall.name}</strong> hall and all its beds.
+                                                        </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => onDeleteHall(hall)}>Delete</AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </TooltipProvider>
+                                        </div>
+                                    </div>
+                                </TableCell>
+                                {Array.from({ length: maxBeds + 1 }).map((_, i) => (
+                                    <TableCell key={`${hall.id}-bed-${i}`} className="p-2 align-top">
+                                        {i < hall.beds.length ? (
+                                            <BedCard 
+                                                bed={hall.beds[i]} 
+                                                hallId={hall.id}
+                                                editingBedId={editingBedId}
+                                                setEditingBedId={setEditingBedId}
+                                                editingBedName={editingBedName}
+                                                setEditingBedName={setEditingBedName}
+                                                onRenameBed={async () => {
+                                                    await onRenameBed(hall.id, hall.beds[i].id, editingBedName);
+                                                    setEditingBedId(null);
+                                                    setEditingBedName('');
+                                                }}
+                                                onUpdateBedStatus={onUpdateBedStatus}
+                                                onDeleteBed={(e, bedId) => {
+                                                    e.preventDefault();
+                                                    e.stopPropagation();
+                                                    onDeleteBed(hall.id, bedId);
+                                                }}
+                                            />
+                                        ) : i === hall.beds.length ? (
+                                             <Button variant="outline" className="w-full h-full min-h-[120px]" onClick={(e) => {
+                                                e.preventDefault();
+                                                onAddBed(hall.id);
+                                             }}>
+                                                <Plus className="mr-2 h-4 w-4"/> Add Bed
+                                            </Button>
+                                        ) : null}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+            <div className="space-y-4 pt-4 border-t">
+                <h3 className="font-semibold text-lg">Settings</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <form ref={formRef} onSubmit={(e) => { e.preventDefault(); onSettingsUpdate(new FormData(e.currentTarget)); }} className="space-y-4">
+                        <input type="hidden" name="id" value={icu.id} />
+                        <div className="space-y-2">
+                            <Label htmlFor="supervisorPassword">Supervisor Password</Label>
+                            <div className="flex gap-2">
+                                <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="New supervisor password" />
+                                <Button type="submit">Save Password</Button>
+                            </div>
+                        </div>
+                    </form>
+                    <div className="space-y-2">
+                        <Label>Bilirubin &amp; Creatinine Unit</Label>
+                        <div className="flex items-center space-x-2">
+                            <span>mg/dL</span>
+                            <Switch
+                                name="units"
+                                checked={icu.units === 'µmol/L'}
+                                onCheckedChange={(checked) => {
+                                    const formData = new FormData();
+                                    formData.append('id', icu.id);
+                                    formData.append('units', checked ? 'µmol/L' : 'mg/dL');
+                                    onSettingsUpdate(formData);
+                                }}
+                            />
+                            <span>µmol/L</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+  )
+});
+ManagementContent.displayName = 'ManagementContent';
+
+
 export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagementClose }: { icuId: string, open: boolean, onOpenChange: (open: boolean) => void, onManagementClose: () => void }) {
   const [icu, setIcu] = useState<ICU | null>(null);
-  const [editingBedId, setEditingBedId] = useState<string | null>(null);
-  const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
-  const formRef = useRef<HTMLFormElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  
-  const fetchICU = useCallback(async (showToast = false) => {
+  const [scrollTop, setScrollTop] = useState(0);
+
+  const fetchICU = useCallback(async () => {
     try {
       const { icu: fetchedIcu, error } = await getICUById(icuId);
       if (error) {
@@ -32,9 +245,6 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
           setIcu(null);
       } else {
         setIcu(fetchedIcu || null);
-        if (showToast) {
-            toast({ title: 'Success', description: 'Data refreshed.' });
-        }
       }
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
@@ -47,7 +257,16 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     }
   }, [open, fetchICU]);
   
+  useLayoutEffect(() => {
+      if(scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTop = scrollTop;
+      }
+  }, [icu, scrollTop]);
+
   const handleOptimisticUpdate = (updateFn: (currentIcu: ICU) => ICU) => {
+    if (scrollContainerRef.current) {
+        setScrollTop(scrollContainerRef.current.scrollTop);
+    }
     setIcu(prevIcu => prevIcu ? updateFn(JSON.parse(JSON.stringify(prevIcu))) : null);
   };
 
@@ -58,7 +277,6 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
-      // Refetch in the background to get real IDs and ensure consistency
       const { icu: fetchedIcu } = await getICUById(icuId);
       if (fetchedIcu) {
           setIcu(fetchedIcu);
@@ -90,19 +308,15 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     return handleAction('rename-hall', { hallId, newName });
   }
 
-  const handleRenameBed = async (hallId: string, bedId: string) => {
-    if (editingBedName.trim()) {
+  const handleRenameBed = async (hallId: string, bedId: string, newName: string) => {
+    if (newName.trim()) {
       handleOptimisticUpdate(currentIcu => {
         const hall = currentIcu.halls?.find(h => h.id === hallId);
         const bed = hall?.beds.find(b => b.id === bedId);
-        if (bed) bed.name = editingBedName.trim();
+        if (bed) bed.name = newName.trim();
         return currentIcu;
       });
-      const result = await handleAction('rename-bed', { hallId, bedId, newName: editingBedName.trim() });
-      if (result.success) {
-          setEditingBedId(null);
-          setEditingBedName('');
-      }
+      await handleAction('rename-bed', { hallId, bedId, newName: newName.trim() });
     }
   }
 
@@ -142,7 +356,6 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
                 toast({ title: 'Error', description: result.error, variant: 'destructive' });
                 setIcu(prevIcu => prevIcu ? { ...prevIcu, halls: originalHalls } : null);
             } else {
-               // Silently refetch to get real IDs if necessary
                getICUById(icuId).then(({ icu: fetchedIcu }) => {
                  if (fetchedIcu) {
                     setIcu(fetchedIcu);
@@ -152,23 +365,10 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
         });
   };
   
-  const handleSettingsUpdate = async (event: React.FormEvent<HTMLFormElement> | { target: { name: string, value: any, type?: string, checked?: boolean } }) => {
-        if ('preventDefault' in event) event.preventDefault();
-        
-        const target = event.target as any;
-        const formData = 'elements' in target ? new FormData(target) : new FormData();
-        if (!('elements' in target)) {
-           if(target.type === 'checkbox') {
-                formData.append(target.name, target.checked ? 'µmol/L' : 'mg/dL');
-           } else {
-                formData.append(target.name, target.value);
-           }
-        }
-        
+    const handleSettingsUpdate = async (formData: FormData) => {
         const result = await updateICU(formData);
         if (result.success) {
             toast({ title: "Success", description: "Settings updated successfully." });
-            if ('reset' in target) (target as HTMLFormElement).reset();
             fetchICU();
         } else {
             toast({
@@ -179,211 +379,6 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
         }
     };
   
-  const ManagementContent = () => {
-    if (!icu) {
-        return <div className="flex justify-center items-center h-64"><p>Loading ICU data...</p></div>;
-    }
-
-    const maxBeds = icu.halls ? Math.max(...icu.halls.map(h => h.beds.length), 0) : 0;
-    
-    return (
-     <div className="space-y-4">
-        <div className="space-y-4">
-            <h3 className="font-semibold text-lg">Halls &amp; Beds</h3>
-             <AddHallDialog onAddHall={handleAddHall} />
-
-            <div className="border rounded-lg overflow-x-auto" style={{ scrollbarGutter: 'stable both-edges' }}>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead className="w-[200px] p-2">Hall</TableHead>
-                            {Array.from({ length: maxBeds + 1 }).map((_, i) => (
-                                <TableHead key={i} className="min-w-[180px] text-center p-2">Bed {i + 1}</TableHead>
-                            ))}
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {icu.halls?.map((hall, index) => (
-                            <TableRow key={hall.id}>
-                                <TableCell className="font-medium align-top p-2">
-                                    <div className="flex flex-col gap-2">
-                                        <div className="flex items-center gap-1 font-semibold text-base">{hall.name}</div>
-                                        <div className="flex items-center gap-1">
-                                            <TooltipProvider>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                         <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleReorderHall(hall.id, 'up')} disabled={index === 0}>
-                                                            <ArrowUp className="h-4 w-4" />
-                                                        </Button>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent><p>Move Up</p></TooltipContent>
-                                                </Tooltip>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleReorderHall(hall.id, 'down')} disabled={index === (icu?.halls?.length ?? 0) - 1}>
-                                                            <ArrowDown className="h-4 w-4" />
-                                                        </Button>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent><p>Move Down</p></TooltipContent>
-                                                </Tooltip>
-                                                <RenameHallDialog hall={hall} onRenameHall={handleRenameHall}>
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <Button size="icon" variant="ghost" className="h-7 w-7">
-                                                                <Edit className="h-4 w-4" />
-                                                            </Button>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent><p>Rename Hall</p></TooltipContent>
-                                                    </Tooltip>
-                                                </RenameHallDialog>
-                                                <AlertDialog>
-                                                    <AlertDialogTrigger asChild>
-                                                        <Tooltip>
-                                                            <TooltipTrigger asChild>
-                                                                <Button size="icon" variant="ghost" className="h-7 w-7">
-                                                                    <BedIcon className="h-4 w-4" />
-                                                                </Button>
-                                                            </TooltipTrigger>
-                                                            <TooltipContent><p>Discharge All</p></TooltipContent>
-                                                        </Tooltip>
-                                                    </AlertDialogTrigger>
-                                                    <AlertDialogContent>
-                                                        <AlertDialogHeader>
-                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                        <AlertDialogDescription>
-                                                            This will discharge all patients from beds in <strong>{hall.name}</strong>. This action cannot be undone.
-                                                        </AlertDialogDescription>
-                                                        </AlertDialogHeader>
-                                                        <AlertDialogFooter>
-                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                        <AlertDialogAction onClick={() => {
-                                                             handleOptimisticUpdate(currentIcu => {
-                                                                const hallToUpdate = currentIcu.halls?.find(h => h.id === hall.id);
-                                                                if(hallToUpdate) {
-                                                                    hallToUpdate.beds.forEach(b => b.patient = undefined);
-                                                                }
-                                                                return currentIcu;
-                                                            });
-                                                            handleAction('discharge-all-beds-in-hall', { hallId: hall.id });
-                                                        }}>
-                                                            Discharge All
-                                                        </AlertDialogAction>
-                                                        </AlertDialogFooter>
-                                                    </AlertDialogContent>
-                                                </AlertDialog>
-                                                <AlertDialog>
-                                                    <AlertDialogTrigger asChild>
-                                                          <Tooltip>
-                                                            <TooltipTrigger asChild>
-                                                                <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive">
-                                                                    <Trash2 className="h-4 w-4" />
-                                                                </Button>
-                                                             </TooltipTrigger>
-                                                            <TooltipContent><p>Delete Hall</p></TooltipContent>
-                                                        </Tooltip>
-                                                    </AlertDialogTrigger>
-                                                    <AlertDialogContent>
-                                                        <AlertDialogHeader>
-                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                        <AlertDialogDescription>
-                                                            This action cannot be undone. This will permanently delete the <strong>{hall.name}</strong> hall and all its beds.
-                                                        </AlertDialogDescription>
-                                                        </AlertDialogHeader>
-                                                        <AlertDialogFooter>
-                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                        <AlertDialogAction onClick={(e) => {
-                                                            e.preventDefault();
-                                                            handleOptimisticUpdate(currentIcu => {
-                                                              currentIcu.halls = currentIcu.halls?.filter(h => h.id !== hall.id);
-                                                              return currentIcu;
-                                                            });
-                                                            handleAction('delete-hall', { hallId: hall.id });
-                                                        }}>Delete</AlertDialogAction>
-                                                        </AlertDialogFooter>
-                                                    </AlertDialogContent>
-                                                </AlertDialog>
-                                            </TooltipProvider>
-                                        </div>
-                                    </div>
-                                </TableCell>
-                                {Array.from({ length: maxBeds + 1 }).map((_, i) => (
-                                    <TableCell key={`${hall.id}-bed-${i}`} className="p-2 align-top">
-                                        {i < hall.beds.length ? (
-                                            <BedCard 
-                                                bed={hall.beds[i]} 
-                                                hallId={hall.id}
-                                                editingBedId={editingBedId}
-                                                setEditingBedId={setEditingBedId}
-                                                editingBedName={editingBedName}
-                                                setEditingBedName={setEditingBedName}
-                                                onRenameBed={handleRenameBed}
-                                                onUpdateBedStatus={handleUpdateBedStatus}
-                                                onDeleteBed={(e, bedId) => {
-                                                    e.preventDefault();
-                                                    handleOptimisticUpdate(currentIcu => {
-                                                      const hallToUpdate = currentIcu.halls?.find(h => h.id === hall.id);
-                                                      if (hallToUpdate) {
-                                                        hallToUpdate.beds = hallToUpdate.beds.filter(b => b.id !== bedId);
-                                                      }
-                                                      return currentIcu;
-                                                    });
-                                                    handleAction('delete-bed', { hallId: hall.id, bedId });
-                                                }}
-                                            />
-                                        ) : i === hall.beds.length ? (
-                                             <Button variant="outline" className="w-full h-full min-h-[120px]" onClick={(e) => {
-                                                e.preventDefault();
-                                                const tempBedId = `temp-bed-${Date.now()}`;
-                                                handleOptimisticUpdate(currentIcu => {
-                                                    const hallToUpdate = currentIcu.halls?.find(h => h.id === hall.id);
-                                                    if(hallToUpdate) hallToUpdate.beds.push({ id: tempBedId, name: `${hallToUpdate.beds.length + 1}`, status: null });
-                                                    return currentIcu;
-                                                });
-                                                handleAction('add-bed', { hallId: hall.id });
-                                             }}>
-                                                <Plus className="mr-2 h-4 w-4"/> Add Bed
-                                            </Button>
-                                        ) : null}
-                                    </TableCell>
-                                ))}
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </div>
-            <div className="space-y-4 pt-4 border-t">
-                <h3 className="font-semibold text-lg">Settings</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <form ref={formRef} onSubmit={(e) => handleSettingsUpdate(e)} className="space-y-4">
-                        <input type="hidden" name="id" value={icuId} />
-                        <div className="space-y-2">
-                            <Label htmlFor="supervisorPassword">Supervisor Password</Label>
-                            <div className="flex gap-2">
-                                <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="New supervisor password" />
-                                <Button type="submit">Save Password</Button>
-                            </div>
-                        </div>
-                    </form>
-                    <div className="space-y-2">
-                        <Label>Bilirubin &amp; Creatinine Unit</Label>
-                        <div className="flex items-center space-x-2">
-                            <span>mg/dL</span>
-                            <Switch
-                                name="units"
-                                checked={icu.units === 'µmol/L'}
-                                onCheckedChange={(checked) => {
-                                    handleSettingsUpdate({ target: { name: 'units', value: checked ? 'µmol/L' : 'mg/dL', type: 'checkbox', checked } });
-                                }}
-                            />
-                            <span>µmol/L</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-  )};
-  
   return (
       <Dialog open={open} onOpenChange={(open) => {
           onOpenChange(open)
@@ -393,8 +388,56 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
             <DialogHeader>
                 <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
             </DialogHeader>
-            <div ref={scrollContainerRef} className="flex-grow overflow-y-auto pr-6 -mr-6">
-              <ManagementContent />
+            <div ref={scrollContainerRef} className="flex-grow overflow-auto pr-6 -mr-6">
+              {icu ? (
+                <ManagementContent
+                  icu={icu}
+                  onAddHall={handleAddHall}
+                  onReorderHall={handleReorderHall}
+                  onRenameHall={handleRenameHall}
+                  onDischargeAll={(hall) => {
+                      handleOptimisticUpdate(currentIcu => {
+                          const hallToUpdate = currentIcu.halls?.find(h => h.id === hall.id);
+                          if(hallToUpdate) {
+                              hallToUpdate.beds.forEach(b => b.patient = undefined);
+                          }
+                          return currentIcu;
+                      });
+                      handleAction('discharge-all-beds-in-hall', { hallId: hall.id });
+                  }}
+                  onDeleteHall={(hall) => {
+                      handleOptimisticUpdate(currentIcu => {
+                        currentIcu.halls = currentIcu.halls?.filter(h => h.id !== hall.id);
+                        return currentIcu;
+                      });
+                      handleAction('delete-hall', { hallId: hall.id });
+                  }}
+                  onAddBed={(hallId) => {
+                      const tempBedId = `temp-bed-${Date.now()}`;
+                      handleOptimisticUpdate(currentIcu => {
+                          const hallToUpdate = currentIcu.halls?.find(h => h.id === hallId);
+                          if(hallToUpdate) hallToUpdate.beds.push({ id: tempBedId, name: `${hallToUpdate.beds.length + 1}`, status: null });
+                          return currentIcu;
+                      });
+                      handleAction('add-bed', { hallId: hallId });
+                  }}
+                  onRenameBed={handleRenameBed}
+                  onUpdateBedStatus={handleUpdateBedStatus}
+                  onDeleteBed={(hallId, bedId) => {
+                      handleOptimisticUpdate(currentIcu => {
+                        const hallToUpdate = currentIcu.halls?.find(h => h.id === hallId);
+                        if (hallToUpdate) {
+                          hallToUpdate.beds = hallToUpdate.beds.filter(b => b.id !== bedId);
+                        }
+                        return currentIcu;
+                      });
+                      handleAction('delete-bed', { hallId: hallId, bedId });
+                  }}
+                  onSettingsUpdate={handleSettingsUpdate}
+                />
+              ) : (
+                <div className="flex justify-center items-center h-full"><p>Loading...</p></div>
+              )}
             </div>
             <DialogFooter className="mt-auto pt-4 border-t">
                 <DialogClose asChild>
@@ -524,14 +567,14 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
     setEditingBedId: (id: string | null) => void,
     editingBedName: string,
     setEditingBedName: (name: string) => void,
-    onRenameBed: (hallId: string, bedId: string) => void,
+    onRenameBed: () => void,
     onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
     onDeleteBed: (event: React.MouseEvent, bedId: string) => void
 }) => {
     const handleSaveRename = (e: React.MouseEvent<HTMLButtonElement> | React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         e.stopPropagation();
-        onRenameBed(hallId, bed.id);
+        onRenameBed();
     };
 
     const handleCancelRename = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -598,5 +641,3 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
-
-    
