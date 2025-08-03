@@ -548,6 +548,7 @@ export function PatientDetailsDialog({
                 icuId={icu.id}
                 bedId={bed.id}
                 accessLevel={accessLevel}
+                isParentEditing={isEditing}
              />
         )}
         {isLabsDialogOpen && (
@@ -560,6 +561,7 @@ export function PatientDetailsDialog({
                 bedId={bed.id}
                 accessLevel={accessLevel}
                 units={icu.units || 'mg/dL'}
+                isParentEditing={isEditing}
             />
         )}
     </>

@@ -22,6 +22,7 @@ interface LabsDialogProps {
   bedId: string;
   accessLevel: 'view' | 'edit';
   units: 'mg/dL' | 'µmol/L';
+  isParentEditing: boolean;
 }
 
 const labFields = [
@@ -58,7 +59,7 @@ const criticalValueThresholds: { [key: string]: { low?: number; high?: number; m
 };
 
 
-export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId, bedId, accessLevel, units }: LabsDialogProps) {
+export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId, bedId, accessLevel, units, isParentEditing }: LabsDialogProps) {
   const [labs, setLabs] = useState(patient.labs || {});
   const [isEditing, setIsEditing] = useState(false);
 
@@ -203,7 +204,7 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
                         <Label>Anion Gap</Label>
                         <Input value={calculatedValues.anionGap} disabled className="font-bold" />
                     </div>
-                    <div className="space-y-2">
+                     <div className="space-y-2">
                         <Label>Delta Ratio</Label>
                         <Input value={calculatedValues.deltaRatio} disabled className="font-bold" />
                     </div>
@@ -219,7 +220,7 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
             </div>
         </ScrollArea>
         <DialogFooter>
-          {accessLevel === 'edit' && !isEditing && (
+          {accessLevel === 'edit' && !isEditing && isParentEditing && (
             <Button onClick={() => setIsEditing(true)}>
               <Edit className="mr-2 h-4 w-4" /> Edit
             </Button>
@@ -232,7 +233,7 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
               </Button>
             </>
           )}
-           {!isEditing && accessLevel !== 'edit' && (
+           {!isEditing && (
              <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
            )}
         </DialogFooter>
