@@ -491,25 +491,27 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
        <div className="h-8 w-8">
             <IconMeaningDialog />
        </div>
-       {accessLevel === 'edit' && icu.id && (
-          <HallsBedsManagementDialog icuId={icu.id} onManagementClose={fetchICU}>
-            <TooltipProvider>
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                         <Button variant="outline" size="icon" className="h-8 w-8 px-2">
-                            <Wrench className="h-4 w-4" />
-                        </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                        <p>Edit Halls &amp; Beds</p>
-                    </TooltipContent>
-                </Tooltip>
-            </TooltipProvider>
-          </HallsBedsManagementDialog>
-      )}
        <div className="h-8 w-8">
           <HelpDialog />
        </div>
+       {accessLevel === 'edit' && icu.id && (
+          <div className="h-8 w-8">
+            <HallsBedsManagementDialog icuId={icu.id} onManagementClose={fetchICU}>
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                             <Button variant="outline" size="icon" className="h-full w-full">
+                                <Wrench className="h-4 w-4" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Edit Halls &amp; Beds</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            </HallsBedsManagementDialog>
+          </div>
+      )}
       <TooltipProvider>
           <Tooltip>
               <TooltipTrigger asChild>
@@ -614,7 +616,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                             <div className="text-lg font-bold text-center">{onVentilator}</div>
                         </CardContent>
                     </Card>
-                    <Card className="flex-grow min-w-[140px]">
+                    <Card className={cn("flex-grow min-w-[140px]", isolationPatients > isolationBeds && "animate-pulse-red")}>
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
                             <CardTitle className="text-xs font-medium">Isolation</CardTitle>
                             <Biohazard className="h-4 w-4 text-muted-foreground" />
@@ -828,3 +830,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   );
 }
 
+
+    

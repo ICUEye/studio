@@ -13,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tooltip, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 function SupervisorAuthDialog({ icuId, onAuthenticated, children }: { icuId: string, onAuthenticated: (authenticated: boolean) => void, children: React.ReactNode }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -493,7 +493,7 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
                 ) : (
                     <div className="flex items-center gap-1">
                         <p className="font-semibold text-sm">{bed.name || `Bed ${bed.id}`}</p>
-                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
+                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
                             <Edit className="h-4 w-4" />
                         </Button>
                     </div>
@@ -539,3 +539,5 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
+
+    

@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -83,6 +84,22 @@
   }
 }
 
+@layer utilities {
+    @keyframes pulse-red {
+        0%, 100% {
+            background-color: hsl(var(--card));
+            border-color: hsl(var(--border));
+        }
+        50% {
+            background-color: hsl(var(--destructive) / 0.2);
+            border-color: hsl(var(--destructive));
+        }
+    }
+    .animate-pulse-red {
+        animation: pulse-red 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+}
+
 @media print {
     body {
         background: white;
@@ -101,3 +118,5 @@
         margin: 1cm;
     }
 }
+
+    
