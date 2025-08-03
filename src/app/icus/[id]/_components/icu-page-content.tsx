@@ -933,9 +933,7 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
                 icuId={icu.id}
                 open={isManagementOpen}
                 onOpenChange={setIsManagementOpen}
-                onManagementClose={() => {
-                    fetchICU();
-                }}
+                onManagementClose={fetchICU}
             />
          )}
     </div>
@@ -945,3 +943,4 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
     
 
     
+
