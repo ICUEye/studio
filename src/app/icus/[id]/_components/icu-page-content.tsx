@@ -307,9 +307,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                 <div className="h-9 w-9">
                     <IconMeaningDialog />
                 </div>
-                <div className="h-9 w-9">
-                    <HelpDialog />
-                </div>
             </div>
             <SearchDialog searchTerm={searchTerm} onSearchTermChange={setSearchTerm} />
             {icu && icu.halls && icu.halls.length > 1 && (
@@ -491,6 +488,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
 
   const headerActions = (
     <>
+       <div className="h-9 w-9">
+          <HelpDialog />
+       </div>
        {accessLevel === 'edit' && icu.id && (
           <HallsBedsManagementDialog icuId={icu.id} onManagementClose={fetchICU}>
             <TooltipProvider>
@@ -760,47 +760,42 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                         )}
                                 </>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-between h-full">
-                                        <div className="flex-grow flex flex-col justify-center items-center w-full space-y-2 p-2" onClick={(e) => e.stopPropagation()}>
-                                            {bed.isBooked ? (
-                                                <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className="flex flex-col items-center gap-2 text-blue-800 cursor-pointer">
-                                                    <Bookmark className="h-8 w-8" />
-                                                    <p className="font-semibold">Booked</p>
-                                                </div>
-                                            ) : bed.isUnavailable ? (
-                                                <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className="flex flex-col items-center gap-2 text-gray-800 cursor-pointer">
-                                                    <Wrench className="h-8 w-8" />
-                                                    <p className="font-semibold">Unavailable</p>
+                                    <div className="flex flex-col items-center justify-center h-full" onClick={(e) => e.stopPropagation()}>
+                                        {bed.isBooked ? (
+                                            <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className="flex flex-col items-center gap-1 text-blue-800 cursor-pointer">
+                                                <Bookmark className="h-6 w-6" />
+                                                <p className="font-semibold text-xs">Booked</p>
+                                            </div>
+                                        ) : bed.isUnavailable ? (
+                                            <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className="flex flex-col items-center gap-1 text-gray-800 cursor-pointer">
+                                                <Wrench className="h-6 w-6" />
+                                                <p className="font-semibold text-xs">Unavailable</p>
+                                            </div>
+                                        ) : (
+                                            accessLevel === 'edit' ? (
+                                                <div className="flex flex-col items-center space-y-2">
+                                                    <p className="text-muted-foreground font-semibold text-sm">Empty</p>
+                                                    <div className="flex items-center space-x-2">
+                                                        <Checkbox 
+                                                            id={`booked-${bed.id}`} 
+                                                            checked={bed.isBooked}
+                                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
+                                                        />
+                                                        <Label htmlFor={`booked-${bed.id}`} className="text-xs">Book</Label>
+                                                    </div>
+                                                    <div className="flex items-center space-x-2">
+                                                        <Checkbox 
+                                                            id={`unavailable-${bed.id}`}
+                                                            checked={bed.isUnavailable}
+                                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
+                                                        />
+                                                        <Label htmlFor={`unavailable-${bed.id}`} className="text-xs">Block</Label>
+                                                    </div>
                                                 </div>
                                             ) : (
-                                                accessLevel === 'edit' ? (
-                                                    <>
-                                                    <p className="text-muted-foreground font-semibold mb-2">Empty Bed</p>
-                                                    <div className="flex flex-col items-start space-y-2">
-                                                        <div className="flex items-center space-x-2">
-                                                            <Checkbox 
-                                                                id={`booked-${bed.id}`} 
-                                                                checked={bed.isBooked}
-                                                                onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
-                                                            />
-                                                            <Label htmlFor={`booked-${bed.id}`}>Booked</Label>
-                                                        </div>
-                                                        <div className="flex items-center space-x-2">
-                                                            <Checkbox 
-                                                                id={`unavailable-${bed.id}`}
-                                                                checked={bed.isUnavailable}
-                                                                onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
-                                                            />
-                                                            <Label htmlFor={`unavailable-${bed.id}`}>Unavailable</Label>
-                                                        </div>
-                                                    </div>
-                                                    </>
-                                                ) : (
-                                                <p className="text-muted-foreground text-center">Empty</p>
-                                                )
-                                            )}
-                                        </div>
-                                        <div/> 
+                                            <p className="text-muted-foreground text-center font-semibold">Empty</p>
+                                            )
+                                        )}
                                     </div>
                                 )}
                                 </CardContent>
