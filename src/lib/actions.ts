@@ -242,8 +242,6 @@ export async function deleteICU(id: string) {
   data.icus.splice(icuIndex, 1);
   await writeData(data);
   revalidatePath('/icus', 'layout');
-  // Do not revalidate the page that was just deleted.
-  // revalidatePath(`/icus/${id}`, 'page'); 
   return { success: true };
 }
 
@@ -267,6 +265,25 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
 
     return { success: true };
 }
+
+export async function dischargePatient(icuId: string, bedId: string) {
+    const data = await readData();
+    const icu = data.icus.find((i: ICU) => i.id === icuId);
+    if (!icu) return { error: 'ICU not found.' };
+
+    const hall = icu.halls?.find((h: Hall) => h.beds.some(b => b.id === bedId));
+    if (!hall) return { error: 'Hall not found.' };
+
+    const bed = hall.beds.find((b: Bed) => b.id === bedId);
+    if (!bed) return { error: 'Bed not found.' };
+
+    bed.patient = undefined;
+    
+    await writeData(data);
+    revalidatePath(`/icus/${icuId}`);
+    return { success: true };
+}
+
 
 export async function manageHallsAndBeds(
   icuId: string, 

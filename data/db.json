@@ -155,6 +155,11 @@
               "id": "b9",
               "name": "1",
               "status": null
+            },
+            {
+              "id": "b15",
+              "name": "2",
+              "status": null
             }
           ]
         },
@@ -193,12 +198,17 @@
           "id": "h7",
           "name": "ssasd",
           "beds": []
+        },
+        {
+          "id": "h8",
+          "name": "dgsd",
+          "beds": []
         }
       ]
     }
   ],
   "adminPassword": "Saja",
   "nextId": 5,
-  "nextHallId": 8,
-  "nextBedId": 15
+  "nextHallId": 9,
+  "nextBedId": 16
 }

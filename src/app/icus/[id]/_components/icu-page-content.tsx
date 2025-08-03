@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from '@/app/icus/[id]/_components/patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Users, Bed as BedIcon, AlertTriangle, Search, Expand, Shrink, FileText, X } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Users, Bed as BedIcon, AlertTriangle, Search, Expand, Shrink, FileText, X, LogOut } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -309,6 +309,20 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                         </Tooltip>
                     </TooltipProvider>
                 )}
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
+                                <Link href="/icus">
+                                    <LogOut className="h-4 w-4" />
+                                </Link>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Logout</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
             </div>
             <SearchDialog searchTerm={searchTerm} onSearchTermChange={setSearchTerm} />
             {icu && icu.halls && icu.halls.length > 1 && (
@@ -600,7 +614,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                     </CardHeader>
                     <CardContent>
                     {accessLevel === 'edit' ? (
-                        <p className="text-muted-foreground">Creating an initial hall for this ICU...</p>
+                        <p className="text-muted-foreground">There are no halls for this ICU. Go to management to add one.</p>
                     ) : (
                         <p className="text-muted-foreground">There are no halls configured for this ICU.</p>
                     )}
@@ -802,5 +816,3 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     </div>
   );
 }
-
-    

@@ -10,19 +10,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Calculator, Edit } from 'lucide-react';
+import { CalendarIcon, Calculator, Edit, Bed as BedIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { updatePatientDetails } from '@/lib/actions';
+import { updatePatientDetails, dischargePatient } from '@/lib/actions';
 import { ScoreCalculatorDialog } from './score-calculator-dialog';
 import { Option } from '@/components/ui/multi-select';
 
@@ -247,6 +248,23 @@ export function PatientDetailsDialog({
     setCalculatorType(null);
   }
 
+  const handleDischarge = async () => {
+    const result = await dischargePatient(icuId, bed.id);
+    if (result.success) {
+        toast({
+            title: 'Patient Discharged',
+            description: `${patient.name} has been discharged from bed ${bed.name}.`,
+        });
+        onOpenChange(false);
+    } else {
+        toast({
+            title: 'Error',
+            description: result.error,
+            variant: 'destructive',
+        });
+    }
+  };
+
   const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
   const isVentilatorSelected = oxygenationTypeValue.includes('Ventilator');
   const isTracheostomySelected = oxygenationTypeValue.includes('Tracheostomy');
@@ -454,6 +472,28 @@ export function PatientDetailsDialog({
                         </>
                     ) : (
                         <>
+                             {accessLevel === 'edit' && !isNewPatient && (
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button type="button" variant="outline">
+                                            <BedIcon className="mr-2 h-4 w-4" />
+                                            Discharge
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This will discharge the patient from the bed. This action cannot be undone.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={handleDischarge}>Discharge</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            )}
                             {accessLevel === 'edit' && (
                                 <Button type="button" onClick={() => setIsEditing(true)}>
                                     <Edit className="mr-2 h-4 w-4" />
@@ -478,5 +518,3 @@ export function PatientDetailsDialog({
     </>
   );
 }
-
-    

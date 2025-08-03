@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Plus, Trash2, Edit, Save, X, ClipboardX, ArrowUp, ArrowDown } from 'lucide-react';
+import { Plus, Trash2, Edit, Save, X, Bed as BedIcon, ArrowUp, ArrowDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -161,11 +161,13 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, token }: 
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any): Promise<boolean> => {
     const isHeavyOp = !['add-hall', 'delete-hall', 'rename-hall', 'add-bed', 'delete-bed', 'rename-bed'].includes(action);
-    if(isHeavyOp) setLoading(true);
 
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
+      if (isHeavyOp) {
+         setLoading(true);
+      }
       // For lightweight operations, just refetch in the background and update state
       const { icu: fetchedIcu, error } = await getICUById(icuId, token);
       if (!error && fetchedIcu) {
@@ -173,11 +175,13 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, token }: 
       } else if (error) {
         toast({ title: 'Error', description: `Action succeeded but failed to refetch: ${error}`, variant: 'destructive' });
       }
+      if (isHeavyOp) {
+        setLoading(false);
+      }
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
     }
 
-    if(isHeavyOp) setLoading(false);
     return result.success;
   };
 
@@ -253,7 +257,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, token }: 
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
                                         <Button size="icon" variant="outline" className="h-8 w-8">
-                                            <ClipboardX className="h-4 w-4" />
+                                            <BedIcon className="h-4 w-4" />
                                         </Button>
                                     </AlertDialogTrigger>
                                     <AlertDialogContent>
@@ -402,7 +406,3 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, token }: 
       </Dialog>
   );
 }
-
-    
-
-    
