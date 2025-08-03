@@ -226,7 +226,7 @@
               "id": "b21",
               "name": "A3",
               "status": null,
-              "isUnavailable": true
+              "isUnavailable": false
             },
             {
               "id": "b22",
