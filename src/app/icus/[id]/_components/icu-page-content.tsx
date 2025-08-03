@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from '@/app/icus/[id]/_components/patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Users, Bed as BedIcon, AlertTriangle, Search, Expand, Shrink, FileText, X, LogOut, HelpCircle } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Users, Bed as BedIcon, AlertTriangle, Search, Expand, Shrink, FileText, X, LogOut, HelpCircle, Syringe } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -54,7 +54,7 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
     }, [patient.lastUpdated, patient.oxygenationType, patient.intubationDate]);
     
     const icons = [
-        { condition: !patient.vasopressors, icon: NoVasopressorsIcon, tooltip: 'Not on Vasopressors', color: 'text-orange-500' },
+        { condition: !!patient.vasopressors, icon: Syringe, tooltip: `On Vasopressors: ${patient.vasopressors}`, color: 'text-orange-500' },
         { condition: !patient.anticoagulant, icon: NoAnticoagulantIcon, tooltip: 'Not on Anticoagulant', color: 'text-blue-500' },
         { condition: !patient.feeding, icon: UtensilsCrossed, tooltip: 'Not on Feeding', color: 'text-indigo-500' },
         { condition: patient.isolationRequired, icon: Biohazard, tooltip: 'Isolation Required', color: 'text-yellow-500' },
@@ -794,20 +794,6 @@ function PageContent({ initialIcu }: { initialIcu: ICU }) {
                                                         )}
                                                         <CardTitle className={cn('font-semibold', isMinimized ? 'text-base' : 'text-lg')}>{bed.name || `Bed ${bed.id}`}</CardTitle>
                                                     </div>
-                                                    {bed.patient && !isMinimized && (
-                                                        <div className="flex items-center gap-2">
-                                                            <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap text-xs", getSofaScoreColor(bed.patient.sofaScore))}>
-                                                                <span className="font-bold">
-                                                                    SOFA: {bed.patient.sofaScore === '' || bed.patient.sofaScore === null || bed.patient.sofaScore === undefined ? 'N/A' : bed.patient.sofaScore}
-                                                                </span>
-                                                            </div>
-                                                            <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap text-xs", getApacheScoreColor(bed.patient.apacheScore))}>
-                                                                <span className="font-bold">
-                                                                    APACHE: {bed.patient.apacheScore === '' || bed.patient.apacheScore === null || bed.patient.apacheScore === undefined ? 'N/A' : bed.patient.apacheScore}
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    )}
                                                      {bed.patient && isMinimized && (
                                                         <div className="flex items-center gap-1">
                                                             <div className={cn("p-1 rounded-full px-1.5 py-0.5 border border-foreground/30 whitespace-nowrap text-xs", getSofaScoreColor(bed.patient.sofaScore))}>
@@ -823,9 +809,23 @@ function PageContent({ initialIcu }: { initialIcu: ICU }) {
                                                         </div>
                                                     )}
                                             </div>
-                                            <div className={cn('font-semibold flex-col items-start gap-x-2', isMinimized ? 'text-sm whitespace-normal' : 'text-base truncate')}>
-                                                {bed.patient && !isMinimized && <span>{bed.patient.name}</span>}
-                                            </div>
+                                            {bed.patient && !isMinimized && (
+                                                <>
+                                                    <div className='text-base truncate font-semibold'>{bed.patient.name}</div>
+                                                    <div className="flex items-center gap-2 mt-1">
+                                                        <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap text-xs", getSofaScoreColor(bed.patient.sofaScore))}>
+                                                            <span className="font-bold">
+                                                                SOFA: {bed.patient.sofaScore === '' || bed.patient.sofaScore === null || bed.patient.sofaScore === undefined ? 'N/A' : bed.patient.sofaScore}
+                                                            </span>
+                                                        </div>
+                                                        <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap text-xs", getApacheScoreColor(bed.patient.apacheScore))}>
+                                                            <span className="font-bold">
+                                                                APACHE: {bed.patient.apacheScore === '' || bed.patient.apacheScore === null || bed.patient.apacheScore === undefined ? 'N/A' : bed.patient.apacheScore}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </>
+                                            )}
                                             {bed.patient && !isMinimized && bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
                                         </div>
                                     </div>
