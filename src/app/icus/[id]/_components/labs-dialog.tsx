@@ -45,6 +45,19 @@ const labFields = [
     { key: 'po4', label: 'PO4', unit: 'mg/dL' },
 ];
 
+const criticalValueThresholds: { [key: string]: { low?: number; high?: number; message: (val: 'low' | 'high') => string } } = {
+  ph: { low: 7.2, high: 7.6, message: (val) => val === 'low' ? 'Low pH' : 'High pH' },
+  pco2: { low: 20, high: 60, message: (val) => val === 'low' ? 'Low PCO2' : 'High PCO2' },
+  k: { low: 2.5, high: 6.5, message: (val) => val === 'low' ? 'Low K' : 'High K' },
+  na: { low: 120, high: 160, message: (val) => val === 'low' ? 'Low Na' : 'High Na' },
+  glucose: { low: 40, high: 500, message: (val) => val === 'low' ? 'Low Glucose' : 'High Glucose' },
+  platelets: { low: 20, high: 1000, message: (val) => val === 'low' ? 'Low Platelets' : 'High Platelets' },
+  wbc: { low: 2, high: 40, message: (val) => val === 'low' ? 'Low WBC' : 'High WBC' },
+  hgb: { low: 7, message: (val) => 'Low Hgb' },
+  lactate: { high: 4, message: (val) => 'High Lactate' },
+};
+
+
 export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId, bedId, accessLevel, units }: LabsDialogProps) {
   const [labs, setLabs] = useState(patient.labs || {});
   const [isEditing, setIsEditing] = useState(false);
@@ -60,9 +73,33 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
   const handleLabChange = (key: string, value: string) => {
     setLabs(prev => ({ ...prev, [key]: value }));
   };
+  
+    const getCriticalValues = (currentLabs: any, currentPatient: Patient) => {
+        let criticals: string[] = [];
+        for (const key in currentLabs) {
+            const thresholds = criticalValueThresholds[key];
+            if (!thresholds) continue;
+
+            const value = parseFloat(currentLabs[key]);
+            if (isNaN(value)) continue;
+
+            if (thresholds.low && value < thresholds.low) {
+                criticals.push(thresholds.message('low'));
+            }
+            if (thresholds.high && value > thresholds.high) {
+                criticals.push(thresholds.message('high'));
+            }
+        }
+        
+        const existingCriticals = (currentPatient.criticalValues || '').split(',').map(s => s.trim()).filter(Boolean);
+        const newCriticals = [...new Set([...existingCriticals, ...criticals])];
+        
+        return newCriticals.join(', ');
+    };
+
 
   const handleSave = async () => {
-    const updatedPatient = { ...patient, labs };
+    const updatedPatient = { ...patient, labs, criticalValues: getCriticalValues(labs, patient) };
     const result = await updatePatientDetails(icuId, bedId, updatedPatient);
 
     if (result.success) {
