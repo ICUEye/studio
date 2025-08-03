@@ -139,10 +139,18 @@
       "editPassword": "edit",
       "supervisorPassword": "supervisor3",
       "halls": []
+    },
+    {
+      "id": "4",
+      "name": "BICU",
+      "peekPassword": "P",
+      "editPassword": "E",
+      "supervisorPassword": "S",
+      "halls": []
     }
   ],
   "adminPassword": "Saja",
-  "nextId": 4,
+  "nextId": 5,
   "nextHallId": 4,
   "nextBedId": 8
 }

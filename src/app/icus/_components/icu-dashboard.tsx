@@ -22,8 +22,8 @@ function IcuCard({ icu }: { icu: Omit<ICU, 'halls' | 'peekPassword' | 'editPassw
 
         const authResult = await authenticateICU(icu.id, password);
 
-        if (authResult.success && authResult.token) {
-           router.push(`/icus/${icu.id}?token=${authResult.token}&accessLevel=${authResult.accessLevel}`);
+        if (authResult.success && authResult.token && authResult.accessLevel) {
+           router.push(`/icus/${icu.id}?token=${authResult.token}`);
         } else {
             setError(authResult.error || 'Incorrect password.');
         }
