@@ -21,6 +21,8 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const scrollPositionRef = useRef<number>(0);
   
   const fetchICU = useCallback(async (showToast = false) => {
     try {
@@ -44,8 +46,17 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
       fetchICU();
     }
   }, [open, fetchICU]);
+
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTop = scrollPositionRef.current;
+    }
+  });
   
   const handleOptimisticUpdate = (updateFn: (currentIcu: ICU) => ICU) => {
+    if (scrollContainerRef.current) {
+        scrollPositionRef.current = scrollContainerRef.current.scrollTop;
+    }
     setIcu(prevIcu => prevIcu ? updateFn(JSON.parse(JSON.stringify(prevIcu))) : null);
   };
 
@@ -59,7 +70,12 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
       // Data is already updated optimistically.
       // We can refetch in the background to ensure consistency without a loading state.
       getICUById(icuId).then(({ icu: fetchedIcu }) => {
-        if (fetchedIcu) setIcu(fetchedIcu);
+        if (fetchedIcu) {
+             if (scrollContainerRef.current) {
+                scrollPositionRef.current = scrollContainerRef.current.scrollTop;
+            }
+            setIcu(fetchedIcu);
+        }
       });
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
@@ -129,7 +145,10 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     
     const hallIds = reorderedHalls.map(h => h.id);
     
-    setIcu(prevIcu => prevIcu ? { ...prevIcu, halls: reorderedHalls } : null);
+    handleOptimisticUpdate(currentIcu => {
+        currentIcu.halls = reorderedHalls;
+        return currentIcu;
+    });
 
     manageHallsAndBeds(icuId, 'reorder-halls', { hallIds })
         .then(result => {
@@ -139,7 +158,12 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
             } else {
                // Silently refetch to get real IDs if necessary
                getICUById(icuId).then(({ icu: fetchedIcu }) => {
-                 if (fetchedIcu) setIcu(fetchedIcu);
+                 if (fetchedIcu) {
+                     if (scrollContainerRef.current) {
+                        scrollPositionRef.current = scrollContainerRef.current.scrollTop;
+                    }
+                    setIcu(fetchedIcu);
+                 }
                });
             }
         });
@@ -238,7 +262,16 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
                                                         </AlertDialogHeader>
                                                         <AlertDialogFooter>
                                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                        <AlertDialogAction onClick={() => handleAction('discharge-all-beds-in-hall', { hallId: hall.id })}>
+                                                        <AlertDialogAction onClick={() => {
+                                                             handleOptimisticUpdate(currentIcu => {
+                                                                const hallToUpdate = currentIcu.halls?.find(h => h.id === hall.id);
+                                                                if(hallToUpdate) {
+                                                                    hallToUpdate.beds.forEach(b => b.patient = undefined);
+                                                                }
+                                                                return currentIcu;
+                                                            });
+                                                            handleAction('discharge-all-beds-in-hall', { hallId: hall.id });
+                                                        }}>
                                                             Discharge All
                                                         </AlertDialogAction>
                                                         </AlertDialogFooter>
@@ -348,7 +381,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
             <DialogHeader>
                 <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
             </DialogHeader>
-            <div className="flex-grow overflow-y-auto pr-6 -mr-6">
+            <div ref={scrollContainerRef} className="flex-grow overflow-y-auto pr-6 -mr-6">
               <ManagementContent />
             </div>
             <DialogFooter className="mt-auto pt-4 border-t">
@@ -553,3 +586,5 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
+
+    
