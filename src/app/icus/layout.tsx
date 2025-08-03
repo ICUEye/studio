@@ -1,6 +1,4 @@
 
-import Header from '@/components/header';
-
 export default function ICULayout({
     children,
 }: {
@@ -8,7 +6,6 @@ export default function ICULayout({
 }) {
     return (
         <div className="flex flex-col h-screen">
-           <Header />
             <main className="flex-1 overflow-y-auto">
                 {children}
             </main>

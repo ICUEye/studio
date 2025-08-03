@@ -22,9 +22,6 @@ export default function Header({ icuName }: { icuName?: string }) {
                 </>
             )}
         </div>
-        <div className="flex items-center gap-4">
-            {/* The "Manage ICUs" button is now handled within the page where it's needed */}
-        </div>
       </div>
     </header>
   );

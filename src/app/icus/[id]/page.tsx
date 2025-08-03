@@ -1,5 +1,4 @@
 
-
 import { notFound } from 'next/navigation';
 import { getICUById } from '@/lib/actions';
 import { ICUPageContent } from './_components/icu-page-content';

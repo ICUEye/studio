@@ -146,11 +146,17 @@
       "peekPassword": "P",
       "editPassword": "E",
       "supervisorPassword": "S",
-      "halls": []
+      "halls": [
+        {
+          "id": "h4",
+          "name": "sss",
+          "beds": []
+        }
+      ]
     }
   ],
   "adminPassword": "Saja",
   "nextId": 5,
-  "nextHallId": 4,
+  "nextHallId": 5,
   "nextBedId": 8
 }
