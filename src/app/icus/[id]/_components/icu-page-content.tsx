@@ -290,20 +290,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
-                                <Link href={`/print/${icu.id}`} target="_blank">
-                                    <FileText className="h-4 w-4" />
-                                </Link>
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>Summary</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
             </div>
             <SearchDialog searchTerm={searchTerm} onSearchTermChange={setSearchTerm} />
             {icu && icu.halls && icu.halls.length > 1 && (
@@ -485,6 +471,20 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
 
   const headerActions = (
     <>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
+                        <Link href={`/print/${icu.id}`} target="_blank">
+                            <FileText className="h-4 w-4" />
+                        </Link>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Summary</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
        <div className="h-9 w-9">
             <IconMeaningDialog />
        </div>
@@ -652,7 +652,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                             </AccordionTrigger>
                         </div>
                         <AccordionContent className="pt-4">
-                        <div className={cn("grid gap-2", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(280px,1fr))]")}>
+                        <div className={cn("grid gap-2", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(260px,1fr))]")}>
                             {hall.beds.map((bed: Bed) => (
                             <Card 
                                 key={bed.id} 
@@ -760,7 +760,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                         )}
                                 </>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center h-full" onClick={(e) => e.stopPropagation()}>
+                                    <div className="flex flex-col items-center justify-center h-full p-2" onClick={(e) => e.stopPropagation()}>
                                         {bed.isBooked ? (
                                             <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className="flex flex-col items-center gap-1 text-blue-800 cursor-pointer">
                                                 <Bookmark className="h-6 w-6" />
@@ -822,5 +822,3 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     </div>
   );
 }
-
-    

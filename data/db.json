@@ -183,18 +183,19 @@
             },
             {
               "id": "b18",
-              "name": "3",
+              "name": "A2",
               "status": null,
-              "isBooked": false
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b21",
-              "name": "3",
+              "name": "A3",
               "status": null
             },
             {
               "id": "b22",
-              "name": "4",
+              "name": "A4",
               "status": null
             },
             {
@@ -270,7 +271,9 @@
             {
               "id": "b12",
               "name": "3",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": true
             },
             {
               "id": "b13",
