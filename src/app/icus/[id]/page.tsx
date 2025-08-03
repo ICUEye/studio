@@ -22,8 +22,7 @@ export default async function ICUPage({ params, searchParams }: { params: { id: 
   }
 
   return (
-    <div className="container mx-auto py-8 px-4 sm:px-6 lg:px-8 h-[calc(100vh-4rem)]">
       <ICUPageContent initialIcu={icu} initialAccessLevel={accessLevel} token={token} />
-    </div>
   );
 }
+
