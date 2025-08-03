@@ -160,7 +160,7 @@
     {
       "id": "4",
       "name": "BICU",
-      "peekPassword": "peek",
+      "peekPassword": "Peek",
       "editPassword": "ICU Fellow",
       "supervisorPassword": "S",
       "halls": [

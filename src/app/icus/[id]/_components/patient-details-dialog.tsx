@@ -294,8 +294,8 @@ export function PatientDetailsDialog({
             </DialogHeader>
             <form onSubmit={handleSubmit}>
                 <div className="space-y-4">
-                    <div className="flex flex-row gap-4 items-end">
-                        <div className="space-y-2 flex-grow">
+                    <div className="flex flex-wrap gap-4 items-end">
+                        <div className="space-y-2 flex-grow min-w-[200px]">
                             <Label htmlFor="patient-name">Patient Name</Label>
                             <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required disabled={!isEditing} />
                         </div>
@@ -332,7 +332,7 @@ export function PatientDetailsDialog({
                             <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required disabled={!isEditing} />
                         </div>
                     </div>
-                    <div className="flex flex-row gap-4">
+                    <div className="flex flex-wrap gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="admission-date">Admission Date</Label>
                             <Popover open={isAdmissionDateOpen} onOpenChange={setIsAdmissionDateOpen}>
@@ -340,7 +340,7 @@ export function PatientDetailsDialog({
                                     <Button
                                     variant={"outline"}
                                     className={cn(
-                                        "w-full justify-start text-left font-normal",
+                                        "w-[200px] justify-start text-left font-normal",
                                         !admissionDate && "text-muted-foreground"
                                     )}
                                     disabled={!isEditing}
@@ -354,14 +354,14 @@ export function PatientDetailsDialog({
                                 </PopoverContent>
                             </Popover>
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-2 flex-1 min-w-[150px]">
                             <Label htmlFor="sofa-score">SOFA Score</Label>
                             <div className="flex items-center gap-2">
                                 <Input id="sofa-score" type="number" value={patient.sofaScore ?? ''} onChange={(e) => handleChange('sofaScore', e.target.value)} disabled={!isEditing}/>
                                 <Button type="button" variant="outline" size="icon" onClick={() => setCalculatorType('sofa')} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
                             </div>
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-2 flex-1 min-w-[150px]">
                             <Label htmlFor="apache-score">APACHE II Score</Label>
                             <div className="flex items-center gap-2">
                                 <Input id="apache-score" type="number" value={patient.apacheScore ?? ''} onChange={(e) => handleChange('apacheScore', e.target.value)} disabled={!isEditing}/>
@@ -369,7 +369,7 @@ export function PatientDetailsDialog({
                             </div>
                         </div>
                     </div>
-                    <div className="flex flex-row gap-4">
+                    <div className="flex flex-col md:flex-row gap-4">
                         <div className="space-y-2 flex-1">
                             <Label htmlFor="vasopressors">Vasopressors</Label>
                             <Input id="vasopressors" value={patient.vasopressors || ''} onChange={(e) => handleChange('vasopressors', e.target.value)} disabled={!isEditing}/>
@@ -477,19 +477,23 @@ export function PatientDetailsDialog({
                     </div>
                 </div>
 
-                <DialogFooter className="mt-6">
-                    <div className="mr-auto flex gap-2">
+                <DialogFooter className="mt-6 flex-wrap justify-between sm:justify-between">
+                    <div className="flex gap-2">
                         {!isNewPatient && (
-                            <>
-                                <Button type="button" onClick={() => setIsHistoryDialogOpen(true)}>
-                                    <BookText className="mr-2 h-4 w-4" />
-                                    History
-                                </Button>
-                                <Button type="button" onClick={() => setIsLabsDialogOpen(true)}>
-                                    <FlaskConical className="mr-2 h-4 w-4" />
-                                    Labs
-                                </Button>
-                            </>
+                           <>
+                             {(isEditing || accessLevel === 'edit') && (
+                                <>
+                                    <Button type="button" onClick={() => setIsHistoryDialogOpen(true)}>
+                                        <BookText className="mr-2 h-4 w-4" />
+                                        History
+                                    </Button>
+                                    <Button type="button" onClick={() => setIsLabsDialogOpen(true)}>
+                                        <FlaskConical className="mr-2 h-4 w-4" />
+                                        Labs
+                                    </Button>
+                                </>
+                             )}
+                           </>
                         )}
                         {isEditing && accessLevel === 'edit' && !isNewPatient && (
                             <AlertDialog>
@@ -515,32 +519,34 @@ export function PatientDetailsDialog({
                         )}
                     </div>
                     
-                    {isEditing ? (
-                        <>
-                            <Button type="button" variant="outline" onClick={() => {
-                                if (isNewPatient) {
-                                    onOpenChange(false)
-                                } else {
-                                    setIsEditing(false)
-                                    // Reset state to original patient data on cancel
-                                    const originalState = getInitialPatientState(bed.patient);
-                                    setPatient(originalState);
-                                    setAdmissionDate(originalState.admissionDate ? new Date(originalState.admissionDate) : new Date());
-                                }
-                            }}>Cancel</Button>
-                            <Button type="submit">Save Changes</Button>
-                        </>
-                    ) : (
-                        <>
-                            {accessLevel === 'edit' && (
-                                <Button type="button" onClick={() => setIsEditing(true)}>
-                                    <Edit className="mr-2 h-4 w-4" />
-                                    Edit
-                                </Button>
-                            )}
-                            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
-                        </>
-                    )}
+                    <div className="flex justify-end gap-2">
+                        {isEditing ? (
+                            <>
+                                <Button type="button" variant="outline" onClick={() => {
+                                    if (isNewPatient) {
+                                        onOpenChange(false)
+                                    } else {
+                                        setIsEditing(false)
+                                        // Reset state to original patient data on cancel
+                                        const originalState = getInitialPatientState(bed.patient);
+                                        setPatient(originalState);
+                                        setAdmissionDate(originalState.admissionDate ? new Date(originalState.admissionDate) : new Date());
+                                    }
+                                }}>Cancel</Button>
+                                <Button type="submit">Save Changes</Button>
+                            </>
+                        ) : (
+                            <>
+                                {accessLevel === 'edit' && (
+                                    <Button type="button" onClick={() => setIsEditing(true)}>
+                                        <Edit className="mr-2 h-4 w-4" />
+                                        Edit
+                                    </Button>
+                                )}
+                                <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
+                            </>
+                        )}
+                    </div>
                 </DialogFooter>
             </form>
         </DialogContent>
