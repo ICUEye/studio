@@ -146,7 +146,7 @@ function SupervisorAuthDialog({ icuId, onAuthenticated, children, onOpenChange, 
 
     return (
         <Dialog open={open} onOpenChange={(open) => { onOpenChange(open); if(!open) { setPassword(''); setError('')} }}>
-            <DialogTrigger asChild>{children}</DialogTrigger>
+            {children}
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Supervisor Authentication</DialogTitle>
@@ -211,13 +211,11 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   const defaultActiveHalls = (icu?.halls && icu.halls.length > 0) ? icu.halls.map(hall => hall.id) : [];
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any): Promise<boolean> => {
-    const heavyOps = ['discharge-all-beds-in-hall', 'reorder-halls'];
-    const isHeavyOp = heavyOps.includes(action);
-
+    const isHeavyOp = ['discharge-all-beds-in-hall', 'reorder-halls', 'update-bed-status'];
     const localUpdateOnly = ['add-hall', 'delete-hall', 'rename-hall', 'add-bed', 'delete-bed', 'rename-bed'];
 
     if (localUpdateOnly.includes(action) && icu) {
-         setIcu(prevIcu => {
+        setIcu(prevIcu => {
             if (!prevIcu) return null;
             const newIcu = JSON.parse(JSON.stringify(prevIcu)); // Deep clone
             switch (action) {
@@ -238,18 +236,18 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                         hallForNewBed.beds.push({ id: `temp-bed-${Date.now()}`, name: newBedName, status: null });
                     }
                     break;
-                 case 'delete-bed':
+                case 'delete-bed':
                     const hallForBedDeletion = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
                     if (hallForBedDeletion) {
                         hallForBedDeletion.beds = hallForBedDeletion.beds.filter((b: Bed) => b.id !== payload.bedId);
                     }
                     break;
-                 case 'rename-bed':
+                case 'rename-bed':
                     const hallToFind = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
-                     if (hallToFind) {
+                    if (hallToFind) {
                         const bedToRename = hallToFind.beds.find((b: Bed) => b.id === payload.bedId);
                         if (bedToRename) bedToRename.name = payload.newName;
-                     }
+                    }
                     break;
             }
             return newIcu;
@@ -259,9 +257,9 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
-       if (isHeavyOp || localUpdateOnly.includes(action)) {
+      if (isHeavyOp || localUpdateOnly.includes(action)) {
          setLoading(true);
-       }
+      }
       const { icu: fetchedIcu, error } = await getICUById(icuId);
       if (!error && fetchedIcu) {
         setIcu(fetchedIcu);
@@ -273,7 +271,9 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
        }
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      fetchICU(); // Refetch to revert optimistic update
+      if (localUpdateOnly.includes(action)) {
+        fetchICU(); // Refetch to revert optimistic update
+      }
     }
 
     return result.success;
@@ -287,10 +287,13 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     return handleAction('rename-hall', { hallId, newName });
   }
 
-  const handleRenameBed = (hallId: string, bedId: string) => {
+  const handleRenameBed = async (hallId: string, bedId: string) => {
     if (editingBedName.trim()) {
-      handleAction('rename-bed', { hallId, bedId, newName: editingBedName.trim() });
-      setEditingBedId(null);
+      const success = await handleAction('rename-bed', { hallId, bedId, newName: editingBedName.trim() });
+      if (success) {
+          setEditingBedId(null);
+          setEditingBedName('');
+      }
     }
   }
 
@@ -487,12 +490,10 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
 
   return (
     <>
-      <span onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsAuthDialogOpen(true); }}>
-        {children}
-      </span>
-      
       <SupervisorAuthDialog icuId={icuId} open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen} onAuthenticated={onAuthenticated}>
-          <></>
+          <span onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsAuthDialogOpen(true); }}>
+            {children}
+          </span>
       </SupervisorAuthDialog>
       
       <Dialog open={isManagementDialogOpen} onOpenChange={(open) => {

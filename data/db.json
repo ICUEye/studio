@@ -226,12 +226,18 @@
         {
           "id": "h7",
           "name": "ssasd",
-          "beds": []
-        },
-        {
-          "id": "h8",
-          "name": "dgsd",
-          "beds": []
+          "beds": [
+            {
+              "id": "b16",
+              "name": "1",
+              "status": null
+            },
+            {
+              "id": "b17",
+              "name": "2",
+              "status": null
+            }
+          ]
         }
       ]
     }
@@ -239,5 +245,5 @@
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 9,
-  "nextBedId": 16
+  "nextBedId": 18
 }

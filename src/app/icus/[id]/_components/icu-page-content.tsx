@@ -668,22 +668,22 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                             >
                                 {!isMinimized && bed.status && (
                                     <div className={cn(
-                                        'absolute left-0 top-0 bottom-0 w-8 flex flex-col items-center justify-start py-4',
+                                        'absolute left-0 top-0 bottom-0 w-6 flex flex-col items-center justify-start py-2',
                                         bed.status === 'Isolation' && 'bg-yellow-400',
                                         bed.status === 'CPR' && 'bg-red-500'
                                     )}>
                                         <div className="flex-shrink-0 pt-1">
-                                            {bed.status === 'Isolation' && <Biohazard className="h-5 w-5 text-white" />}
-                                            {bed.status === 'CPR' && <Heart className="h-5 w-5 text-white fill-white" />}
+                                            {bed.status === 'Isolation' && <Biohazard className="h-4 w-4 text-white" />}
+                                            {bed.status === 'CPR' && <Heart className="h-4 w-4 text-white fill-white" />}
                                         </div>
                                         <div className="flex-grow flex items-center justify-center">
-                                            <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-xl">
+                                            <span className="text-white font-bold uppercase tracking-wider -rotate-90 whitespace-nowrap text-lg">
                                                 {bed.status}
                                             </span>
                                         </div>
                                     </div>
                                 )}
-                                <CardHeader className={cn('flex flex-col p-3', !isMinimized && bed.status && 'pl-10', isMinimized && 'p-2 space-y-0.5')}>
+                                <CardHeader className={cn('flex flex-col p-2', !isMinimized && bed.status && 'pl-8', isMinimized && 'p-2 space-y-0.5')}>
                                     <div className="flex justify-between items-start gap-x-2">
                                         <div className="flex-grow">
                                             <div className="flex items-center gap-2">
@@ -736,7 +736,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                         {bed.patient && isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                                     </div>
                                 </CardHeader>
-                                <CardContent className={cn('flex-grow flex flex-col justify-between p-3 pt-0 gap-1', !isMinimized && bed.status && 'pl-10', isMinimized ? "p-2 pt-0" : "")}>
+                                <CardContent className={cn('flex-grow flex flex-col justify-between p-2 pt-0 gap-1', !isMinimized && bed.status && 'pl-8', isMinimized ? "p-2 pt-0" : "")}>
                                 {bed.patient ? (
                                 <>
                                         <div className="text-xs space-y-1 mt-1">
