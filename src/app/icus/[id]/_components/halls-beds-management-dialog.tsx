@@ -185,8 +185,8 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [isManagementDialogOpen, setIsManagementDialogOpen] = useState(false);
   
-  const fetchICU = useCallback(async () => {
-    setLoading(true);
+  const fetchICU = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     try {
       const { icu: fetchedIcu, error } = await getICUById(icuId);
       if (error) {
@@ -198,7 +198,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
     } finally {
-        setLoading(false);
+        if (showLoading) setLoading(false);
     }
   }, [icuId, toast]);
 
@@ -211,69 +211,74 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   const defaultActiveHalls = (icu?.halls && icu.halls.length > 0) ? icu.halls.map(hall => hall.id) : [];
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any): Promise<boolean> => {
-    const isHeavyOp = ['discharge-all-beds-in-hall', 'reorder-halls', 'update-bed-status'];
-    const localUpdateOnly = ['add-hall', 'delete-hall', 'rename-hall', 'add-bed', 'delete-bed', 'rename-bed'];
-
-    if (localUpdateOnly.includes(action) && icu) {
-        setIcu(prevIcu => {
-            if (!prevIcu) return null;
-            const newIcu = JSON.parse(JSON.stringify(prevIcu)); // Deep clone
-            switch (action) {
-                case 'add-hall':
-                    newIcu.halls.push({ id: `temp-hall-${Date.now()}`, name: payload.name, beds: [] });
-                    break;
-                case 'delete-hall':
-                    newIcu.halls = newIcu.halls.filter((h: Hall) => h.id !== payload.hallId);
-                    break;
-                case 'rename-hall':
-                    const hallToRename = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
-                    if (hallToRename) hallToRename.name = payload.newName;
-                    break;
-                case 'add-bed':
-                    const hallForNewBed = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
-                    if (hallForNewBed) {
-                        const newBedName = `${hallForNewBed.beds.length + 1}`;
-                        hallForNewBed.beds.push({ id: `temp-bed-${Date.now()}`, name: newBedName, status: null });
-                    }
-                    break;
-                case 'delete-bed':
-                    const hallForBedDeletion = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
-                    if (hallForBedDeletion) {
-                        hallForBedDeletion.beds = hallForBedDeletion.beds.filter((b: Bed) => b.id !== payload.bedId);
-                    }
-                    break;
-                case 'rename-bed':
-                    const hallToFind = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
-                    if (hallToFind) {
-                        const bedToRename = hallToFind.beds.find((b: Bed) => b.id === payload.bedId);
-                        if (bedToRename) bedToRename.name = payload.newName;
-                    }
-                    break;
-            }
-            return newIcu;
-        });
-    }
-
+    
+    // Optimistic UI updates
+    setIcu(prevIcu => {
+        if (!prevIcu) return null;
+        let newIcu = JSON.parse(JSON.stringify(prevIcu)); // Deep clone
+        switch (action) {
+            case 'add-hall':
+                newIcu.halls.push({ id: `temp-hall-${Date.now()}`, name: payload.name, beds: [] });
+                break;
+            case 'delete-hall':
+                newIcu.halls = newIcu.halls.filter((h: Hall) => h.id !== payload.hallId);
+                break;
+            case 'rename-hall':
+                const hallToRename = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
+                if (hallToRename) hallToRename.name = payload.newName;
+                break;
+            case 'add-bed':
+                const hallForNewBed = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
+                if (hallForNewBed) {
+                    const newBedName = `${hallForNewBed.beds.length + 1}`;
+                    hallForNewBed.beds.push({ id: `temp-bed-${Date.now()}`, name: newBedName, status: null });
+                }
+                break;
+            case 'delete-bed':
+                const hallForBedDeletion = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
+                if (hallForBedDeletion) {
+                    hallForBedDeletion.beds = hallForBedDeletion.beds.filter((b: Bed) => b.id !== payload.bedId);
+                }
+                break;
+            case 'rename-bed':
+                const hallToFind = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
+                if (hallToFind) {
+                    const bedToRename = hallToFind.beds.find((b: Bed) => b.id === payload.bedId);
+                    if (bedToRename) bedToRename.name = payload.newName;
+                }
+                break;
+            case 'update-bed-status':
+                const hallForBedStatus = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
+                if (hallForBedStatus) {
+                    const bedToUpdate = hallForBedStatus.beds.find((b: Bed) => b.id === payload.bedId);
+                    if (bedToUpdate) bedToUpdate.status = payload.status;
+                }
+                break;
+            case 'discharge-all-beds-in-hall':
+                const hallToDischarge = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
+                if (hallToDischarge) {
+                    hallToDischarge.beds.forEach((b: Bed) => b.patient = undefined);
+                }
+                break;
+            case 'reorder-halls':
+                const hallIndex = newIcu.halls.findIndex((h: Hall) => h.id === payload.hallId);
+                if (hallIndex > -1) {
+                    const [movedHall] = newIcu.halls.splice(hallIndex, 1);
+                    const newIndex = payload.direction === 'up' ? hallIndex - 1 : hallIndex + 1;
+                    newIcu.halls.splice(newIndex, 0, movedHall);
+                }
+                break;
+        }
+        return newIcu;
+    });
+    
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
-      if (isHeavyOp || localUpdateOnly.includes(action)) {
-         setLoading(true);
-      }
-      const { icu: fetchedIcu, error } = await getICUById(icuId);
-      if (!error && fetchedIcu) {
-        setIcu(fetchedIcu);
-      } else if (error) {
-        toast({ title: 'Error', description: `Action succeeded but failed to refetch: ${error}`, variant: 'destructive' });
-      }
-       if (isHeavyOp || localUpdateOnly.includes(action)) {
-         setLoading(false);
-       }
+      await fetchICU(false); // Silently refetch to get real IDs from server
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      if (localUpdateOnly.includes(action)) {
-        fetchICU(); // Refetch to revert optimistic update
-      }
+      await fetchICU(true); // Refetch with loading to revert optimistic update on error
     }
 
     return result.success;
@@ -303,16 +308,31 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
 
   const handleReorderHall = (hallId: string, direction: 'up' | 'down') => {
     if (!icu || !icu.halls) return;
-    const hallIndex = icu.halls.findIndex(h => h.id === hallId);
-    if (hallIndex === -1) return;
-
-    const newHalls = [...icu.halls];
-    const [movedHall] = newHalls.splice(hallIndex, 1);
+    const originalHalls = icu.halls;
+    const hallIndex = originalHalls.findIndex(h => h.id === hallId);
+    if ((direction === 'up' && hallIndex === 0) || (direction === 'down' && hallIndex === originalHalls.length - 1)) {
+        return;
+    }
+    
+    const reorderedHalls = [...originalHalls];
+    const [movedHall] = reorderedHalls.splice(hallIndex, 1);
     const newIndex = direction === 'up' ? hallIndex - 1 : hallIndex + 1;
-    newHalls.splice(newIndex, 0, movedHall);
+    reorderedHalls.splice(newIndex, 0, movedHall);
+    
+    const hallIds = reorderedHalls.map(h => h.id);
+    
+    setIcu(prevIcu => prevIcu ? { ...prevIcu, halls: reorderedHalls } : null);
 
-    const hallIds = newHalls.map(h => h.id);
-    handleAction('reorder-halls', { hallIds });
+    manageHallsAndBeds(icuId, 'reorder-halls', { hallIds })
+        .then(result => {
+            if (!result.success) {
+                toast({ title: 'Error', description: result.error, variant: 'destructive' });
+                // Revert optimistic update
+                setIcu(prevIcu => prevIcu ? { ...prevIcu, halls: originalHalls } : null);
+            } else {
+               fetchICU(false);
+            }
+        });
   };
 
   const handlePasswordUpdate = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -521,3 +541,5 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     </>
   );
 }
+
+    

@@ -209,10 +209,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   }, [initialIcu, initialAccessLevel]);
 
   const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
-  const [hallFilter, setHallFilter] = useState<string[]>(hallOptions.map(h => h.value));
+  const [hallFilter, setHallFilter] = useState<string[]>(initialIcu.halls?.map(h => h.id) || []);
   
   useEffect(() => {
-      setHallFilter(icu?.halls?.map(h => h.value) || []);
+      setHallFilter(icu?.halls?.map(h => h.id) || []);
   }, [icu]);
 
 
@@ -827,3 +827,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     </div>
   );
 }
+
+    

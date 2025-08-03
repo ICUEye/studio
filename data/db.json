@@ -152,41 +152,16 @@
           "name": "A",
           "beds": [
             {
-              "id": "b9",
-              "name": "1",
-              "status": null,
-              "isBooked": false,
-              "isUnavailable": false,
-              "patient": {
-                "id": "2345678901",
-                "name": "عيسى احمد رائد محمد",
-                "age": 60,
-                "admissionDate": "2025-08-03T15:30:11.893Z",
-                "gender": "Male",
-                "criticalValues": "High K",
-                "sofaScore": 9,
-                "apacheScore": 1,
-                "isolationRequired": true,
-                "canBeTransferred": true,
-                "vasopressors": "HMWH",
-                "oxygenationType": [
-                  "Ventilator"
-                ],
-                "diagnosis": "Sepsis",
-                "feeding": "",
-                "anticoagulant": "",
-                "icuFellow": "obaidah",
-                "plan": "",
-                "intubationDate": "2025-06-09T21:00:00.000Z",
-                "lastUpdated": "2025-08-03T15:31:02.405Z"
-              }
-            },
-            {
               "id": "b15",
               "name": "2",
               "status": null,
               "isUnavailable": false,
               "isBooked": true
+            },
+            {
+              "id": "b18",
+              "name": "3",
+              "status": null
             }
           ]
         },
@@ -245,5 +220,5 @@
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 9,
-  "nextBedId": 18
+  "nextBedId": 19
 }
