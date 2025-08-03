@@ -184,7 +184,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [isManagementDialogOpen, setIsManagementDialogOpen] = useState(false);
   
-  const fetchICU = useCallback(async () => {
+  const fetchICU = useCallback(async (showToast = false) => {
     try {
       const { icu: fetchedIcu, error } = await getICUById(icuId);
       if (error) {
@@ -192,6 +192,9 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
           setIcu(null);
       } else {
         setIcu(fetchedIcu || null);
+        if (showToast) {
+            toast({ title: 'Success', description: 'Data refreshed.' });
+        }
       }
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
@@ -252,7 +255,11 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
             case 'discharge-all-beds-in-hall':
                 const hallToDischarge = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
                 if (hallToDischarge) {
-                    hallToDischarge.beds.forEach((b: Bed) => b.patient = undefined);
+                    hallToDischarge.beds.forEach((b: Bed) => {
+                        b.patient = undefined;
+                        b.isBooked = false;
+                        b.isUnavailable = false;
+                    });
                 }
                 break;
             case 'reorder-halls':
@@ -270,7 +277,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
-      if (action !== 'reorder-halls' && action !== 'rename-bed') {
+      if (['add-hall', 'delete-hall', 'add-bed', 'delete-bed', 'reorder-halls', 'discharge-all-beds-in-hall'].includes(action)) {
           await fetchICU(); 
       }
     } else {
@@ -356,7 +363,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   
   const ManagementContent = () => {
     if (!icu) {
-        return <p>Loading...</p>;
+        return <div className="flex justify-center items-center h-64"><p>Loading...</p></div>;
     }
     return (
      <div className="space-y-6 py-4">
@@ -367,10 +374,10 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
             <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={icu?.halls?.map(h => h.id).join(',')}>
                 {icu.halls?.map((hall, index) => (
                     <AccordionItem value={hall.id} key={hall.id}>
-                        <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-4">
-                            <span>{hall.name}</span>
-                        </AccordionTrigger>
-                        <div className="flex justify-between items-center py-4 -mt-16 pr-4">
+                        <div className="flex justify-between items-center p-4 border-b">
+                            <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-0">
+                                <span>{hall.name}</span>
+                            </AccordionTrigger>
                             <div className="flex items-center gap-2 ml-auto">
                                 <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleReorderHall(hall.id, 'up'); }} disabled={index === 0}>
                                     <ArrowUp className="h-4 w-4" />
@@ -380,7 +387,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                 </Button>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
-                                        <Button size="icon" variant="outline" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+                                        <Button size="icon" variant="outline" className="h-8 w-8" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
                                             <BedIcon className="h-4 w-4" />
                                         </Button>
                                     </AlertDialogTrigger>
@@ -400,13 +407,13 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                     </AlertDialogContent>
                                 </AlertDialog>
                                 <RenameHallDialog hall={hall} onRenameHall={handleRenameHall}>
-                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
                                         <Edit className="h-4 w-4" />
                                     </Button>
                                 </RenameHallDialog>
                                  <AlertDialog>
                                     <AlertDialogTrigger asChild>
-                                        <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+                                        <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
                                     </AlertDialogTrigger>
@@ -507,17 +514,19 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
         </div>
     </div>
   )};
+  
+  const clonedChildren = React.cloneElement(children as React.ReactElement, {
+    onClick: (e: MouseEvent) => {
+        e.preventDefault(); 
+        e.stopPropagation(); 
+        setIsAuthDialogOpen(true);
+    }
+  });
 
   return (
     <>
       <SupervisorAuthDialog icuId={icuId} open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen} onAuthenticated={onAuthenticated}>
-        {React.cloneElement(children as React.ReactElement, {
-            onClick: (e: MouseEvent) => {
-                e.preventDefault(); 
-                e.stopPropagation(); 
-                setIsAuthDialogOpen(true);
-            }
-        })}
+        {clonedChildren}
       </SupervisorAuthDialog>
       
       <Dialog open={isManagementDialogOpen} onOpenChange={(open) => {
