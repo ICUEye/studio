@@ -215,7 +215,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   const [hallFilter, setHallFilter] = useState<string[]>(initialIcu.halls?.map(h => h.id) || []);
   
   useEffect(() => {
-      if (icu?.halls && hallFilter.length === 0) {
+      if (icu?.halls && hallFilter.length === 0 && icu.halls.length > 0) {
         setHallFilter(icu.halls.map(h => h.id));
       }
   }, [icu, hallFilter]);
@@ -491,9 +491,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
        <div className="h-8 w-8">
             <IconMeaningDialog />
        </div>
-       <div className="h-8 w-8">
-          <HelpDialog />
-       </div>
        {accessLevel === 'edit' && icu.id && (
           <HallsBedsManagementDialog icuId={icu.id} onManagementClose={fetchICU}>
             <TooltipProvider>
@@ -510,6 +507,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
             </TooltipProvider>
           </HallsBedsManagementDialog>
       )}
+       <div className="h-8 w-8">
+          <HelpDialog />
+       </div>
       <TooltipProvider>
           <Tooltip>
               <TooltipTrigger asChild>
@@ -530,7 +530,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   return (
     <div className="flex flex-col h-full">
         <Header icuName={icu.name} actions={headerActions}>
-            <div className="flex items-center justify-end w-full py-1">
+            <div className="flex items-center justify-end w-full">
               {renderHeaderFilters()}
             </div>
         </Header>
