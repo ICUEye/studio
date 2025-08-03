@@ -190,7 +190,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     if (!icu?.id) return;
     setLoading(true);
     try {
-      const { icu: fetchedIcu, error } = await getICUById(icu.id);
+      const { icu: fetchedIcu, error } = await getICUById(icu.id, token);
       if (error) {
         toast({ title: 'Error', description: error, variant: 'destructive' });
         setIcu(null);
@@ -203,7 +203,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     } finally {
         setLoading(false);
     }
-  }, [icu?.id, toast]);
+  }, [icu?.id, toast, token]);
 
   useEffect(() => {
     setIcu(initialIcu);
@@ -236,7 +236,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   const handleDialogChange = async (open: boolean) => {
     if (!open) {
       setSelectedBed(null);
-      await fetchICU();
+      if (accessLevel === 'edit') {
+        await fetchICU();
+      }
     }
   }
 
@@ -778,12 +780,12 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                 ) : (
                                     <div className="flex flex-col items-center justify-center h-full p-2" onClick={(e) => e.stopPropagation()}>
                                         {bed.isBooked ? (
-                                            <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className="flex flex-col items-center gap-1 text-blue-800 cursor-pointer">
+                                            <div onClick={() => accessLevel === 'edit' && handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className={cn("flex flex-col items-center gap-1 text-blue-800", accessLevel === 'edit' && "cursor-pointer")}>
                                                 <Bookmark className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Booked</p>
                                             </div>
                                         ) : bed.isUnavailable ? (
-                                            <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className="flex flex-col items-center gap-1 text-gray-800 cursor-pointer">
+                                            <div onClick={() => accessLevel === 'edit' && handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className={cn("flex flex-col items-center gap-1 text-gray-800", accessLevel === 'edit' && "cursor-pointer")}>
                                                 <Wrench className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Unavailable</p>
                                             </div>
@@ -855,3 +857,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     
 
 
+
+
+    
