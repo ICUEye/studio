@@ -193,10 +193,6 @@ export function PatientDetailsDialog({
     }
 
     if (result.success) {
-        toast({
-            title: "Success",
-            description: "Patient details updated successfully.",
-        });
         onOpenChange(false);
     }
   };
@@ -281,7 +277,11 @@ export function PatientDetailsDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent 
             className="max-w-xl max-h-[90vh] overflow-y-auto"
-            onPointerDownOutside={(e) => e.preventDefault()}
+            onPointerDownOutside={(e) => {
+                if (isEditing) {
+                    e.preventDefault();
+                }
+            }}
         >
             <DialogHeader>
             <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
@@ -525,5 +525,3 @@ export function PatientDetailsDialog({
     </>
   );
 }
-
-    
