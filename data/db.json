@@ -155,14 +155,16 @@
               "id": "b9",
               "name": "1",
               "status": null,
+              "isBooked": false,
+              "isUnavailable": false,
               "patient": {
-                "id": "1268795463",
+                "id": "2345678901",
                 "name": "عيسى احمد رائد محمد",
-                "age": 50,
-                "admissionDate": "2025-08-03T15:05:14.564Z",
+                "age": 60,
+                "admissionDate": "2025-08-03T15:30:11.893Z",
                 "gender": "Male",
-                "criticalValues": "High K level",
-                "sofaScore": 20,
+                "criticalValues": "High K",
+                "sofaScore": 9,
                 "apacheScore": 1,
                 "isolationRequired": true,
                 "canBeTransferred": true,
@@ -175,11 +177,9 @@
                 "anticoagulant": "",
                 "icuFellow": "obaidah",
                 "plan": "",
-                "intubationDate": "2025-06-29T21:00:00.000Z",
-                "lastUpdated": "2025-08-03T15:06:24.564Z"
-              },
-              "isBooked": false,
-              "isUnavailable": false
+                "intubationDate": "2025-06-09T21:00:00.000Z",
+                "lastUpdated": "2025-08-03T15:31:02.405Z"
+              }
             },
             {
               "id": "b15",

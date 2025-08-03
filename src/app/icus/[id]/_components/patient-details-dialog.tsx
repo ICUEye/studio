@@ -467,15 +467,10 @@ export function PatientDetailsDialog({
                 <DialogFooter className="mt-6">
                     {isEditing ? (
                         <>
-                            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-                            <Button type="submit">Save Changes</Button>
-                        </>
-                    ) : (
-                        <>
-                             {accessLevel === 'edit' && !isNewPatient && (
+                           {accessLevel === 'edit' && !isNewPatient && (
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
-                                        <Button type="button" variant="outline">
+                                        <Button type="button" variant="outline" className="mr-auto">
                                             <BedIcon className="mr-2 h-4 w-4" />
                                             Discharge
                                         </Button>
@@ -494,6 +489,11 @@ export function PatientDetailsDialog({
                                     </AlertDialogContent>
                                 </AlertDialog>
                             )}
+                            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+                            <Button type="submit">Save Changes</Button>
+                        </>
+                    ) : (
+                        <>
                             {accessLevel === 'edit' && (
                                 <Button type="button" onClick={() => setIsEditing(true)}>
                                     <Edit className="mr-2 h-4 w-4" />

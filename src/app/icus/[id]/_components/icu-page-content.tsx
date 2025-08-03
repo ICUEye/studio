@@ -235,13 +235,26 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
 
   const handleBedStatusChange = async (hallId: string, bedId: string, status: Partial<Bed>) => {
     if (!icu) return;
+    setIcu(prevIcu => {
+      if (!prevIcu) return null;
+      const newIcu = JSON.parse(JSON.stringify(prevIcu));
+      const hall = newIcu.halls.find((h: Hall) => h.id === hallId);
+      if (hall) {
+        const bed = hall.beds.find((b: Bed) => b.id === bedId);
+        if (bed) {
+            Object.assign(bed, status);
+        }
+      }
+      return newIcu;
+    });
+
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
-    if (result.success) {
-      await fetchICU();
-    } else {
+    if (!result.success) {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
+      fetchICU(); // Revert on error
     }
   };
+
 
   const handleHallFilterToggle = (hallId: string) => {
     let newSelectedHalls: string[];
@@ -767,6 +780,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                                         <div className="flex items-center space-x-2">
                                                             <Checkbox 
                                                                 id={`booked-${bed.id}`} 
+                                                                checked={bed.isBooked}
                                                                 onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
                                                             />
                                                             <Label htmlFor={`booked-${bed.id}`}>Booked</Label>
@@ -774,6 +788,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                                         <div className="flex items-center space-x-2">
                                                             <Checkbox 
                                                                 id={`unavailable-${bed.id}`}
+                                                                checked={bed.isUnavailable}
                                                                 onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
                                                             />
                                                             <Label htmlFor={`unavailable-${bed.id}`}>Unavailable</Label>
