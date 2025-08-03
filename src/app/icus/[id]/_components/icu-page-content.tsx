@@ -113,7 +113,7 @@ function SearchDialog({ searchTerm, onSearchTermChange }: { searchTerm: string, 
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <DialogTrigger asChild>
-                            <Button variant="outline" size="icon" className="h-9 w-9 px-2">
+                            <Button variant="outline" size="icon" className="h-8 w-8 px-2">
                                 <Search className="h-4 w-4" />
                             </Button>
                         </DialogTrigger>
@@ -206,14 +206,19 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   useEffect(() => {
     setIcu(initialIcu);
     setAccessLevel(initialAccessLevel);
+    if (initialIcu?.halls) {
+        setHallFilter(initialIcu.halls.map(h => h.id));
+    }
   }, [initialIcu, initialAccessLevel]);
 
   const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
   const [hallFilter, setHallFilter] = useState<string[]>(initialIcu.halls?.map(h => h.id) || []);
   
   useEffect(() => {
-      setHallFilter(icu?.halls?.map(h => h.id) || []);
-  }, [icu]);
+      if (icu?.halls && hallFilter.length === 0) {
+        setHallFilter(icu.halls.map(h => h.id));
+      }
+  }, [icu, hallFilter]);
 
 
   const handleBedClick = (bed: Bed) => {
@@ -286,7 +291,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                         variant={hallFilter.includes(hall.value) ? 'default' : 'ghost'}
                         size="sm"
                         onClick={() => handleHallFilterToggle(hall.value)}
-                        className={cn("h-9 px-3", hallFilter.includes(hall.value) && "bg-primary text-primary-foreground hover:bg-primary/90")}
+                        className={cn("h-8 px-3", hallFilter.includes(hall.value) && "bg-primary text-primary-foreground hover:bg-primary/90")}
                         >
                         {hall.label}
                         </Button>
@@ -296,7 +301,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger asChild>
-                        <Button variant="outline" size="icon" onClick={() => setShowCriticalOnly(!showCriticalOnly)} data-active={showCriticalOnly} className="h-9 w-9 px-2 data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                        <Button variant="outline" size="icon" onClick={() => setShowCriticalOnly(!showCriticalOnly)} data-active={showCriticalOnly} className="h-8 w-8 px-2 data-[active=true]:border-destructive data-[active=true]:text-destructive">
                             <AlertTriangle className="h-4 w-4" />
                         </Button>
                     </TooltipTrigger>
@@ -308,7 +313,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger asChild>
-                        <Button variant="outline" size="sm" onClick={() => setShowHighSofaOnly(!showHighSofaOnly)} data-active={showHighSofaOnly} className="h-9 data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                        <Button variant="outline" size="sm" onClick={() => setShowHighSofaOnly(!showHighSofaOnly)} data-active={showHighSofaOnly} className="h-8 data-[active=true]:border-destructive data-[active=true]:text-destructive">
                             SOFA &gt; 9
                         </Button>
                     </TooltipTrigger>
@@ -320,7 +325,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
              <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger asChild>
-                        <Button variant="outline" size="sm" onClick={() => setShowHighApacheOnly(!showHighApacheOnly)} data-active={showHighApacheOnly} className="h-9 data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                        <Button variant="outline" size="sm" onClick={() => setShowHighApacheOnly(!showHighApacheOnly)} data-active={showHighApacheOnly} className="h-8 data-[active=true]:border-destructive data-[active=true]:text-destructive">
                             APACHE &gt; 24
                         </Button>
                     </TooltipTrigger>
@@ -338,10 +343,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
         <div className="flex flex-col h-full">
             <Header icuName={initialIcu.name}>
                  <div className="flex items-center gap-2 animate-pulse">
-                    <Skeleton className="h-9 w-9" />
-                    <Skeleton className="h-9 w-24" />
-                    <Skeleton className="h-9 w-24" />
-                    <Skeleton className="h-9 w-32" />
+                    <Skeleton className="h-8 w-8" />
+                    <Skeleton className="h-8 w-24" />
+                    <Skeleton className="h-8 w-24" />
+                    <Skeleton className="h-8 w-32" />
                  </div>
             </Header>
             <div className="p-4 space-y-4">
@@ -460,7 +465,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="outline" size="icon" onClick={() => setIsMinimized(!isMinimized)} className="h-9 w-9 px-2">
+                    <Button variant="outline" size="icon" onClick={() => setIsMinimized(!isMinimized)} className="h-8 w-8 px-2">
                         {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
                     </Button>
                 </TooltipTrigger>
@@ -472,7 +477,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
+                    <Button asChild variant="outline" size="icon" className="h-8 w-8 px-2">
                         <Link href={`/print/${icu.id}`} target="_blank">
                             <FileText className="h-4 w-4" />
                         </Link>
@@ -483,10 +488,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                 </TooltipContent>
             </Tooltip>
         </TooltipProvider>
-       <div className="h-9 w-9">
+       <div className="h-8 w-8">
             <IconMeaningDialog />
        </div>
-       <div className="h-9 w-9">
+       <div className="h-8 w-8">
           <HelpDialog />
        </div>
        {accessLevel === 'edit' && icu.id && (
@@ -494,7 +499,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger asChild>
-                        <Button variant="outline" size="icon" className="h-9 w-9 px-2">
+                        <Button variant="outline" size="icon" className="h-8 w-8 px-2">
                             <Wrench className="h-4 w-4" />
                         </Button>
                     </TooltipTrigger>
@@ -508,7 +513,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
       <TooltipProvider>
           <Tooltip>
               <TooltipTrigger asChild>
-                  <Button asChild variant="destructive" size="icon" className="h-9 w-9 px-2">
+                  <Button asChild variant="destructive" size="icon" className="h-8 w-8 px-2">
                       <Link href="/icus">
                           <LogOut className="h-4 w-4" />
                       </Link>
@@ -525,7 +530,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   return (
     <div className="flex flex-col h-full">
         <Header icuName={icu.name} actions={headerActions}>
-            {renderHeaderFilters()}
+            <div className="flex items-center justify-end w-full py-1">
+              {renderHeaderFilters()}
+            </div>
         </Header>
         
         <div className="flex-grow p-4 space-y-4">
@@ -709,8 +716,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                                         </div>
                                                     )}
                                             </div>
-                                            <div className={cn('font-semibold flex-col items-start gap-x-2', isMinimized ? 'text-sm' : 'text-base truncate')}>
-                                            {bed.patient && <span className={cn(isMinimized && "whitespace-normal")}>{bed.patient.name}</span>}
+                                            <div className={cn('font-semibold flex-col items-start gap-x-2', isMinimized ? 'text-sm whitespace-normal' : 'text-base truncate')}>
+                                                {bed.patient && <span>{bed.patient.name}</span>}
                                             </div>
                                             {bed.patient && !isMinimized && bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
                                         </div>

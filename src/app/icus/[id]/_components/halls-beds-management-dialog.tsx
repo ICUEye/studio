@@ -183,6 +183,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   const formRef = useRef<HTMLFormElement>(null);
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [isManagementDialogOpen, setIsManagementDialogOpen] = useState(false);
+  const [initialDataLoading, setInitialDataLoading] = useState(true);
   
   const fetchICU = useCallback(async (showToast = false) => {
     try {
@@ -198,14 +199,17 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
       }
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
+    } finally {
+        if(initialDataLoading) setInitialDataLoading(false);
     }
-  }, [icuId, toast]);
+  }, [icuId, toast, initialDataLoading]);
 
   useEffect(() => {
     if (isManagementDialogOpen) {
+      setInitialDataLoading(true);
       fetchICU();
     }
-  }, [isManagementDialogOpen, fetchICU]);
+  }, [isManagementDialogOpen]);
 
   const defaultActiveHalls = (icu?.halls && icu.halls.length > 0) ? icu.halls.map(hall => hall.id) : [];
 
@@ -362,7 +366,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   }
   
   const ManagementContent = () => {
-    if (!icu) {
+    if (initialDataLoading || !icu) {
         return <div className="flex justify-center items-center h-64"><p>Loading...</p></div>;
     }
     return (
@@ -447,7 +451,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                             ) : (
                                                 <div className="flex items-center gap-2">
                                                     <p className="font-semibold">{bed.name || `Bed ${bed.id}`}</p>
-                                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
+                                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
                                                         <Edit className="h-4 w-4" />
                                                     </Button>
                                                 </div>
@@ -515,18 +519,11 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     </div>
   )};
   
-  const clonedChildren = React.cloneElement(children as React.ReactElement, {
-    onClick: (e: MouseEvent) => {
-        e.preventDefault(); 
-        e.stopPropagation(); 
-        setIsAuthDialogOpen(true);
-    }
-  });
 
   return (
     <>
       <SupervisorAuthDialog icuId={icuId} open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen} onAuthenticated={onAuthenticated}>
-        {clonedChildren}
+        {children}
       </SupervisorAuthDialog>
       
       <Dialog open={isManagementDialogOpen} onOpenChange={(open) => {

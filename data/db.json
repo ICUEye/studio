@@ -259,21 +259,21 @@
               "name": "B1",
               "status": null,
               "isBooked": false,
-              "isUnavailable": true
+              "isUnavailable": false
             },
             {
               "id": "b11",
               "name": "B2",
               "status": null,
               "isUnavailable": false,
-              "isBooked": true
+              "isBooked": false
             },
             {
               "id": "b12",
               "name": "B3",
               "status": null,
               "isBooked": false,
-              "isUnavailable": true
+              "isUnavailable": false
             },
             {
               "id": "b13",
@@ -322,23 +322,23 @@
             },
             {
               "id": "b39",
-              "name": "13",
+              "name": "B13",
               "status": null
             },
             {
               "id": "b40",
-              "name": "14",
+              "name": "B54",
               "status": null
             },
             {
               "id": "b41",
-              "name": "15",
+              "name": "B55",
               "status": null
             },
             {
               "id": "b42",
-              "name": "16",
-              "status": null
+              "name": "Iso1",
+              "status": "Isolation"
             },
             {
               "id": "b43",
