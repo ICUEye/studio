@@ -465,7 +465,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="outline" size="icon" onClick={() => setIsMinimized(!isMinimized)} className="h-8 w-8 px-2">
+                    <Button variant="outline" size="icon" onClick={(e) => { e.stopPropagation(); setIsMinimized(!isMinimized)}} className="h-8 w-8 px-2">
                         {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
                     </Button>
                 </TooltipTrigger>
@@ -499,7 +499,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger asChild>
-                        <Button variant="outline" size="icon" className="h-8 w-8 px-2">
+                         <Button variant="outline" size="icon" className="h-8 w-8 px-2">
                             <Wrench className="h-4 w-4" />
                         </Button>
                     </TooltipTrigger>
@@ -827,3 +827,4 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     </div>
   );
 }
+

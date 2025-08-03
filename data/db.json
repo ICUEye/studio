@@ -143,8 +143,8 @@
     {
       "id": "4",
       "name": "BICU",
-      "peekPassword": "P",
-      "editPassword": "E",
+      "peekPassword": "Peek",
+      "editPassword": "ICU Fellow",
       "supervisorPassword": "S",
       "halls": [
         {
@@ -328,12 +328,12 @@
             {
               "id": "b40",
               "name": "B54",
-              "status": null
+              "status": "Isolation"
             },
             {
               "id": "b41",
               "name": "B55",
-              "status": null
+              "status": "Isolation"
             },
             {
               "id": "b42",
@@ -342,18 +342,18 @@
             },
             {
               "id": "b43",
-              "name": "17",
-              "status": null
+              "name": "Iso2",
+              "status": "Isolation"
             },
             {
               "id": "b44",
-              "name": "18",
-              "status": null
+              "name": "Iso3",
+              "status": "Isolation"
             },
             {
               "id": "b45",
-              "name": "19",
-              "status": null
+              "name": "Iso4",
+              "status": "Isolation"
             }
           ]
         },
@@ -375,6 +375,11 @@
               "id": "b20",
               "name": "3",
               "status": null
+            },
+            {
+              "id": "b46",
+              "name": "4",
+              "status": null
             }
           ]
         }
@@ -384,5 +389,5 @@
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 9,
-  "nextBedId": 46
+  "nextBedId": 47
 }

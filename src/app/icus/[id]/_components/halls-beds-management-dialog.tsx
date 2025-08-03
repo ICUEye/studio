@@ -124,7 +124,8 @@ function RenameHallDialog({ hall, onRenameHall, children }: { hall: Hall, onRena
     );
 }
 
-function SupervisorAuthDialog({ icuId, onAuthenticated, children, onOpenChange, open }: { icuId: string, onAuthenticated: (authenticated: boolean) => void, children: React.ReactNode, open: boolean, onOpenChange: (open: boolean) => void }) {
+function SupervisorAuthDialog({ icuId, onAuthenticated, children }: { icuId: string, onAuthenticated: (authenticated: boolean) => void, children: React.ReactNode }) {
+    const [isOpen, setIsOpen] = useState(false);
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -137,6 +138,7 @@ function SupervisorAuthDialog({ icuId, onAuthenticated, children, onOpenChange, 
         const result = await authenticateSupervisor(icuId, password);
         if (result.success) {
             onAuthenticated(true);
+            setIsOpen(false);
         } else {
             setError(result.error || 'Invalid password');
             onAuthenticated(false);
@@ -145,8 +147,8 @@ function SupervisorAuthDialog({ icuId, onAuthenticated, children, onOpenChange, 
     };
 
     return (
-        <Dialog open={open} onOpenChange={(open) => { onOpenChange(open); if(!open) { setPassword(''); setError('')} }}>
-            <DialogTrigger asChild>{children}</DialogTrigger>
+        <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if(!open) { setPassword(''); setError('')} }}>
+            <DialogTrigger asChild onClick={(e) => e.stopPropagation()}>{children}</DialogTrigger>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Supervisor Authentication</DialogTitle>
@@ -175,13 +177,12 @@ function SupervisorAuthDialog({ icuId, onAuthenticated, children, onOpenChange, 
     );
 }
 
-export function HallsBedsManagementDialog({ icuId, children, onManagementClose }: { icuId: string, children: React.ReactNode, onManagementClose: () => void }) {
+export function HallsBedsManagementDialog({ icuId, onManagementClose, children }: { icuId: string, onManagementClose: () => void, children: React.ReactNode }) {
   const [icu, setIcu] = useState<ICU | null>(null);
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
-  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [isManagementDialogOpen, setIsManagementDialogOpen] = useState(false);
   const [initialDataLoading, setInitialDataLoading] = useState(true);
   
@@ -357,20 +358,13 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
         });
     }
   }
-
-  const onAuthenticated = (authenticated: boolean) => {
-    if (authenticated) {
-      setIsAuthDialogOpen(false);
-      setIsManagementDialogOpen(true);
-    }
-  }
   
   const ManagementContent = () => {
     if (initialDataLoading || !icu) {
         return <div className="flex justify-center items-center h-64"><p>Loading...</p></div>;
     }
     return (
-     <div className="space-y-6 py-4">
+     <div className="space-y-4">
         <div className="space-y-4">
             <h3 className="font-semibold text-lg">Halls</h3>
             <AddHallDialog onAddHall={handleAddHall} />
@@ -378,11 +372,11 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
             <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={icu?.halls?.map(h => h.id).join(',')}>
                 {icu.halls?.map((hall, index) => (
                     <AccordionItem value={hall.id} key={hall.id}>
-                        <div className="flex justify-between items-center p-4 border-b">
-                            <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-0">
+                        <div className="flex justify-between items-center p-2 border-b">
+                            <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-2">
                                 <span>{hall.name}</span>
                             </AccordionTrigger>
-                            <div className="flex items-center gap-2 ml-auto">
+                            <div className="flex items-center gap-1 ml-auto">
                                 <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleReorderHall(hall.id, 'up'); }} disabled={index === 0}>
                                     <ArrowUp className="h-4 w-4" />
                                 </Button>
@@ -391,11 +385,11 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                 </Button>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
-                                        <Button size="icon" variant="outline" className="h-8 w-8" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                                        <Button size="icon" variant="outline" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); }}>
                                             <BedIcon className="h-4 w-4" />
                                         </Button>
                                     </AlertDialogTrigger>
-                                    <AlertDialogContent>
+                                    <AlertDialogContent onClick={(e) => e.stopPropagation()}>
                                         <AlertDialogHeader>
                                         <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                                         <AlertDialogDescription>
@@ -411,17 +405,17 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                     </AlertDialogContent>
                                 </AlertDialog>
                                 <RenameHallDialog hall={hall} onRenameHall={handleRenameHall}>
-                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); }}>
                                         <Edit className="h-4 w-4" />
                                     </Button>
                                 </RenameHallDialog>
                                  <AlertDialog>
                                     <AlertDialogTrigger asChild>
-                                        <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+                                        <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); }}>
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
                                     </AlertDialogTrigger>
-                                    <AlertDialogContent>
+                                    <AlertDialogContent onClick={(e) => e.stopPropagation()}>
                                         <AlertDialogHeader>
                                         <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                                         <AlertDialogDescription>
@@ -436,21 +430,21 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                 </AlertDialog>
                             </div>
                         </div>
-                        <AccordionContent className="space-y-4">
-                            <h4 className="font-semibold">Beds</h4>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <AccordionContent className="space-y-2 p-2">
+                            <h4 className="font-semibold text-sm">Beds</h4>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
                                 {hall.beds.map((bed) => (
-                                    <div key={bed.id} className="border p-4 rounded-lg flex flex-col justify-between gap-2">
+                                    <div key={bed.id} className="border p-2 rounded-lg flex flex-col justify-between gap-2">
                                         <div className="flex justify-between items-start gap-2">
                                             {editingBedId === bed.id ? (
-                                                <div className="flex items-center gap-2 flex-grow">
+                                                <div className="flex items-center gap-1 flex-grow">
                                                     <Input autoFocus value={editingBedName} onChange={e => setEditingBedName(e.target.value)} className="h-8"/>
-                                                    <Button size="icon" className="h-8 w-8" onClick={() => handleRenameBed(hall.id, bed.id)}><Save className="h-4 w-4"/></Button>
-                                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingBedId(null)}><X className="h-4 w-4"/></Button>
+                                                    <Button size="icon" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); handleRenameBed(hall.id, bed.id)}}><Save className="h-4 w-4"/></Button>
+                                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingBedId(null)}}><X className="h-4 w-4"/></Button>
                                                 </div>
                                             ) : (
-                                                <div className="flex items-center gap-2">
-                                                    <p className="font-semibold">{bed.name || `Bed ${bed.id}`}</p>
+                                                <div className="flex items-center gap-1">
+                                                    <p className="font-semibold text-sm">{bed.name || `Bed ${bed.id}`}</p>
                                                     <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
                                                         <Edit className="h-4 w-4" />
                                                     </Button>
@@ -458,11 +452,11 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                             )}
                                             <AlertDialog>
                                                 <AlertDialogTrigger asChild>
-                                                    <Button size="sm" variant="destructive">
+                                                    <Button size="icon" variant="destructive" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); }}>
                                                         <Trash2 className="h-4 w-4" />
                                                     </Button>
                                                 </AlertDialogTrigger>
-                                                <AlertDialogContent>
+                                                <AlertDialogContent onClick={(e) => e.stopPropagation()}>
                                                     <AlertDialogHeader>
                                                         <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                                                         <AlertDialogDescription>
@@ -478,16 +472,16 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                                 </AlertDialogContent>
                                             </AlertDialog>
                                         </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor={`status-${bed.id}`}>Status</Label>
+                                        <div className="space-y-1">
+                                            <Label htmlFor={`status-${bed.id}`} className="text-xs">Status</Label>
                                             <Select
                                             value={bed.status || 'None'}
                                             onValueChange={(value) => handleUpdateBedStatus(hall.id, bed.id, value === 'None' ? null : value as Bed['status'])}
                                             >
-                                                <SelectTrigger id={`status-${bed.id}`}>
+                                                <SelectTrigger id={`status-${bed.id}`} className="h-8">
                                                     <SelectValue placeholder="Select status" />
                                                 </SelectTrigger>
-                                                <SelectContent>
+                                                <SelectContent onClick={(e) => e.stopPropagation()}>
                                                     <SelectItem value="None">None</SelectItem>
                                                     <SelectItem value="Isolation">Isolation</SelectItem>
                                                     <SelectItem value="CPR">CPR</SelectItem>
@@ -496,7 +490,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                         </div>
                                     </div>
                                 ))}
-                                <Button variant="outline" className="h-full min-h-[100px]" onClick={() => handleAction('add-bed', { hallId: hall.id })}>
+                                <Button variant="outline" className="h-full min-h-[100px]" onClick={(e) => { e.stopPropagation(); handleAction('add-bed', { hallId: hall.id }); }}>
                                     <Plus className="mr-2 h-4 w-4"/> Add Bed
                                 </Button>
                             </div>
@@ -522,7 +516,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
 
   return (
     <>
-      <SupervisorAuthDialog icuId={icuId} open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen} onAuthenticated={onAuthenticated}>
+      <SupervisorAuthDialog icuId={icuId} onAuthenticated={(auth) => { if(auth) setIsManagementDialogOpen(true)}}>
         {children}
       </SupervisorAuthDialog>
       
@@ -549,3 +543,4 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     </>
   );
 }
+
