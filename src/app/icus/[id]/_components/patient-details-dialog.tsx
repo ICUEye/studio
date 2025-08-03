@@ -118,14 +118,16 @@ export function PatientDetailsDialog({
   const [calculatorType, setCalculatorType] = useState<'sofa' | 'apache' | null>(null);
 
   useEffect(() => {
-    const initialState = getInitialPatientState(bed.patient);
-    setPatient(initialState);
-    setAdmissionDate(initialState.admissionDate ? new Date(initialState.admissionDate) : new Date());
-    
-    if (accessLevel === 'view') {
-        setIsEditing(false);
-    } else {
-        setIsEditing(isNewPatient);
+    if (open) {
+        const initialState = getInitialPatientState(bed.patient);
+        setPatient(initialState);
+        setAdmissionDate(initialState.admissionDate ? new Date(initialState.admissionDate) : new Date());
+        
+        if (accessLevel === 'view') {
+            setIsEditing(false);
+        } else {
+            setIsEditing(isNewPatient);
+        }
     }
   }, [bed, isNewPatient, accessLevel, open]);
 
@@ -273,7 +275,7 @@ export function PatientDetailsDialog({
 
   const handlePatientSubUpdate = (updatedPatient: Patient) => {
     setPatient(updatedPatient);
-    // No full page refresh, just update state
+    onPatientUpdate();
   }
 
   const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
@@ -290,6 +292,14 @@ export function PatientDetailsDialog({
             className="max-w-3xl max-h-[90vh] overflow-y-auto"
             onPointerDownOutside={(e) => {
                 if (isEditing && !isNewPatient) {
+                    e.preventDefault();
+                }
+                 if(isHistoryDialogOpen || isLabsDialogOpen) {
+                    e.preventDefault();
+                }
+            }}
+             onInteractOutside={(e) => {
+                if (isHistoryDialogOpen || isLabsDialogOpen) {
                     e.preventDefault();
                 }
             }}
@@ -555,7 +565,7 @@ export function PatientDetailsDialog({
         {calculatorType && (
             <ScoreCalculatorDialog
                 scoreType={calculatorType}
-                units={icu.units || 'mg/dL'}
+                units={icu?.units || 'mg/dL'}
                 open={!!calculatorType}
                 onOpenChange={(open) => !open && setCalculatorType(null)}
                 onScoreCalculated={handleScoreCalculated}
@@ -582,7 +592,7 @@ export function PatientDetailsDialog({
                 icuId={icu.id}
                 bedId={bed.id}
                 accessLevel={accessLevel}
-                units={icu.units || 'mg/dL'}
+                units={icu?.units || 'mg/dL'}
                 isParentEditing={isEditing}
             />
         )}
