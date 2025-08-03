@@ -185,13 +185,14 @@
               "id": "b18",
               "name": "A2",
               "status": null,
-              "isBooked": false,
+              "isBooked": true,
               "isUnavailable": false
             },
             {
               "id": "b21",
               "name": "A3",
-              "status": null
+              "status": null,
+              "isUnavailable": true
             },
             {
               "id": "b22",

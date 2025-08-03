@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -8,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from '@/app/icus/[id]/_components/patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Users, Bed as BedIcon, AlertTriangle, Search, Expand, Shrink, FileText, X, LogOut } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Users, Bed as BedIcon, AlertTriangle, Search, Expand, Shrink, FileText, X, LogOut, HelpCircle } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -500,7 +499,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                             <Button variant="outline" size="icon" className="h-full w-full">
+                            <Button variant="outline" size="icon" className="h-full w-full">
                                 <Wrench className="h-4 w-4" />
                             </Button>
                         </TooltipTrigger>
@@ -550,38 +549,35 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                         </CardContent>
                     </Card>
                     <Card className="flex-grow min-w-[140px]">
-                        <CardHeader className="pb-1 px-3">
-                            <CardTitle className="text-xs font-medium">Bed Status</CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-2">
-                            <div className="grid grid-cols-3 items-center text-xs w-full text-center gap-1">
-                                <div className="flex flex-col items-center">
+                        <CardContent className="p-2 h-full flex items-center">
+                            <div className="grid grid-cols-3 items-center text-xs w-full text-center gap-1 h-full">
+                                <div className="flex flex-col items-center justify-center">
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <BedIcon className="h-4 w-4 text-green-500"/>
+                                                <div className="cursor-default"><BedIcon className="h-4 w-4 text-green-500"/></div>
                                             </TooltipTrigger>
                                             <TooltipContent>Empty</TooltipContent>
                                         </Tooltip>
                                     </TooltipProvider>
                                     <span className="font-bold">{emptyBeds}</span>
                                 </div>
-                                <div className="flex flex-col items-center">
+                                <div className="flex flex-col items-center justify-center">
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <Wrench className="h-4 w-4 text-red-500"/>
+                                                <div className="cursor-default"><Wrench className="h-4 w-4 text-red-500"/></div>
                                             </TooltipTrigger>
                                             <TooltipContent>Unavailable</TooltipContent>
                                         </Tooltip>
                                     </TooltipProvider>
                                     <span className="font-bold">{unavailableBeds}</span>
                                 </div>
-                                <div className="flex flex-col items-center">
+                                <div className="flex flex-col items-center justify-center">
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <Bookmark className="h-4 w-4 text-blue-500"/>
+                                                <div className="cursor-default"><Bookmark className="h-4 w-4 text-blue-500"/></div>
                                             </TooltipTrigger>
                                             <TooltipContent>Booked</TooltipContent>
                                         </Tooltip>
@@ -830,5 +826,3 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   );
 }
 
-
-    
