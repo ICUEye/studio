@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation';
 import { getICUById } from '@/lib/actions';
 import { ICUPageContent } from './_components/icu-page-content';
 
-export default async function ICUPage({ params: { id }, searchParams: { token } }: { params: { id: string }, searchParams: { token?: string } }) {
+export default async function ICUPage({ params, searchParams }: { params: { id: string }, searchParams: { token?: string } }) {
+  const { id } = params;
+  const { token } = searchParams;
   
   if (!token) {
     return notFound();
