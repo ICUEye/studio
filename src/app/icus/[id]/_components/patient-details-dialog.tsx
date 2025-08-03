@@ -193,11 +193,11 @@ export function PatientDetailsDialog({
     }
 
     if (result.success) {
-        // We don't close the dialog here anymore.
-        // It will be closed by the parent component via onOpenChange(false)
-        // or by the user clicking the close button.
-        // Let the parent know to refetch data.
-        onOpenChange(true); // Technically, it's still open
+        toast({
+            title: "Success",
+            description: "Patient details updated successfully.",
+        });
+        onOpenChange(false);
     }
   };
 
@@ -279,7 +279,10 @@ export function PatientDetailsDialog({
   return (
     <>
         <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+        <DialogContent 
+            className="max-w-xl max-h-[90vh] overflow-y-auto"
+            onPointerDownOutside={(e) => e.preventDefault()}
+        >
             <DialogHeader>
             <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
             </DialogHeader>
@@ -522,3 +525,5 @@ export function PatientDetailsDialog({
     </>
   );
 }
+
+    

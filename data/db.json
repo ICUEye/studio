@@ -185,7 +185,7 @@
                 "apacheScore": 10,
                 "isolationRequired": true,
                 "canBeTransferred": true,
-                "vasopressors": "LMWH",
+                "vasopressors": "Dopamin",
                 "oxygenationType": [
                   "Ventilator"
                 ],
@@ -195,7 +195,7 @@
                 "icuFellow": "obaidah",
                 "plan": "DNR",
                 "intubationDate": "2025-06-30T21:00:00.000Z",
-                "lastUpdated": "2025-08-03T17:33:19.582Z"
+                "lastUpdated": "2025-08-03T19:03:19.162Z"
               }
             },
             {
@@ -442,6 +442,11 @@
               "id": "b52",
               "name": "D8",
               "status": null
+            },
+            {
+              "id": "b53",
+              "name": "D9",
+              "status": null
             }
           ]
         }
@@ -451,5 +456,5 @@
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 10,
-  "nextBedId": 53
+  "nextBedId": 54
 }
