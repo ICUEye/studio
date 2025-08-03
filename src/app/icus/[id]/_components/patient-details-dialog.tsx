@@ -559,6 +559,7 @@ export function PatientDetailsDialog({
                 icuId={icu.id}
                 bedId={bed.id}
                 accessLevel={accessLevel}
+                units={icu.units || 'mg/dL'}
             />
         )}
     </>

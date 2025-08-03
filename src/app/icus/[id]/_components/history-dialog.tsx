@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Patient } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -22,8 +22,14 @@ interface HistoryDialogProps {
 
 export function HistoryDialog({ open, onOpenChange, patient, onPatientUpdate, icuId, bedId, accessLevel }: HistoryDialogProps) {
   const [history, setHistory] = useState(patient.history || '');
-  const [isEditing, setIsEditing] = useState(accessLevel === 'edit');
+  const [isEditing, setIsEditing] = useState(false);
   const { toast } = useToast();
+  
+  useEffect(() => {
+    setHistory(patient.history || '');
+    setIsEditing(false); // Reset editing state when dialog opens or patient changes
+  }, [open, patient]);
+
 
   const handleSave = async () => {
     const updatedPatient = { ...patient, history };
@@ -54,7 +60,7 @@ export function HistoryDialog({ open, onOpenChange, patient, onPatientUpdate, ic
             onChange={(e) => setHistory(e.target.value)}
             disabled={!isEditing}
             className="min-h-[400px] text-base"
-            placeholder="Enter patient history..."
+            placeholder="No history entered."
           />
         </div>
         <DialogFooter>
@@ -65,13 +71,13 @@ export function HistoryDialog({ open, onOpenChange, patient, onPatientUpdate, ic
           )}
           {isEditing && (
             <>
-              <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => { setIsEditing(false); setHistory(patient.history || ''); }}>Cancel</Button>
               <Button onClick={handleSave}>
                 <Save className="mr-2 h-4 w-4" /> Save
               </Button>
             </>
           )}
-           {!isEditing && (
+           {accessLevel !== 'edit' && !isEditing && (
              <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
            )}
         </DialogFooter>

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { Patient } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -11,6 +11,7 @@ import { updatePatientDetails } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Edit, Save } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/lib/utils';
 
 interface LabsDialogProps {
   open: boolean;
@@ -20,32 +21,40 @@ interface LabsDialogProps {
   icuId: string;
   bedId: string;
   accessLevel: 'view' | 'edit';
+  units: 'mg/dL' | 'µmol/L';
 }
 
 const labFields = [
-    { key: 'ph', label: 'pH' },
-    { key: 'pco2', label: 'PCO2' },
-    { key: 'hco3', label: 'HCO3' },
-    { key: 'po2', label: 'PO2' },
-    { key: 'be', label: 'BE' },
-    { key: 'lactate', label: 'Lactate' },
-    { key: 'hgb', label: 'Hgb' },
-    { key: 'wbc', label: 'WBC' },
-    { key: 'platelets', label: 'Platelets' },
-    { key: 'na', label: 'Na' },
-    { key: 'k', label: 'K' },
-    { key: 'cl', label: 'Cl' },
-    { key: 'bun', label: 'BUN' },
-    { key: 'cr', label: 'Cr' },
-    { key: 'glucose', label: 'Glucose' },
-    { key: 'ca', label: 'Ca' },
-    { key: 'mg', label: 'Mg' },
-    { key: 'po4', label: 'PO4' },
+    { key: 'ph', label: 'pH', unit: '' },
+    { key: 'pco2', label: 'PCO2', unit: 'mmHg' },
+    { key: 'hco3', label: 'HCO3', unit: 'mEq/L' },
+    { key: 'po2', label: 'PO2', unit: 'mmHg' },
+    { key: 'be', label: 'BE', unit: 'mEq/L' },
+    { key: 'lactate', label: 'Lactate', unit: 'mmol/L' },
+    { key: 'hgb', label: 'Hgb', unit: 'g/dL' },
+    { key: 'wbc', label: 'WBC', unit: 'x10³/µL' },
+    { key: 'platelets', label: 'Platelets', unit: 'x10³/µL' },
+    { key: 'na', label: 'Na', unit: 'mEq/L' },
+    { key: 'k', label: 'K', unit: 'mEq/L' },
+    { key: 'cl', label: 'Cl', unit: 'mEq/L' },
+    { key: 'bun', label: 'BUN', unit: 'mg/dL' },
+    { key: 'cr', label: 'Cr', unit: 'dynamic' },
+    { key: 'glucose', label: 'Glucose', unit: 'mg/dL' },
+    { key: 'ca', label: 'Ca', unit: 'mg/dL' },
+    { key: 'mg', label: 'Mg', unit: 'mg/dL' },
+    { key: 'po4', label: 'PO4', unit: 'mg/dL' },
 ];
 
-export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId, bedId, accessLevel }: LabsDialogProps) {
+export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId, bedId, accessLevel, units }: LabsDialogProps) {
   const [labs, setLabs] = useState(patient.labs || {});
-  const [isEditing, setIsEditing] = useState(accessLevel === 'edit');
+  const [isEditing, setIsEditing] = useState(false);
+
+  useEffect(() => {
+    setLabs(patient.labs || {});
+    setIsEditing(false); // Reset editing state when dialog opens or patient changes
+  }, [open, patient]);
+
+
   const { toast } = useToast();
 
   const handleLabChange = (key: string, value: string) => {
@@ -69,25 +78,80 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
     }
   };
 
+  const calculatedValues = useMemo(() => {
+        const na = parseFloat(labs.na || '0');
+        const cl = parseFloat(labs.cl || '0');
+        const hco3 = parseFloat(labs.hco3 || '0');
+        const glucose = parseFloat(labs.glucose || '0');
+        const bun = parseFloat(labs.bun || '0');
+        let cr = parseFloat(labs.cr || '0');
+        
+        if(units === 'µmol/L' && cr) {
+            cr = cr / 88.4; // Convert µmol/L to mg/dL for calculations
+        }
+        
+        const age = patient.age || 0;
+        
+        const anionGap = na && cl && hco3 ? (na - (cl + hco3)).toFixed(2) : 'N/A';
+        const osmolarity = na && glucose && bun ? (2 * na + glucose / 18 + bun / 2.8).toFixed(2) : 'N/A';
+
+        let gfr = 'N/A';
+        if (cr > 0 && age > 0) {
+            let gfrValue = 175 * Math.pow(cr, -1.154) * Math.pow(age, -0.203);
+            if (patient.gender === 'Female') {
+                gfrValue *= 0.742;
+            }
+            gfr = gfrValue.toFixed(2);
+        }
+
+        return { anionGap, osmolarity, gfr };
+    }, [labs, patient.age, patient.gender, units]);
+
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="max-w-4xl">
         <DialogHeader>
           <DialogTitle>Patient Laboratory Results</DialogTitle>
         </DialogHeader>
         <ScrollArea className="max-h-[60vh] pr-6">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4 py-4">
-            {labFields.map(({ key, label }) => (
-                <div key={key} className="space-y-2">
-                <Label htmlFor={`lab-${key}`}>{label}</Label>
-                <Input
-                    id={`lab-${key}`}
-                    value={(labs as any)[key] || ''}
-                    onChange={(e) => handleLabChange(key, e.target.value)}
-                    disabled={!isEditing}
-                />
+            {labFields.map(({ key, label, unit }) => {
+                const displayUnit = unit === 'dynamic' ? units : unit;
+                return (
+                    <div key={key} className="space-y-2">
+                        <Label htmlFor={`lab-${key}`}>
+                            {label}
+                            {displayUnit && <span className="text-muted-foreground ml-1 text-xs">({displayUnit})</span>}
+                        </Label>
+                        <Input
+                            id={`lab-${key}`}
+                            value={(labs as any)[key] || ''}
+                            onChange={(e) => handleLabChange(key, e.target.value)}
+                            disabled={!isEditing}
+                            type="number"
+                            step="any"
+                        />
+                    </div>
+                )
+            })}
+            </div>
+            <div className="mt-6 pt-4 border-t">
+                <h3 className="font-semibold text-lg mb-4">Calculated Values</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                        <Label>Anion Gap</Label>
+                        <Input value={calculatedValues.anionGap} disabled className="font-bold" />
+                    </div>
+                     <div className="space-y-2">
+                        <Label>Serum Osmolality</Label>
+                        <Input value={calculatedValues.osmolarity} disabled className="font-bold" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>MDRD GFR</Label>
+                        <Input value={calculatedValues.gfr} disabled className="font-bold" />
+                    </div>
                 </div>
-            ))}
             </div>
         </ScrollArea>
         <DialogFooter>
@@ -98,13 +162,13 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
           )}
           {isEditing && (
             <>
-              <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => { setIsEditing(false); setLabs(patient.labs || {}); }}>Cancel</Button>
               <Button onClick={handleSave}>
                 <Save className="mr-2 h-4 w-4" /> Save
               </Button>
             </>
           )}
-           {!isEditing && (
+           {!isEditing && accessLevel !== 'edit' && (
              <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
            )}
         </DialogFooter>
