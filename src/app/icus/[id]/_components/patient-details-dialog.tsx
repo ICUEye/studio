@@ -478,36 +478,9 @@ export function PatientDetailsDialog({
                 </div>
 
                 <DialogFooter className="mt-6">
-                    {isEditing ? (
-                        <>
-                           {accessLevel === 'edit' && !isNewPatient && (
-                                <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                        <Button type="button" variant="outline" className="mr-auto">
-                                            <BedIcon className="mr-2 h-4 w-4" />
-                                            Discharge
-                                        </Button>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent>
-                                        <AlertDialogHeader>
-                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                            This will discharge the patient from the bed. This action cannot be undone.
-                                        </AlertDialogDescription>
-                                        </AlertDialogHeader>
-                                        <AlertDialogFooter>
-                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={handleDischarge}>Discharge</AlertDialogAction>
-                                        </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                </AlertDialog>
-                            )}
-                            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-                            <Button type="submit">Save Changes</Button>
-                        </>
-                    ) : (
-                        <>
-                            <div className="mr-auto flex gap-2">
+                    <div className="mr-auto flex gap-2">
+                        {!isNewPatient && (
+                            <>
                                 <Button type="button" onClick={() => setIsHistoryDialogOpen(true)}>
                                     <BookText className="mr-2 h-4 w-4" />
                                     History
@@ -516,7 +489,49 @@ export function PatientDetailsDialog({
                                     <FlaskConical className="mr-2 h-4 w-4" />
                                     Labs
                                 </Button>
-                            </div>
+                            </>
+                        )}
+                        {isEditing && accessLevel === 'edit' && !isNewPatient && (
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button type="button" variant="outline">
+                                        <BedIcon className="mr-2 h-4 w-4" />
+                                        Discharge
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        This will discharge the patient from the bed. This action cannot be undone.
+                                    </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={handleDischarge}>Discharge</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        )}
+                    </div>
+                    
+                    {isEditing ? (
+                        <>
+                            <Button type="button" variant="outline" onClick={() => {
+                                if (isNewPatient) {
+                                    onOpenChange(false)
+                                } else {
+                                    setIsEditing(false)
+                                    // Reset state to original patient data on cancel
+                                    const originalState = getInitialPatientState(bed.patient);
+                                    setPatient(originalState);
+                                    setAdmissionDate(originalState.admissionDate ? new Date(originalState.admissionDate) : new Date());
+                                }
+                            }}>Cancel</Button>
+                            <Button type="submit">Save Changes</Button>
+                        </>
+                    ) : (
+                        <>
                             {accessLevel === 'edit' && (
                                 <Button type="button" onClick={() => setIsEditing(true)}>
                                     <Edit className="mr-2 h-4 w-4" />
