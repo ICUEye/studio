@@ -124,31 +124,29 @@ function RenameHallDialog({ hall, onRenameHall, children }: { hall: Hall, onRena
     );
 }
 
-function SupervisorAuthDialog({ onAuthenticated, children }: { onAuthenticated: () => void, children: React.ReactNode }) {
-    const [isOpen, setIsOpen] = useState(false);
+function SupervisorAuthDialog({ onAuthenticated, children, onOpenChange, open }: { onAuthenticated: (authenticated: boolean) => void, children: React.ReactNode, open: boolean, onOpenChange: (open: boolean) => void }) {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const icuId = (children as any)?.props?.icuId;
     
     const handleAuth = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
         setIsSubmitting(true);
         
-        // This is a placeholder for the actual authentication logic.
-        // In a real app, this would involve an API call.
-        if (password) {
-            onAuthenticated();
-            setIsOpen(false);
-            setPassword('');
+        const result = await authenticateSupervisor(icuId, password);
+        if (result.success) {
+            onAuthenticated(true);
         } else {
-            setError('Invalid password');
+            setError(result.error || 'Invalid password');
+            onAuthenticated(false);
         }
         setIsSubmitting(false);
     };
 
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if(!open) { setPassword(''); setError('')} }}>
+        <Dialog open={open} onOpenChange={(open) => { onOpenChange(open); if(!open) { setPassword(''); setError('')} }}>
             <DialogTrigger asChild>{children}</DialogTrigger>
             <DialogContent>
                 <DialogHeader>
@@ -185,6 +183,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
+  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [isManagementDialogOpen, setIsManagementDialogOpen] = useState(false);
   
   const fetchICU = useCallback(async () => {
@@ -213,12 +212,55 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   const defaultActiveHalls = (icu?.halls && icu.halls.length > 0) ? icu.halls.map(hall => hall.id) : [];
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any): Promise<boolean> => {
-    const isHeavyOp = !['add-hall', 'delete-hall', 'rename-hall', 'add-bed', 'delete-bed', 'rename-bed'].includes(action);
+    const heavyOps = ['discharge-all-beds-in-hall', 'reorder-halls'];
+    const isHeavyOp = heavyOps.includes(action);
+
+    const localUpdateOnly = ['add-hall', 'delete-hall', 'rename-hall', 'add-bed', 'delete-bed', 'rename-bed'];
+
+    if (localUpdateOnly.includes(action) && icu) {
+         setIcu(prevIcu => {
+            if (!prevIcu) return null;
+            const newIcu = JSON.parse(JSON.stringify(prevIcu)); // Deep clone
+            switch (action) {
+                case 'add-hall':
+                    newIcu.halls.push({ id: `temp-hall-${Date.now()}`, name: payload.name, beds: [] });
+                    break;
+                case 'delete-hall':
+                    newIcu.halls = newIcu.halls.filter((h: Hall) => h.id !== payload.hallId);
+                    break;
+                case 'rename-hall':
+                    const hallToRename = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
+                    if (hallToRename) hallToRename.name = payload.newName;
+                    break;
+                case 'add-bed':
+                    const hallForNewBed = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
+                    if (hallForNewBed) {
+                        const newBedName = `${hallForNewBed.beds.length + 1}`;
+                        hallForNewBed.beds.push({ id: `temp-bed-${Date.now()}`, name: newBedName, status: null });
+                    }
+                    break;
+                 case 'delete-bed':
+                    const hallForBedDeletion = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
+                    if (hallForBedDeletion) {
+                        hallForBedDeletion.beds = hallForBedDeletion.beds.filter((b: Bed) => b.id !== payload.bedId);
+                    }
+                    break;
+                 case 'rename-bed':
+                    const hallToFind = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
+                     if (hallToFind) {
+                        const bedToRename = hallToFind.beds.find((b: Bed) => b.id === payload.bedId);
+                        if (bedToRename) bedToRename.name = payload.newName;
+                     }
+                    break;
+            }
+            return newIcu;
+        });
+    }
 
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
-       if (isHeavyOp) {
+       if (isHeavyOp || localUpdateOnly.includes(action)) {
          setLoading(true);
        }
       const { icu: fetchedIcu, error } = await getICUById(icuId);
@@ -227,11 +269,12 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
       } else if (error) {
         toast({ title: 'Error', description: `Action succeeded but failed to refetch: ${error}`, variant: 'destructive' });
       }
-       if (isHeavyOp) {
+       if (isHeavyOp || localUpdateOnly.includes(action)) {
          setLoading(false);
        }
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
+      fetchICU(); // Refetch to revert optimistic update
     }
 
     return result.success;
@@ -286,25 +329,13 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     }
   }
 
-  const onAuthenticated = () => {
-    setIsManagementDialogOpen(true);
-  }
-
-  const handleSupervisorAuth = async (password: string) => {
-        const result = await authenticateSupervisor(icuId, password);
-        if (result.success) {
-            setIsManagementDialogOpen(true);
-            return true;
-        } else {
-            toast({
-                title: "Authentication Failed",
-                description: result.error,
-                variant: "destructive"
-            });
-            return false;
-        }
+  const onAuthenticated = (authenticated: boolean) => {
+    if (authenticated) {
+      setIsAuthDialogOpen(false);
+      setIsManagementDialogOpen(true);
     }
-
+  }
+  
   const ManagementContent = () => (
      <div className="space-y-6 py-4">
         <div className="space-y-4">
@@ -456,31 +487,35 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
   );
 
   return (
-      <SupervisorAuthDialog onAuthenticated={onAuthenticated}>
-          {children}
-          <Dialog open={isManagementDialogOpen} onOpenChange={(open) => {
-              setIsManagementDialogOpen(open)
-              if (!open) onManagementClose();
-          }}>
-            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-                {loading ? (
-                    <p>Loading...</p>
-                ) : (
-                <>
-                    <DialogHeader>
-                        <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
-                    </DialogHeader>
-                    <ManagementContent />
-                        <DialogFooter>
-                            <DialogClose asChild>
-                                <Button type="button" variant="secondary">Close</Button>
-                            </DialogClose>
-                        </DialogFooter>
-                </>
-                )}
-            </DialogContent>
-          </Dialog>
+    <>
+      <SupervisorAuthDialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen} onAuthenticated={onAuthenticated}>
+          {React.cloneElement(children as React.ReactElement, { icuId })}
       </SupervisorAuthDialog>
+      
+      <Dialog open={isManagementDialogOpen} onOpenChange={(open) => {
+          setIsManagementDialogOpen(open)
+          if (!open) onManagementClose();
+      }}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            {loading ? (
+                <p>Loading...</p>
+            ) : (
+            <>
+                <DialogHeader>
+                    <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
+                </DialogHeader>
+                <ManagementContent />
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button type="button" variant="secondary">Close</Button>
+                        </DialogClose>
+                    </DialogFooter>
+            </>
+            )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
+    
