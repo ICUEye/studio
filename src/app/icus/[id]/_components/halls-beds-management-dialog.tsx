@@ -22,7 +22,6 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const scrollPositionRef = useRef<number>(0);
   
   const fetchICU = useCallback(async (showToast = false) => {
     try {
@@ -46,19 +45,8 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
       fetchICU();
     }
   }, [open, fetchICU]);
-
-  useLayoutEffect(() => {
-    const container = scrollContainerRef.current;
-    if (container) {
-        container.scrollTop = scrollPositionRef.current;
-    }
-  });
   
   const handleOptimisticUpdate = (updateFn: (currentIcu: ICU) => ICU) => {
-    const container = scrollContainerRef.current;
-    if (container) {
-        scrollPositionRef.current = container.scrollTop;
-    }
     setIcu(prevIcu => prevIcu ? updateFn(JSON.parse(JSON.stringify(prevIcu))) : null);
   };
 
@@ -69,17 +57,11 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
-      // Data is already updated optimistically.
-      // We can refetch in the background to ensure consistency without a loading state.
-      getICUById(icuId).then(({ icu: fetchedIcu }) => {
-        if (fetchedIcu) {
-            const container = scrollContainerRef.current;
-             if (container) {
-                scrollPositionRef.current = container.scrollTop;
-            }
-            setIcu(fetchedIcu);
-        }
-      });
+      // Refetch in the background to get real IDs and ensure consistency
+      const { icu: fetchedIcu } = await getICUById(icuId);
+      if (fetchedIcu) {
+          setIcu(fetchedIcu);
+      }
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
       // Revert on error
@@ -162,10 +144,6 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
                // Silently refetch to get real IDs if necessary
                getICUById(icuId).then(({ icu: fetchedIcu }) => {
                  if (fetchedIcu) {
-                     const container = scrollContainerRef.current;
-                     if (container) {
-                        scrollPositionRef.current = container.scrollTop;
-                    }
                     setIcu(fetchedIcu);
                  }
                });
@@ -317,7 +295,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
                                     </div>
                                 </TableCell>
                                 {Array.from({ length: maxBeds + 1 }).map((_, i) => (
-                                    <TableCell key={i} className="p-2">
+                                    <TableCell key={`${hall.id}-bed-${i}`} className="p-2 align-top">
                                         {i < hall.beds.length ? (
                                             <BedCard 
                                                 bed={hall.beds[i]} 
@@ -341,7 +319,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
                                                 }}
                                             />
                                         ) : i === hall.beds.length ? (
-                                             <Button variant="outline" className="w-full h-full min-h-[100px]" onClick={(e) => {
+                                             <Button variant="outline" className="w-full h-full min-h-[120px]" onClick={(e) => {
                                                 e.preventDefault();
                                                 const tempBedId = `temp-bed-${Date.now()}`;
                                                 handleOptimisticUpdate(currentIcu => {
@@ -590,5 +568,3 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
-
-    

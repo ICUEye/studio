@@ -193,7 +193,11 @@ export function PatientDetailsDialog({
     }
 
     if (result.success) {
-        onOpenChange(false);
+        // We don't close the dialog here anymore.
+        // It will be closed by the parent component via onOpenChange(false)
+        // or by the user clicking the close button.
+        // Let the parent know to refetch data.
+        onOpenChange(true); // Technically, it's still open
     }
   };
 
