@@ -450,21 +450,32 @@
             },
             {
               "id": "b54",
-              "name": "10",
+              "name": "D10",
               "status": null
             },
             {
               "id": "b55",
-              "name": "11",
+              "name": "D11",
               "status": null
+            },
+            {
+              "id": "b56",
+              "name": "D12",
+              "status": null
+            },
+            {
+              "id": "b57",
+              "name": "D13",
+              "status": "CPR"
             }
           ]
         }
-      ]
+      ],
+      "units": "µmol/L"
     }
   ],
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 10,
-  "nextBedId": 56
+  "nextBedId": 58
 }

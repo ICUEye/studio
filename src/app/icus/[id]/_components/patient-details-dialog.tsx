@@ -17,7 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Calculator, Edit, Bed as BedIcon } from 'lucide-react';
+import { CalendarIcon, Calculator, Edit, Bed as BedIcon, BookText, FlaskConical } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -26,6 +26,8 @@ import { useToast } from '@/hooks/use-toast';
 import { updatePatientDetails, dischargePatient } from '@/lib/actions';
 import { ScoreCalculatorDialog } from './score-calculator-dialog';
 import { Option } from '@/components/ui/multi-select';
+import { HistoryDialog } from './history-dialog';
+import { LabsDialog } from './labs-dialog';
 
 const oxygenationOptions: Option[] = [
     { label: 'Room Air', value: 'Room Air' },
@@ -60,6 +62,8 @@ const getInitialPatientState = (patient?: Patient): Patient => {
         icuFellow: '',
         plan: '',
         intubationDate: undefined,
+        history: '',
+        labs: {},
     };
 
     if (!initialState.oxygenationType || !Array.isArray(initialState.oxygenationType)) {
@@ -92,6 +96,8 @@ export function PatientDetailsDialog({
   const [isEditing, setIsEditing] = useState(isNewPatient || accessLevel === 'view');
   const [isAdmissionDateOpen, setIsAdmissionDateOpen] = useState(false);
   const [isIntubationDateOpen, setIsIntubationDateOpen] = useState(false);
+  const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
+  const [isLabsDialogOpen, setIsLabsDialogOpen] = useState(false);
 
   useEffect(() => {
     if (accessLevel === 'view') {
@@ -251,10 +257,6 @@ export function PatientDetailsDialog({
   const handleDischarge = async () => {
     const result = await dischargePatient(icu.id, bed.id);
     if (result.success) {
-        toast({
-            title: 'Patient Discharged',
-            description: `${patient.name} has been discharged from bed ${bed.name}.`,
-        });
         onOpenChange(false);
     } else {
         toast({
@@ -265,6 +267,10 @@ export function PatientDetailsDialog({
     }
   };
 
+  const handlePatientUpdate = (updatedPatient: Patient) => {
+    setPatient(updatedPatient);
+  }
+
   const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
   const isVentilatorSelected = oxygenationTypeValue.includes('Ventilator');
   const isTracheostomySelected = oxygenationTypeValue.includes('Tracheostomy');
@@ -274,11 +280,11 @@ export function PatientDetailsDialog({
   
   return (
     <>
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={onOpenChange} >
         <DialogContent 
             className="max-w-xl max-h-[90vh] overflow-y-auto"
             onPointerDownOutside={(e) => {
-                if (isEditing) {
+                if (isEditing && !isNewPatient) {
                     e.preventDefault();
                 }
             }}
@@ -501,6 +507,16 @@ export function PatientDetailsDialog({
                         </>
                     ) : (
                         <>
+                            <div className="mr-auto flex gap-2">
+                                <Button type="button" onClick={() => setIsHistoryDialogOpen(true)}>
+                                    <BookText className="mr-2 h-4 w-4" />
+                                    History
+                                </Button>
+                                <Button type="button" onClick={() => setIsLabsDialogOpen(true)}>
+                                    <FlaskConical className="mr-2 h-4 w-4" />
+                                    Labs
+                                </Button>
+                            </div>
                             {accessLevel === 'edit' && (
                                 <Button type="button" onClick={() => setIsEditing(true)}>
                                     <Edit className="mr-2 h-4 w-4" />
@@ -523,8 +539,28 @@ export function PatientDetailsDialog({
                 onScoreCalculated={handleScoreCalculated}
             />
         )}
+        {isHistoryDialogOpen && (
+             <HistoryDialog 
+                open={isHistoryDialogOpen}
+                onOpenChange={setIsHistoryDialogOpen}
+                patient={patient}
+                onPatientUpdate={handlePatientUpdate}
+                icuId={icu.id}
+                bedId={bed.id}
+                accessLevel={accessLevel}
+             />
+        )}
+        {isLabsDialogOpen && (
+            <LabsDialog
+                open={isLabsDialogOpen}
+                onOpenChange={setIsLabsDialogOpen}
+                patient={patient}
+                onPatientUpdate={handlePatientUpdate}
+                icuId={icu.id}
+                bedId={bed.id}
+                accessLevel={accessLevel}
+            />
+        )}
     </>
   );
 }
-
-    

@@ -20,6 +20,27 @@ export interface Patient {
     icuFellow?: string;
     plan?: string;
     intubationDate?: string;
+    history?: string;
+    labs?: {
+        ph?: number | string;
+        pco2?: number | string;
+        hco3?: number | string;
+        po2?: number | string;
+        be?: number | string;
+        lactate?: number | string;
+        hgb?: number | string;
+        wbc?: number | string;
+        platelets?: number | string;
+        na?: number | string;
+        k?: number | string;
+        cl?: number | string;
+        bun?: number | string;
+        cr?: number | string;
+        glucose?: number | string;
+        ca?: number | string;
+        mg?: number | string;
+        po4?: number | string;
+    }
 }
 
 export interface Bed {
@@ -51,5 +72,3 @@ export interface ManagePasswordState {
     success?: string | null;
     error?: string | null;
 }
-
-    
