@@ -150,17 +150,40 @@
         {
           "id": "h4",
           "name": "sss",
-          "beds": []
+          "beds": [
+            {
+              "id": "b8",
+              "name": "1",
+              "status": null
+            }
+          ]
         },
         {
           "id": "h5",
           "name": "A",
-          "beds": []
+          "beds": [
+            {
+              "id": "b9",
+              "name": "1",
+              "status": null
+            }
+          ]
         },
         {
           "id": "h6",
           "name": "B",
-          "beds": []
+          "beds": [
+            {
+              "id": "b10",
+              "name": "1",
+              "status": null
+            },
+            {
+              "id": "b11",
+              "name": "2",
+              "status": null
+            }
+          ]
         }
       ]
     }
@@ -168,5 +191,5 @@
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 7,
-  "nextBedId": 8
+  "nextBedId": 12
 }

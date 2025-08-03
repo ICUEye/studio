@@ -163,7 +163,16 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, token }: 
     setLoading(true);
     const result = await manageHallsAndBeds(icuId, action, payload);
     if (result.success) {
-      await fetchICU();
+      // Don't refetch here to avoid dialog refresh
+      if (['add-hall', 'delete-hall', 'add-bed', 'delete-bed', 'rename-hall'].includes(action)) {
+         // Instead, we manually update the local state for immediate feedback
+         const { icu: fetchedIcu, error } = await getICUById(icuId, token);
+         if (!error && fetchedIcu) {
+           setIcu(fetchedIcu);
+         }
+      } else {
+        await fetchICU();
+      }
       setLoading(false);
       return true;
     } else {
@@ -394,5 +403,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, token }: 
       </Dialog>
   );
 }
+
+    
 
     
