@@ -3,13 +3,8 @@
 
 import { Eye } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 
 export default function Header() {
-  const pathname = usePathname();
-  // Show manage button on the main ICUs page or on a specific ICU page
-  const isIcuRelatedPage = /^\/icus(\/.*)?$/.test(pathname) || pathname === '/';
-
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40 print:hidden">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8 py-2">

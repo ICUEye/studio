@@ -15,9 +15,9 @@ const initialData = {
     { 
       id: '1', 
       name: 'General ICU', 
-      peekPassword: 'peek', 
-      editPassword: 'edit',
-      supervisorPassword: 'supervisor1',
+      peekPassword: 'P', 
+      editPassword: 'E',
+      supervisorPassword: 'S',
       halls: [
           { 
               id: 'h1', 
@@ -65,10 +65,17 @@ const initialData = {
 
 async function readData() {
     try {
+        await fs.access(dbPath);
         const data = await fs.readFile(dbPath, 'utf-8');
         return JSON.parse(data);
     } catch (error) {
         // If the file doesn't exist, create it with initial data
+        const dir = path.dirname(dbPath);
+        try {
+            await fs.mkdir(dir, { recursive: true });
+        } catch (e) {
+            // Ignore error if directory already exists
+        }
         await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2));
         return initialData;
     }
@@ -235,7 +242,8 @@ export async function deleteICU(id: string) {
   data.icus.splice(icuIndex, 1);
   await writeData(data);
   revalidatePath('/icus', 'layout');
-  revalidatePath(`/icus/${id}`, 'page');
+  // Do not revalidate the page that was just deleted.
+  // revalidatePath(`/icus/${id}`, 'page'); 
   return { success: true };
 }
 

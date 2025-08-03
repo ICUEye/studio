@@ -1,4 +1,6 @@
 
+import { ManageICUsButton } from '@/components/manage-icus-button';
+
 export default function ICULayout({
     children,
 }: {

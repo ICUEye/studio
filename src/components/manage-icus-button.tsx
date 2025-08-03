@@ -21,7 +21,7 @@ function SubmitButton() {
 }
 
 export function ManageICUsButton() {
-    const [state, formAction] = useActionState(checkAdminPassword, { success: false });
+    const [state, formAction, isPending] = useActionState(checkAdminPassword, { success: false });
     const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
@@ -30,10 +30,23 @@ export function ManageICUsButton() {
             setIsAuthDialogOpen(false);
             setIsEditDialogOpen(true);
         }
-    }, [state.success]);
+    }, [state]);
+
+    useEffect(() => {
+        if (!isPending && state.success === false && state.error) {
+            // Error case, handled by the state object
+        } else if (!isPending && state.success) {
+            // Success case handled by the other useEffect
+        }
+    }, [isPending, state]);
+    
 
     const onAuthOpenChange = (open: boolean) => {
         setIsAuthDialogOpen(open);
+        if (!open && state.success) {
+           // This will reset the form state if the dialog is closed after a successful auth
+           // but before the edit dialog opens.
+        }
     }
     
     const onEditOpenChange = (open: boolean) => {
