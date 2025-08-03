@@ -127,7 +127,7 @@ export function PatientDetailsDialog({
     } else {
         setIsEditing(isNewPatient);
     }
-  }, [bed, isNewPatient, accessLevel]);
+  }, [bed, isNewPatient, accessLevel, open]);
 
   if (!patient) return null;
 
@@ -254,6 +254,7 @@ export function PatientDetailsDialog({
     } else {
         handleChange('apacheScore', score);
     }
+    setCalculatorType(null);
   }
 
   const handleDischarge = async () => {
@@ -286,7 +287,7 @@ export function PatientDetailsDialog({
     <>
         <Dialog open={open} onOpenChange={onOpenChange} >
         <DialogContent 
-            className="max-w-xl max-h-[90vh] overflow-y-auto"
+            className="max-w-3xl max-h-[90vh] overflow-y-auto"
             onPointerDownOutside={(e) => {
                 if (isEditing && !isNewPatient) {
                     e.preventDefault();
