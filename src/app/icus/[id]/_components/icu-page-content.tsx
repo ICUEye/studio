@@ -171,9 +171,8 @@ function SearchDialog({ searchTerm, onSearchTermChange }: { searchTerm: string, 
     )
 }
 
-function EditHallsAndBeds({ icuId, onManagementClose }: { icuId: string, onManagementClose: () => void }) {
+function EditHallsAndBeds({ icuId, onAuthenticated }: { icuId: string, onAuthenticated: () => void }) {
     const [isAuthOpen, setIsAuthOpen] = useState(false);
-    const [isManagementOpen, setIsManagementOpen] = useState(false);
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -185,7 +184,8 @@ function EditHallsAndBeds({ icuId, onManagementClose }: { icuId: string, onManag
         const result = await authenticateSupervisor(icuId, password);
         if (result.success) {
             setIsAuthOpen(false);
-            setIsManagementOpen(true);
+            setPassword('');
+            onAuthenticated();
         } else {
             setError(result.error || 'Invalid password');
         }
@@ -193,55 +193,46 @@ function EditHallsAndBeds({ icuId, onManagementClose }: { icuId: string, onManag
     };
     
     return (
-        <>
-            <Dialog open={isAuthOpen} onOpenChange={setIsAuthOpen}>
-                <DialogTrigger asChild>
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button variant="outline" size="icon" className="h-8 w-8">
-                                    <Wrench className="h-4 w-4" />
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>Edit Halls &amp; Beds</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Supervisor Authentication</DialogTitle>
-                    </DialogHeader>
-                    <form onSubmit={handleAuth}>
-                        <div className="py-4 space-y-2">
-                            <Label htmlFor="supervisor-password-edit">Supervisor Password</Label>
-                            <Input
-                                id="supervisor-password-edit"
-                                type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                autoFocus
-                            />
-                            {error && <p className="text-sm text-destructive">{error}</p>}
-                        </div>
-                        <DialogFooter>
-                            <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-                            <Button type="submit" disabled={isSubmitting || !password}>
-                                {isSubmitting ? 'Authenticating...' : 'Authenticate'}
+        <Dialog open={isAuthOpen} onOpenChange={setIsAuthOpen}>
+            <DialogTrigger asChild>
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="icon" className="h-8 w-8">
+                                <Wrench className="h-4 w-4" />
                             </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-
-            <HallsBedsManagementDialog
-                icuId={icuId}
-                open={isManagementOpen}
-                onOpenChange={setIsManagementOpen}
-                onManagementClose={onManagementClose}
-            />
-        </>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Edit Halls &amp; Beds</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Supervisor Authentication</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleAuth}>
+                    <div className="py-4 space-y-2">
+                        <Label htmlFor="supervisor-password-edit">Supervisor Password</Label>
+                        <Input
+                            id="supervisor-password-edit"
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            autoFocus
+                        />
+                        {error && <p className="text-sm text-destructive">{error}</p>}
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
+                        <Button type="submit" disabled={isSubmitting || !password}>
+                            {isSubmitting ? 'Authenticating...' : 'Authenticate'}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
 
@@ -257,6 +248,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   const [showHighSofaOnly, setShowHighSofaOnly] = useState(false);
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isManagementOpen, setIsManagementOpen] = useState(false);
 
   const fetchICU = useCallback(async () => {
     if (!icu?.id) return;
@@ -569,7 +561,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
           <HelpDialog />
        </div>
        {accessLevel === 'edit' && icu.id && (
-          <EditHallsAndBeds icuId={icu.id} onManagementClose={fetchICU} />
+          <EditHallsAndBeds 
+              icuId={icu.id} 
+              onAuthenticated={() => setIsManagementOpen(true)}
+          />
       )}
       <TooltipProvider>
           <Tooltip>
@@ -883,6 +878,19 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                 onOpenChange={handleDialogChange}
             />
         )}
+         {isManagementOpen && icu && (
+             <HallsBedsManagementDialog
+                icuId={icu.id}
+                open={isManagementOpen}
+                onOpenChange={setIsManagementOpen}
+                onManagementClose={() => {
+                    setIsManagementOpen(false);
+                    fetchICU();
+                }}
+            />
+         )}
     </div>
   );
 }
+
+    
