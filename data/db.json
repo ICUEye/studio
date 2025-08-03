@@ -430,12 +430,17 @@
             },
             {
               "id": "b48",
-              "name": "6",
+              "name": "D6",
               "status": null
             },
             {
               "id": "b51",
               "name": "D7",
+              "status": null
+            },
+            {
+              "id": "b52",
+              "name": "8",
               "status": null
             }
           ]
@@ -446,5 +451,5 @@
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 10,
-  "nextBedId": 52
+  "nextBedId": 53
 }
