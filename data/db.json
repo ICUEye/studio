@@ -156,12 +156,17 @@
           "id": "h5",
           "name": "A",
           "beds": []
+        },
+        {
+          "id": "h6",
+          "name": "B",
+          "beds": []
         }
       ]
     }
   ],
   "adminPassword": "Saja",
   "nextId": 5,
-  "nextHallId": 6,
+  "nextHallId": 7,
   "nextBedId": 8
 }

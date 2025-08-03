@@ -198,6 +198,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
         setIcu(null);
       } else if(fetchedIcu) {
         setIcu(fetchedIcu);
+        setHallFilter(fetchedIcu.halls?.map(h => h.id) || []);
       }
     } catch (e) {
       console.error("Failed to refetch ICU data", e);
@@ -788,6 +789,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
         {icu && accessLevel === 'edit' && (
             <HallsBedsManagementDialog 
                 icuId={icu.id} 
+                token={token}
                 open={isManagementDialogOpen} 
                 onOpenChange={async (open) => {
                     setIsManagementDialogOpen(open);
@@ -800,3 +802,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     </div>
   );
 }
+
+    

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback, useRef, ReactNode } from 'react';
@@ -127,7 +126,7 @@ function RenameHallDialog({ hall, onRenameHall, children }: { hall: Hall, onRena
 }
 
 
-export function HallsBedsManagementDialog({ icuId, open, onOpenChange }: { icuId: string, open: boolean, onOpenChange: (open: boolean) => void }) {
+export function HallsBedsManagementDialog({ icuId, open, onOpenChange, token }: { icuId: string, open: boolean, onOpenChange: (open: boolean) => void, token: string }) {
   const [icu, setIcu] = useState<ICU | null>(null);
   const [loading, setLoading] = useState(true);
   const [editingBedId, setEditingBedId] = useState<string | null>(null);
@@ -138,14 +137,19 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange }: { icuId
   const fetchICU = useCallback(async () => {
     setLoading(true);
     try {
-      const fetchedIcu = await getICUById(icuId);
-      setIcu(fetchedIcu || null);
+      const { icu: fetchedIcu, error } = await getICUById(icuId, token);
+      if (error) {
+          toast({ title: 'Error', description: error, variant: 'destructive' });
+          setIcu(null);
+      } else {
+        setIcu(fetchedIcu || null);
+      }
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
     } finally {
         setLoading(false);
     }
-  }, [icuId, toast]);
+  }, [icuId, token, toast]);
 
   useEffect(() => {
     if (open) {
@@ -390,3 +394,5 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange }: { icuId
       </Dialog>
   );
 }
+
+    
