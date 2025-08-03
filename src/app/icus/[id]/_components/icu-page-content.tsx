@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
 import { HelpDialog } from '@/app/icus/[id]/_components/help-dialog';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogClose, DialogContent as SearchDialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle as SearchDialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -123,9 +123,9 @@ function SearchDialog({ searchTerm, onSearchTermChange }: { searchTerm: string, 
                     </TooltipContent>
                 </Tooltip>
             </TooltipProvider>
-            <SearchDialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <SearchDialogTitle>Search Patient</SearchDialogTitle>
+                    <DialogTitle>Search Patient</DialogTitle>
                     <DialogDescription>
                         Enter a patient name or ID to search.
                     </DialogDescription>
@@ -166,72 +166,9 @@ function SearchDialog({ searchTerm, onSearchTermChange }: { searchTerm: string, 
                         <Button type="submit">Search</Button>
                     </DialogFooter>
                 </form>
-            </SearchDialogContent>
-        </Dialog>
-    )
-}
-
-function SupervisorAuthDialog({ onAuthenticated, children }: { onAuthenticated: () => void, children: React.ReactNode }) {
-    const [isOpen, setIsOpen] = useState(false);
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const { toast } = useToast();
-    // This is a placeholder for the actual supervisor password check.
-    // In a real application, this would involve an API call.
-    const checkPassword = async () => {
-        const data = await fetch('/api/placeholder-auth', { method: 'POST', body: JSON.stringify({ password }) });
-        return data.json();
-    }
-    
-    const handleAuth = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setError('');
-        setIsSubmitting(true);
-        
-        // This is a simplified example. In a real app, you would get the icuId
-        // and check the specific supervisor password for that ICU via a server action.
-        if (password === 'S') { // Placeholder for real authentication
-            onAuthenticated();
-            setIsOpen(false);
-            toast({ title: 'Success', description: 'Authenticated successfully.' });
-        } else {
-            setError('Invalid supervisor password');
-            toast({ title: 'Error', description: 'Invalid supervisor password.', variant: 'destructive' });
-        }
-        
-        setIsSubmitting(false);
-    };
-
-    return (
-        <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if(!open) { setPassword(''); setError('')} }}>
-            <DialogTrigger asChild>{children}</DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Supervisor Authentication</DialogTitle>
-                </DialogHeader>
-                <form onSubmit={handleAuth}>
-                    <div className="py-4 space-y-2">
-                        <Label htmlFor="supervisor-password">Supervisor Password</Label>
-                        <Input
-                            id="supervisor-password"
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            autoFocus
-                        />
-                         {error && <p className="text-sm text-destructive">{error}</p>}
-                    </div>
-                    <DialogFooter>
-                        <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-                        <Button type="submit" disabled={isSubmitting || !password}>
-                            {isSubmitting ? 'Authenticating...' : 'Authenticate'}
-                        </Button>
-                    </DialogFooter>
-                </form>
             </DialogContent>
         </Dialog>
-    );
+    )
 }
 
 function EditHallsAndBeds({ icuId, onManagementClose }: { icuId: string, onManagementClose: () => void }) {
