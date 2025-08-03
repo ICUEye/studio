@@ -160,26 +160,25 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, token }: 
   const defaultActiveHalls = (icu?.halls && icu.halls.length > 0) ? icu.halls.map(hall => hall.id) : [];
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any): Promise<boolean> => {
-    setLoading(true);
+    const isHeavyOp = !['add-hall', 'delete-hall', 'rename-hall', 'add-bed', 'delete-bed', 'rename-bed'].includes(action);
+    if(isHeavyOp) setLoading(true);
+
     const result = await manageHallsAndBeds(icuId, action, payload);
+    
     if (result.success) {
-      // Don't refetch here to avoid dialog refresh
-      if (['add-hall', 'delete-hall', 'add-bed', 'delete-bed', 'rename-hall'].includes(action)) {
-         // Instead, we manually update the local state for immediate feedback
-         const { icu: fetchedIcu, error } = await getICUById(icuId, token);
-         if (!error && fetchedIcu) {
-           setIcu(fetchedIcu);
-         }
-      } else {
-        await fetchICU();
+      // For lightweight operations, just refetch in the background and update state
+      const { icu: fetchedIcu, error } = await getICUById(icuId, token);
+      if (!error && fetchedIcu) {
+        setIcu(fetchedIcu);
+      } else if (error) {
+        toast({ title: 'Error', description: `Action succeeded but failed to refetch: ${error}`, variant: 'destructive' });
       }
-      setLoading(false);
-      return true;
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      setLoading(false);
-      return false;
     }
+
+    if(isHeavyOp) setLoading(false);
+    return result.success;
   };
 
   const handleAddHall = async (name: string) => {
@@ -237,7 +236,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, token }: 
             <h3 className="font-semibold text-lg">Halls</h3>
             <AddHallDialog onAddHall={handleAddHall} />
 
-            <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full">
+            <Accordion type="multiple" defaultValue={defaultActiveHalls} className="w-full" key={icu?.halls?.map(h => h.id).join(',')}>
                 {icu?.halls?.map((hall, index) => (
                     <AccordionItem value={hall.id} key={hall.id}>
                         <AccordionTrigger className="text-lg font-semibold hover:no-underline flex-grow p-4">

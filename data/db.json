@@ -148,17 +148,6 @@
       "supervisorPassword": "S",
       "halls": [
         {
-          "id": "h4",
-          "name": "sss",
-          "beds": [
-            {
-              "id": "b8",
-              "name": "1",
-              "status": null
-            }
-          ]
-        },
-        {
           "id": "h5",
           "name": "A",
           "beds": [
@@ -182,14 +171,34 @@
               "id": "b11",
               "name": "2",
               "status": null
+            },
+            {
+              "id": "b12",
+              "name": "3",
+              "status": null
+            },
+            {
+              "id": "b13",
+              "name": "4",
+              "status": null
+            },
+            {
+              "id": "b14",
+              "name": "5",
+              "status": null
             }
           ]
+        },
+        {
+          "id": "h7",
+          "name": "ssasd",
+          "beds": []
         }
       ]
     }
   ],
   "adminPassword": "Saja",
   "nextId": 5,
-  "nextHallId": 7,
-  "nextBedId": 12
+  "nextHallId": 8,
+  "nextBedId": 15
 }
