@@ -212,7 +212,6 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any): Promise<boolean> => {
     
-    // Optimistic UI updates
     setIcu(prevIcu => {
         if (!prevIcu) return null;
         let newIcu = JSON.parse(JSON.stringify(prevIcu)); // Deep clone
@@ -230,7 +229,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
             case 'add-bed':
                 const hallForNewBed = newIcu.halls.find((h: Hall) => h.id === payload.hallId);
                 if (hallForNewBed) {
-                    const newBedName = `${hallForNewBed.beds.length + 1}`;
+                    const newBedName = `${hallForNewBed.name}-${hallForNewBed.beds.length + 1}`;
                     hallForNewBed.beds.push({ id: `temp-bed-${Date.now()}`, name: newBedName, status: null });
                 }
                 break;
@@ -275,10 +274,10 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
-      await fetchICU(false); // Silently refetch to get real IDs from server
+      await fetchICU(false); 
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      await fetchICU(true); // Refetch with loading to revert optimistic update on error
+      await fetchICU(false);
     }
 
     return result.success;
@@ -327,7 +326,6 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
         .then(result => {
             if (!result.success) {
                 toast({ title: 'Error', description: result.error, variant: 'destructive' });
-                // Revert optimistic update
                 setIcu(prevIcu => prevIcu ? { ...prevIcu, halls: originalHalls } : null);
             } else {
                fetchICU(false);
@@ -440,7 +438,7 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
                                             ) : (
                                                 <div className="flex items-center gap-2">
                                                     <p className="font-semibold">{bed.name || `Bed ${bed.id}`}</p>
-                                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
+                                                    <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
                                                         <Edit className="h-4 w-4" />
                                                     </Button>
                                                 </div>
@@ -541,5 +539,3 @@ export function HallsBedsManagementDialog({ icuId, children, onManagementClose }
     </>
   );
 }
-
-    

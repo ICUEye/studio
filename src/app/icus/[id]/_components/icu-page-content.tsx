@@ -277,20 +277,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     if (!icu) return null;
     return (
         <div className="flex items-center gap-2 flex-nowrap justify-end w-full overflow-x-auto">
-             <div className="flex items-center gap-2 flex-nowrap justify-end">
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button variant="outline" size="icon" onClick={() => setIsMinimized(!isMinimized)} className="h-9 w-9 px-2">
-                                {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
-            </div>
             <SearchDialog searchTerm={searchTerm} onSearchTermChange={setSearchTerm} />
             {icu && icu.halls && icu.halls.length > 1 && (
                 <div className="flex items-center gap-1 rounded-md border bg-muted p-0.5">
@@ -422,7 +408,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
         return true;
       });
 
-      if (bedsWithPatients.length > 0) {
+      if (bedsWithPatients.length > 0 || searchTerm.trim() === '') {
         return { ...hall, beds: bedsWithPatients };
       }
       return null;
@@ -471,6 +457,18 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
 
   const headerActions = (
     <>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="outline" size="icon" onClick={() => setIsMinimized(!isMinimized)} className="h-9 w-9 px-2">
+                        {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
+                </TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
         <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger asChild>
@@ -652,7 +650,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                             </AccordionTrigger>
                         </div>
                         <AccordionContent className="pt-4">
-                        <div className={cn("grid gap-2", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(260px,1fr))]")}>
+                        <div className={cn("grid gap-2", isMinimized ? "grid-cols-[repeat(auto-fill,minmax(120px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(250px,1fr))]")}>
                             {hall.beds.map((bed: Bed) => (
                             <Card 
                                 key={bed.id} 
