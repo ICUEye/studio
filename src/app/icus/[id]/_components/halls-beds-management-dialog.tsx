@@ -48,14 +48,16 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
   }, [open, fetchICU]);
 
   useEffect(() => {
-    if (scrollContainerRef.current) {
-        scrollContainerRef.current.scrollTop = scrollPositionRef.current;
+    const container = scrollContainerRef.current;
+    if (container) {
+        container.scrollTop = scrollPositionRef.current;
     }
   });
   
   const handleOptimisticUpdate = (updateFn: (currentIcu: ICU) => ICU) => {
-    if (scrollContainerRef.current) {
-        scrollPositionRef.current = scrollContainerRef.current.scrollTop;
+    const container = scrollContainerRef.current;
+    if (container) {
+        scrollPositionRef.current = container.scrollTop;
     }
     setIcu(prevIcu => prevIcu ? updateFn(JSON.parse(JSON.stringify(prevIcu))) : null);
   };
@@ -71,8 +73,9 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
       // We can refetch in the background to ensure consistency without a loading state.
       getICUById(icuId).then(({ icu: fetchedIcu }) => {
         if (fetchedIcu) {
-             if (scrollContainerRef.current) {
-                scrollPositionRef.current = scrollContainerRef.current.scrollTop;
+            const container = scrollContainerRef.current;
+             if (container) {
+                scrollPositionRef.current = container.scrollTop;
             }
             setIcu(fetchedIcu);
         }
@@ -159,8 +162,9 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
                // Silently refetch to get real IDs if necessary
                getICUById(icuId).then(({ icu: fetchedIcu }) => {
                  if (fetchedIcu) {
-                     if (scrollContainerRef.current) {
-                        scrollPositionRef.current = scrollContainerRef.current.scrollTop;
+                     const container = scrollContainerRef.current;
+                     if (container) {
+                        scrollPositionRef.current = container.scrollTop;
                     }
                     setIcu(fetchedIcu);
                  }
@@ -516,7 +520,7 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
     onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
     onDeleteBed: (event: React.MouseEvent, bedId: string) => void
 }) => {
-    const handleSaveRename = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const handleSaveRename = (e: React.MouseEvent<HTMLButtonElement> | React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         e.stopPropagation();
         onRenameBed(hallId, bed.id);
@@ -532,11 +536,11 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
          <div className="border p-2 rounded-lg flex flex-col justify-between gap-2 min-h-[120px]">
             <div className="flex justify-between items-start gap-2">
                 {editingBedId === bed.id ? (
-                    <div className="flex items-center gap-1 flex-grow">
+                    <form onSubmit={handleSaveRename} className="flex items-center gap-1 flex-grow">
                         <Input autoFocus value={editingBedName} onChange={e => setEditingBedName(e.target.value)} className="h-8"/>
-                        <Button size="icon" className="h-8 w-8" onClick={handleSaveRename}><Save className="h-4 w-4"/></Button>
-                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancelRename}><X className="h-4 w-4"/></Button>
-                    </div>
+                        <Button size="icon" className="h-8 w-8" type="submit"><Save className="h-4 w-4"/></Button>
+                        <Button size="icon" variant="ghost" className="h-8 w-8" type="button" onClick={handleCancelRename}><X className="h-4 w-4"/></Button>
+                    </form>
                 ) : (
                     <div className="flex items-center gap-1">
                         <p className="font-semibold text-sm">{bed.name || `Bed ${bed.id}`}</p>
@@ -586,5 +590,3 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
-
-    
