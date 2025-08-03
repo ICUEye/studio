@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -24,6 +23,7 @@ import { Dialog, DialogClose, DialogContent as SearchDialogContent, DialogDescri
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
+import Header from '@/components/header';
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
     const [needsUpdate, setNeedsUpdate] = useState(false);
@@ -257,18 +257,135 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     }
   };
   
+  const renderHeaderActions = () => {
+    if (!icu) return null;
+    return (
+        <div className="flex items-center gap-2 flex-nowrap justify-end w-full overflow-x-auto">
+             <div className="flex items-center gap-2 flex-nowrap justify-end">
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="outline" size="icon" onClick={() => setIsMinimized(!isMinimized)} className="h-9 w-9 px-2">
+                                {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
+                                <Link href={`/print/${icu.id}`} target="_blank">
+                                    <FileText className="h-4 w-4" />
+                                </Link>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Summary</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+                <div className="h-9 w-9">
+                    <IconMeaningDialog />
+                </div>
+                <div className="h-9 w-9">
+                    <HelpDialog />
+                </div>
+                 {accessLevel === 'edit' && icu.id && (
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button variant="outline" size="icon" className="h-9 w-9 px-2" onClick={() => setIsManagementDialogOpen(true)}>
+                                    <Wrench className="h-4 w-4" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Edit Halls &amp; Beds</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                )}
+            </div>
+            <SearchDialog searchTerm={searchTerm} onSearchTermChange={setSearchTerm} />
+            {icu && icu.halls && icu.halls.length > 1 && (
+                <div className="flex items-center gap-1 rounded-md border bg-muted p-0.5">
+                    {hallOptions.map(hall => (
+                        <Button
+                        key={hall.value}
+                        variant={hallFilter.includes(hall.value) ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => handleHallFilterToggle(hall.value)}
+                        className={cn("h-9 px-3", hallFilter.includes(hall.value) && "bg-primary text-primary-foreground hover:bg-primary/90")}
+                        >
+                        {hall.label}
+                        </Button>
+                    ))}
+                </div>
+            )}
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button variant="outline" size="icon" onClick={() => setShowCriticalOnly(!showCriticalOnly)} data-active={showCriticalOnly} className="h-9 w-9 px-2 data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                            <AlertTriangle className="h-4 w-4" />
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{showCriticalOnly ? 'Show All Patients' : 'Show Critical Only'}</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button variant="outline" size="sm" onClick={() => setShowHighSofaOnly(!showHighSofaOnly)} data-active={showHighSofaOnly} className="h-9 data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                            SOFA &gt; 9
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{showHighSofaOnly ? 'Show All SOFA Scores' : 'Show SOFA > 9 Only'}</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+             <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button variant="outline" size="sm" onClick={() => setShowHighApacheOnly(!showHighApacheOnly)} data-active={showHighApacheOnly} className="h-9 data-[active=true]:border-destructive data-[active=true]:text-destructive">
+                            APACHE &gt; 24
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{showHighApacheOnly ? 'Show All APACHE Scores' : 'Show APACHE > 24 Only'}</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+        </div>
+    );
+};
+  
   if (loading || !icu) {
       return (
-          <div className="p-4 space-y-4">
-              <Skeleton className="h-12 w-1/4" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <Skeleton className="h-24 w-full" />
-                  <Skeleton className="h-24 w-full" />
-                  <Skeleton className="h-24 w-full" />
-                  <Skeleton className="h-24 w-full" />
-              </div>
-              <Skeleton className="h-64 w-full" />
-          </div>
+        <div className="flex flex-col h-full">
+            <Header icuName={initialIcu.name}>
+                 <div className="flex items-center gap-2 animate-pulse">
+                    <Skeleton className="h-9 w-9" />
+                    <Skeleton className="h-9 w-24" />
+                    <Skeleton className="h-9 w-24" />
+                    <Skeleton className="h-9 w-32" />
+                 </div>
+            </Header>
+            <div className="p-4 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <Skeleton className="h-24 w-full" />
+                    <Skeleton className="h-24 w-full" />
+                    <Skeleton className="h-24 w-full" />
+                    <Skeleton className="h-24 w-full" />
+                </div>
+                <Skeleton className="h-64 w-full" />
+            </div>
+        </div>
       )
   }
 
@@ -372,113 +489,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
 
   return (
     <div className="flex flex-col h-full">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 border-b bg-card">
-            <h2 className="text-2xl font-bold tracking-tight sm:hidden">{icu.name}</h2>
-             <div className="flex flex-col gap-2 items-end w-full">
-                <div className="flex items-center gap-2 flex-nowrap justify-end ml-auto">
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button variant="outline" size="icon" onClick={() => setIsMinimized(!isMinimized)} className="h-9 w-9 px-2">
-                                    {isMinimized ? <Expand className="h-4 w-4" /> : <Shrink className="h-4 w-4" />}
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{isMinimized ? 'Detailed View' : 'Compact View'}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button asChild variant="outline" size="icon" className="h-9 w-9 px-2">
-                                    <Link href={`/print/${icu.id}`} target="_blank">
-                                        <FileText className="h-4 w-4" />
-                                    </Link>
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>Summary</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                    <div className="h-9 w-9">
-                        <IconMeaningDialog />
-                    </div>
-                    <div className="h-9 w-9">
-                        <HelpDialog />
-                    </div>
-                     {accessLevel === 'edit' && icu.id && (
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button variant="outline" size="icon" className="h-9 w-9 px-2" onClick={() => setIsManagementDialogOpen(true)}>
-                                        <Wrench className="h-4 w-4" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Edit Halls &amp; Beds</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    )}
-                </div>
-                <div className="flex items-center gap-2 flex-nowrap justify-end w-full overflow-x-auto">
-                    <SearchDialog searchTerm={searchTerm} onSearchTermChange={setSearchTerm} />
-                    {icu && icu.halls && icu.halls.length > 1 && (
-                        <div className="flex items-center gap-1 rounded-md border bg-muted p-0.5">
-                            {hallOptions.map(hall => (
-                                <Button
-                                key={hall.value}
-                                variant={hallFilter.includes(hall.value) ? 'default' : 'ghost'}
-                                size="sm"
-                                onClick={() => handleHallFilterToggle(hall.value)}
-                                className={cn("h-9 px-3", hallFilter.includes(hall.value) && "bg-primary text-primary-foreground hover:bg-primary/90")}
-                                >
-                                {hall.label}
-                                </Button>
-                            ))}
-                        </div>
-                    )}
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button variant="outline" size="icon" onClick={() => setShowCriticalOnly(!showCriticalOnly)} data-active={showCriticalOnly} className="h-9 w-9 px-2 data-[active=true]:border-destructive data-[active=true]:text-destructive">
-                                    <AlertTriangle className="h-4 w-4" />
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{showCriticalOnly ? 'Show All Patients' : 'Show Critical Only'}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button variant="outline" size="sm" onClick={() => setShowHighSofaOnly(!showHighSofaOnly)} data-active={showHighSofaOnly} className="h-9 data-[active=true]:border-destructive data-[active=true]:text-destructive">
-                                    SOFA &gt; 9
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{showHighSofaOnly ? 'Show All SOFA Scores' : 'Show SOFA > 9 Only'}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                     <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button variant="outline" size="sm" onClick={() => setShowHighApacheOnly(!showHighApacheOnly)} data-active={showHighApacheOnly} className="h-9 data-[active=true]:border-destructive data-[active=true]:text-destructive">
-                                    APACHE &gt; 24
-                                </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{showHighApacheOnly ? 'Show All APACHE Scores' : 'Show APACHE > 24 Only'}</p>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                </div>
-            </div>
-        </div>
+        <Header icuName={icu.name}>
+            {renderHeaderActions()}
+        </Header>
         
         <div className="flex-grow p-4 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-1">
@@ -777,10 +790,10 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                 icuId={icu.id} 
                 open={isManagementDialogOpen} 
                 onOpenChange={async (open) => {
+                    setIsManagementDialogOpen(open);
                     if (!open) {
                         await fetchICU();
                     }
-                    setIsManagementDialogOpen(open);
                 }} 
             />
         )}

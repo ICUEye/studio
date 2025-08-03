@@ -20,10 +20,7 @@ export default async function ICUPage({ params, searchParams }: { params: { id: 
 
   return (
     <div className="flex flex-col h-full">
-        <Header icuName={icu.name} />
-        <div className="flex-grow">
-          <ICUPageContent initialIcu={icu} initialAccessLevel={accessLevel} token={token} />
-        </div>
+        <ICUPageContent initialIcu={icu} initialAccessLevel={accessLevel} token={token} />
     </div>
   );
 }
