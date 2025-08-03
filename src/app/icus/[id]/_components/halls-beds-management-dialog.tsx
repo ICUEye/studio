@@ -21,11 +21,9 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
   const [editingBedName, setEditingBedName] = useState('');
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
-  const [initialDataLoading, setInitialDataLoading] = useState(true);
   
   const fetchICU = useCallback(async (showToast = false) => {
     try {
-      setInitialDataLoading(true);
       const { icu: fetchedIcu, error } = await getICUById(icuId);
       if (error) {
           toast({ title: 'Error', description: error, variant: 'destructive' });
@@ -38,8 +36,6 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
       }
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
-    } finally {
-        setInitialDataLoading(false);
     }
   }, [icuId, toast]);
 
@@ -54,13 +50,21 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
   };
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
+    const originalIcu = icu;
+    
+    // Optimistic UI updates are handled before calling this function
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
-      fetchICU();
+      // Data is already updated optimistically.
+      // We can refetch in the background to ensure consistency without a loading state.
+      getICUById(icuId).then(({ icu: fetchedIcu }) => {
+        if (fetchedIcu) setIcu(fetchedIcu);
+      });
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      fetchICU();
+      // Revert on error
+      if (originalIcu) setIcu(originalIcu);
     }
 
     return result;
@@ -133,7 +137,10 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
                 toast({ title: 'Error', description: result.error, variant: 'destructive' });
                 setIcu(prevIcu => prevIcu ? { ...prevIcu, halls: originalHalls } : null);
             } else {
-               fetchICU();
+               // Silently refetch to get real IDs if necessary
+               getICUById(icuId).then(({ icu: fetchedIcu }) => {
+                 if (fetchedIcu) setIcu(fetchedIcu);
+               });
             }
         });
   };
@@ -155,8 +162,8 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
   }
   
   const ManagementContent = () => {
-    if (initialDataLoading || !icu) {
-        return <div className="flex justify-center items-center h-64"><p>Loading...</p></div>;
+    if (!icu) {
+        return <div className="flex justify-center items-center h-64"><p>Loading ICU data...</p></div>;
     }
 
     const maxBeds = icu.halls ? Math.max(...icu.halls.map(h => h.beds.length), 0) : 0;
@@ -257,7 +264,8 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
                                                         </AlertDialogHeader>
                                                         <AlertDialogFooter>
                                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                        <AlertDialogAction onClick={() => {
+                                                        <AlertDialogAction onClick={(e) => {
+                                                            e.preventDefault();
                                                             handleOptimisticUpdate(currentIcu => {
                                                               currentIcu.halls = currentIcu.halls?.filter(h => h.id !== hall.id);
                                                               return currentIcu;
@@ -283,7 +291,8 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
                                                 setEditingBedName={setEditingBedName}
                                                 onRenameBed={handleRenameBed}
                                                 onUpdateBedStatus={handleUpdateBedStatus}
-                                                onDeleteBed={(bedId) => {
+                                                onDeleteBed={(e, bedId) => {
+                                                    e.preventDefault();
                                                     handleOptimisticUpdate(currentIcu => {
                                                       const hallToUpdate = currentIcu.halls?.find(h => h.id === hall.id);
                                                       if (hallToUpdate) {
@@ -295,7 +304,8 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
                                                 }}
                                             />
                                         ) : i === hall.beds.length ? (
-                                             <Button variant="outline" className="w-full h-full min-h-[100px]" onClick={() => {
+                                             <Button variant="outline" className="w-full h-full min-h-[100px]" onClick={(e) => {
+                                                e.preventDefault();
                                                 const tempBedId = `temp-bed-${Date.now()}`;
                                                 handleOptimisticUpdate(currentIcu => {
                                                     const hallToUpdate = currentIcu.halls?.find(h => h.id === hall.id);
@@ -471,14 +481,16 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
     setEditingBedName: (name: string) => void,
     onRenameBed: (hallId: string, bedId: string) => void,
     onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
-    onDeleteBed: (bedId: string) => void
+    onDeleteBed: (event: React.MouseEvent, bedId: string) => void
 }) => {
     const handleSaveRename = (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
         e.stopPropagation();
         onRenameBed(hallId, bed.id);
     };
 
     const handleCancelRename = (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
         e.stopPropagation();
         setEditingBedId(null);
     };
@@ -495,14 +507,14 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
                 ) : (
                     <div className="flex items-center gap-1">
                         <p className="font-semibold text-sm">{bed.name || `Bed ${bed.id}`}</p>
-                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
+                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
                             <Edit className="h-4 w-4" />
                         </Button>
                     </div>
                 )}
                 <AlertDialog>
                     <AlertDialogTrigger asChild>
-                        <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive">
+                        <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive" onClick={(e) => e.stopPropagation()}>
                             <Trash2 className="h-4 w-4" />
                         </Button>
                     </AlertDialogTrigger>
@@ -514,8 +526,8 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => onDeleteBed(bed.id)}>
+                            <AlertDialogCancel onClick={(e) => e.stopPropagation()}>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={(e) => onDeleteBed(e, bed.id)}>
                                 Delete
                             </AlertDialogAction>
                         </AlertDialogFooter>

@@ -98,9 +98,9 @@
     {
       "id": "2",
       "name": "Cardiac ICU",
-      "peekPassword": "peek",
-      "editPassword": "edit",
-      "supervisorPassword": "supervisor2",
+      "peekPassword": "Pp",
+      "editPassword": "E",
+      "supervisorPassword": "S",
       "halls": [
         {
           "id": "h3",
@@ -135,10 +135,27 @@
     {
       "id": "3",
       "name": "Neurological ICU",
-      "peekPassword": "peek",
-      "editPassword": "edit",
-      "supervisorPassword": "supervisor3",
-      "halls": []
+      "peekPassword": "P",
+      "editPassword": "E",
+      "supervisorPassword": "S",
+      "halls": [
+        {
+          "id": "h9",
+          "name": "A",
+          "beds": [
+            {
+              "id": "b49",
+              "name": "1",
+              "status": null
+            },
+            {
+              "id": "b50",
+              "name": "2",
+              "status": null
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "4",
@@ -197,7 +214,31 @@
             {
               "id": "b22",
               "name": "A4",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "patient": {
+                "id": "1234567890",
+                "name": "محمد سعيد مصطفى عليان",
+                "age": 50,
+                "admissionDate": "2025-08-03T18:30:40.472Z",
+                "gender": "Male",
+                "criticalValues": "",
+                "sofaScore": 20,
+                "apacheScore": 30,
+                "isolationRequired": true,
+                "canBeTransferred": true,
+                "vasopressors": "Noradrenaline",
+                "oxygenationType": [
+                  "BiPAP"
+                ],
+                "diagnosis": "Sepsis",
+                "feeding": "",
+                "anticoagulant": "",
+                "icuFellow": "Obaidah ",
+                "plan": "",
+                "lastUpdated": "2025-08-03T18:32:17.844Z"
+              },
+              "isUnavailable": false
             },
             {
               "id": "b23",
@@ -369,12 +410,12 @@
             },
             {
               "id": "b17",
-              "name": "2",
+              "name": "D2",
               "status": null
             },
             {
               "id": "b20",
-              "name": "3",
+              "name": "D3",
               "status": null
             },
             {
@@ -386,6 +427,16 @@
               "id": "b47",
               "name": "5",
               "status": null
+            },
+            {
+              "id": "b48",
+              "name": "6",
+              "status": null
+            },
+            {
+              "id": "b51",
+              "name": "7",
+              "status": null
             }
           ]
         }
@@ -394,6 +445,6 @@
   ],
   "adminPassword": "Saja",
   "nextId": 5,
-  "nextHallId": 9,
-  "nextBedId": 48
+  "nextHallId": 10,
+  "nextBedId": 52
 }
