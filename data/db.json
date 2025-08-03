@@ -246,7 +246,7 @@
             {
               "id": "b32",
               "name": "A38",
-              "status": null
+              "status": "Isolation"
             }
           ]
         },
@@ -256,7 +256,7 @@
           "beds": [
             {
               "id": "b10",
-              "name": "1",
+              "name": "B1",
               "status": null,
               "isBooked": false,
               "isUnavailable": true
@@ -289,6 +289,71 @@
               "id": "b19",
               "name": "6",
               "status": null
+            },
+            {
+              "id": "b33",
+              "name": "7",
+              "status": null
+            },
+            {
+              "id": "b34",
+              "name": "8",
+              "status": null
+            },
+            {
+              "id": "b35",
+              "name": "9",
+              "status": null
+            },
+            {
+              "id": "b36",
+              "name": "10",
+              "status": null
+            },
+            {
+              "id": "b37",
+              "name": "11",
+              "status": null
+            },
+            {
+              "id": "b38",
+              "name": "12",
+              "status": null
+            },
+            {
+              "id": "b39",
+              "name": "13",
+              "status": null
+            },
+            {
+              "id": "b40",
+              "name": "14",
+              "status": null
+            },
+            {
+              "id": "b41",
+              "name": "15",
+              "status": null
+            },
+            {
+              "id": "b42",
+              "name": "16",
+              "status": null
+            },
+            {
+              "id": "b43",
+              "name": "17",
+              "status": null
+            },
+            {
+              "id": "b44",
+              "name": "18",
+              "status": null
+            },
+            {
+              "id": "b45",
+              "name": "19",
+              "status": null
             }
           ]
         },
@@ -319,5 +384,5 @@
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 9,
-  "nextBedId": 33
+  "nextBedId": 46
 }
