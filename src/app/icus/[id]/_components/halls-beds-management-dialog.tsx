@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef, ReactNode } from 'react';
@@ -38,7 +39,7 @@ function SupervisorAuthDialog({ icuId, onAuthenticated, children }: { icuId: str
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if(!open) { setPassword(''); setError('')} }}>
-            <DialogTrigger asChild onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsOpen(true); }}>{children}</DialogTrigger>
+            <DialogTrigger asChild>{children}</DialogTrigger>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Supervisor Authentication</DialogTitle>
@@ -240,7 +241,7 @@ export function HallsBedsManagementDialog({ icuId, onManagementClose, children }
                                             <TooltipProvider>
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
-                                                         <Button size="icon" variant="ghost" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); handleReorderHall(hall.id, 'up'); }} disabled={index === 0}>
+                                                         <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleReorderHall(hall.id, 'up')} disabled={index === 0}>
                                                             <ArrowUp className="h-4 w-4" />
                                                         </Button>
                                                     </TooltipTrigger>
@@ -248,7 +249,7 @@ export function HallsBedsManagementDialog({ icuId, onManagementClose, children }
                                                 </Tooltip>
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
-                                                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); handleReorderHall(hall.id, 'down'); }} disabled={index === (icu?.halls?.length ?? 0) - 1}>
+                                                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleReorderHall(hall.id, 'down')} disabled={index === (icu?.halls?.length ?? 0) - 1}>
                                                             <ArrowDown className="h-4 w-4" />
                                                         </Button>
                                                     </TooltipTrigger>
@@ -268,7 +269,7 @@ export function HallsBedsManagementDialog({ icuId, onManagementClose, children }
                                                     <AlertDialogTrigger asChild>
                                                         <Tooltip>
                                                             <TooltipTrigger asChild>
-                                                                <Button size="icon" variant="ghost" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); }}>
+                                                                <Button size="icon" variant="ghost" className="h-7 w-7">
                                                                     <BedIcon className="h-4 w-4" />
                                                                 </Button>
                                                             </TooltipTrigger>
@@ -294,7 +295,7 @@ export function HallsBedsManagementDialog({ icuId, onManagementClose, children }
                                                     <AlertDialogTrigger asChild>
                                                           <Tooltip>
                                                             <TooltipTrigger asChild>
-                                                                <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive" onClick={(e) => { e.stopPropagation(); }}>
+                                                                <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive">
                                                                     <Trash2 className="h-4 w-4" />
                                                                 </Button>
                                                              </TooltipTrigger>
@@ -348,8 +349,7 @@ export function HallsBedsManagementDialog({ icuId, onManagementClose, children }
                                                 }}
                                             />
                                         ) : i === hall.beds.length ? (
-                                             <Button variant="outline" className="w-full h-full min-h-[100px]" onClick={(e) => {
-                                                e.stopPropagation();
+                                             <Button variant="outline" className="w-full h-full min-h-[100px]" onClick={() => {
                                                 const tempBedId = `temp-bed-${Date.now()}`;
                                                 handleOptimisticUpdate(currentIcu => {
                                                     const hallToUpdate = currentIcu.halls?.find(h => h.id === hall.id);
@@ -431,7 +431,7 @@ const AddHallDialog = ({ onAddHall }: { onAddHall: (name: string) => Promise<any
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button onClick={(e) => { e.stopPropagation(); }}><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
+                <Button><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
@@ -492,7 +492,7 @@ const RenameHallDialog = ({ hall, onRenameHall, children }: { hall: Hall, onRena
 
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
-            <DialogTrigger asChild onClick={(e) => {e.stopPropagation()}}>{children}</DialogTrigger>
+            <DialogTrigger asChild>{children}</DialogTrigger>
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Rename Hall</DialogTitle>
@@ -547,7 +547,7 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
          <div className="border p-2 rounded-lg flex flex-col justify-between gap-2 min-h-[120px]">
             <div className="flex justify-between items-start gap-2">
                 {editingBedId === bed.id ? (
-                    <div className="flex items-center gap-1 flex-grow" onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center gap-1 flex-grow">
                         <Input autoFocus value={editingBedName} onChange={e => setEditingBedName(e.target.value)} className="h-8"/>
                         <Button size="icon" className="h-8 w-8" onClick={handleSaveRename}><Save className="h-4 w-4"/></Button>
                         <Button size="icon" variant="ghost" className="h-8 w-8" onClick={handleCancelRename}><X className="h-4 w-4"/></Button>
@@ -555,18 +555,18 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
                 ) : (
                     <div className="flex items-center gap-1">
                         <p className="font-semibold text-sm">{bed.name || `Bed ${bed.id}`}</p>
-                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
+                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => { setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
                             <Edit className="h-4 w-4" />
                         </Button>
                     </div>
                 )}
                 <AlertDialog>
                     <AlertDialogTrigger asChild>
-                        <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive" onClick={(e) => {e.stopPropagation()}}>
+                        <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive">
                             <Trash2 className="h-4 w-4" />
                         </Button>
                     </AlertDialogTrigger>
-                    <AlertDialogContent onClick={(e) => {e.stopPropagation()}}>
+                    <AlertDialogContent>
                         <AlertDialogHeader>
                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                             <AlertDialogDescription>
@@ -582,7 +582,7 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
                     </AlertDialogContent>
                 </AlertDialog>
             </div>
-            <div className="space-y-1" onClick={(e) => e.stopPropagation()}>
+            <div className="space-y-1">
                 <Label htmlFor={`status-${bed.id}`} className="text-xs">Status</Label>
                 <Select
                 value={bed.status || 'None'}
