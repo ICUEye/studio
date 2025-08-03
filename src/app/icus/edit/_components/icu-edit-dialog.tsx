@@ -8,9 +8,9 @@ import { AddICUForm } from './add-icu-form';
 import { ChangePasswordForm } from './change-password-form';
 import { ICUList } from './icu-list';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect, useState } from 'react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 function ICUMasterList() {
     const [icus, setIcus] = useState<ICU[]>([]);
@@ -39,40 +39,30 @@ function ICUMasterList() {
 export function ICUEditDialog({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
                 <DialogTitle className="text-3xl font-bold tracking-tight mb-2 font-headline">Manage ICUs</DialogTitle>
                 <DialogDescription>Add, update, or remove ICUs from the system.</DialogDescription>
             </DialogHeader>
-             <div className="space-y-12 py-4">
-                <Card className="shadow-lg">
-                    <CardHeader>
-                        <CardTitle className="font-headline text-2xl">Add New ICU</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <AddICUForm />
-                    </CardContent>
-                </Card>
-                
-                 <Card className="shadow-lg">
-                    <CardHeader>
-                        <CardTitle className="font-headline text-2xl">Existing ICUs</CardTitle>
-                    </CardHeader>
-                    <CardContent>
+             <div className="py-4">
+                 <Tabs defaultValue="existing" className="w-full">
+                    <TabsList className="grid w-full grid-cols-3">
+                        <TabsTrigger value="existing">Existing ICUs</TabsTrigger>
+                        <TabsTrigger value="add">Add New ICU</TabsTrigger>
+                        <TabsTrigger value="settings">System Settings</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="existing" className="mt-4">
                         <Suspense fallback={<div className="space-y-2"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>}>
                             <ICUMasterList />
                         </Suspense>
-                    </CardContent>
-                </Card>
-
-                <Card className="shadow-lg">
-                    <CardHeader>
-                        <CardTitle className="font-headline text-2xl">System Settings</CardTitle>
-                    </CardHeader>
-                    <CardContent>
+                    </TabsContent>
+                    <TabsContent value="add" className="mt-4">
+                         <AddICUForm />
+                    </TabsContent>
+                    <TabsContent value="settings" className="mt-4">
                         <ChangePasswordForm />
-                    </CardContent>
-                </Card>
+                    </TabsContent>
+                </Tabs>
             </div>
         </DialogContent>
     </Dialog>

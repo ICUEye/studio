@@ -25,7 +25,7 @@ const initialData = {
               beds: [
                   { id: 'b1', name: '1', patient: { id: '1234567890', name: 'John Doe', age: 65, admissionDate: '2024-07-20T10:00:00Z', lastUpdated: '2024-07-20T10:00:00Z', gender: 'Male', vasopressors: 'Norepinephrine', anticoagulant: '', isolationRequired: true, canBeTransferred: false, feeding: 'NG Tube', sofaScore: 12, apacheScore: 28, diagnosis: 'Pneumonia' }, status: 'Isolation' },
                   { id: 'b2', name: '2', patient: { id: '2345678901', name: 'Jane Smith', age: 48, admissionDate: '2024-07-10T15:30:00Z', lastUpdated: '2024-07-24T10:00:00Z', gender: 'Female', oxygenationType: ['Ventilator'], canBeTransferred: true, feeding: 'IV', sofaScore: 8, apacheScore: 22, diagnosis: 'Sepsis', intubationDate: '2024-07-11T00:00:00Z' }, status: 'CPR' },
-                  { id: 'b3', name: '3', status: null, isBooked: false, isUnavailable: true }
+                  { id: 'b3', name: '3', status: null, isBooked: false, isUnavailable: false }
               ] 
           },
           {
@@ -220,7 +220,7 @@ export async function updateICU(formData: FormData) {
   
   await writeData(data);
   revalidatePath('/icus', 'layout');
-  revalidatePath(`/icus/${id}`, 'page');
+  revalidatePath(`/icus/${id}`);
   return { success: true };
 }
 
@@ -255,7 +255,7 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
     bed.isUnavailable = false; // Or unavailable
 
     await writeData(data);
-    revalidatePath(`/icus/${icuId}`, 'page');
+    revalidatePath(`/icus/${icuId}`);
 
     return { success: true };
 }
@@ -283,14 +283,14 @@ export async function manageHallsAndBeds(
             }
             icu.halls.push(newHall);
             await writeData(data);
-            revalidatePath(`/icus/${icuId}`, 'page');
+            revalidatePath(`/icus/${icuId}`);
             return { success: true, hallId: newHall.id };
         }
 
         case 'delete-hall':
             icu.halls = icu.halls.filter((h: Hall) => h.id !== payload.hallId);
             await writeData(data);
-            revalidatePath(`/icus/${icuId}`, 'page');
+            revalidatePath(`/icus/${icuId}`);
             return { success: true };
 
         case 'rename-hall':
@@ -298,7 +298,7 @@ export async function manageHallsAndBeds(
             if (hallToRename) {
                 hallToRename.name = payload.newName;
                 await writeData(data);
-                revalidatePath(`/icus/${icuId}`, 'page');
+                revalidatePath(`/icus/${icuId}`);
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -309,7 +309,7 @@ export async function manageHallsAndBeds(
                 const newBed: Bed = { id: `b${data.nextBedId++}`, name: payload.name || `${hallForNewBed.beds.length + 1}`, status: null };
                 hallForNewBed.beds.push(newBed);
                 await writeData(data);
-                revalidatePath(`/icus/${icuId}`, 'page');
+                revalidatePath(`/icus/${icuId}`);
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -319,7 +319,7 @@ export async function manageHallsAndBeds(
              if (hallForBedDeletion) {
                 hallForBedDeletion.beds = hallForBedDeletion.beds.filter((b: Bed) => b.id !== payload.bedId);
                 await writeData(data);
-                revalidatePath(`/icus/${icuId}`, 'page');
+                revalidatePath(`/icus/${icuId}`);
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -331,7 +331,7 @@ export async function manageHallsAndBeds(
                 if (bedToUpdate) {
                     bedToUpdate.status = payload.status;
                     await writeData(data);
-                    revalidatePath(`/icus/${icuId}`, 'page');
+                    revalidatePath(`/icus/${icuId}`);
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -345,7 +345,7 @@ export async function manageHallsAndBeds(
                 if (bedToRename) {
                     bedToRename.name = payload.newName;
                     await writeData(data);
-                    revalidatePath(`/icus/${icuId}`, 'page');
+                    revalidatePath(`/icus/${icuId}`);
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -361,7 +361,7 @@ export async function manageHallsAndBeds(
                     if(isBooked !== undefined) bed.isBooked = isBooked;
                     if(isUnavailable !== undefined) bed.isUnavailable = isUnavailable;
                     await writeData(data);
-                    revalidatePath(`/icus/${icuId}`, 'page');
+                    revalidatePath(`/icus/${icuId}`);
                     return { success: true };
                 }
                 return { error: 'Bed not found.' };
@@ -377,7 +377,7 @@ export async function manageHallsAndBeds(
                     bed.patient = undefined;
                 });
                 await writeData(data);
-                revalidatePath(`/icus/${icuId}`, 'page');
+                revalidatePath(`/icus/${icuId}`);
                 return { success: true };
             }
             return { error: 'Hall not found.' };
@@ -398,7 +398,7 @@ export async function manageHallsAndBeds(
             icu.halls = reorderedHalls;
 
             await writeData(data);
-            revalidatePath(`/icus/${icuId}`, 'page');
+            revalidatePath(`/icus/${icuId}`);
             return { success: true };
         }
     }
@@ -444,5 +444,3 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
-
-    

@@ -27,4 +27,3 @@ export default async function ICUPage({ params, searchParams }: { params: { id: 
     </div>
   );
 }
-

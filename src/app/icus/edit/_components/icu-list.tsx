@@ -37,7 +37,7 @@ export function ICUList({ icus, onIcuChange }: { icus: ICU[], onIcuChange: () =>
     }
 
   return (
-    <div className="flex flex-wrap gap-4">
+    <div className="flex flex-col gap-2">
       {icus.map((icu) => (
         <ICUListItem key={icu.id} icu={icu} onIcuChange={onIcuChange} />
       ))}
@@ -51,6 +51,7 @@ function ICUListItem({ icu, onIcuChange }: { icu: ICU, onIcuChange: () => void }
 
     const handleDelete = async () => {
         await deleteICU(icu.id);
+        toast({ title: 'Success', description: 'ICU deleted successfully.' });
         onIcuChange();
     }
 
@@ -59,6 +60,7 @@ function ICUListItem({ icu, onIcuChange }: { icu: ICU, onIcuChange: () => void }
         if (result?.success) {
             setIsEditOpen(false);
             onIcuChange();
+            toast({ title: 'Success', description: 'ICU updated successfully.' });
         } else {
              toast({
                 title: "Error",
@@ -69,7 +71,7 @@ function ICUListItem({ icu, onIcuChange }: { icu: ICU, onIcuChange: () => void }
     }
 
   return (
-    <div className="border rounded-lg p-4 flex items-center justify-between gap-4 hover:bg-muted/50 transition-colors flex-grow">
+    <div className="border rounded-lg p-3 flex items-center justify-between gap-4 hover:bg-muted/50 transition-colors">
       <p className="font-semibold flex-shrink-0 mr-4">{icu.name}</p>
       <div className="flex gap-2 items-center">
         <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
