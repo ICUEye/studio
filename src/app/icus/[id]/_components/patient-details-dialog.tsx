@@ -481,18 +481,14 @@ export function PatientDetailsDialog({
                     <div className="flex flex-wrap gap-2">
                         {!isNewPatient && (
                            <>
-                             {(isEditing || accessLevel === 'edit') && (
-                                <>
-                                    <Button type="button" onClick={() => setIsHistoryDialogOpen(true)}>
-                                        <BookText className="mr-2 h-4 w-4" />
-                                        History
-                                    </Button>
-                                    <Button type="button" onClick={() => setIsLabsDialogOpen(true)}>
-                                        <FlaskConical className="mr-2 h-4 w-4" />
-                                        Labs
-                                    </Button>
-                                </>
-                             )}
+                                <Button type="button" onClick={() => setIsHistoryDialogOpen(true)}>
+                                    <BookText className="mr-2 h-4 w-4" />
+                                    History
+                                </Button>
+                                <Button type="button" onClick={() => setIsLabsDialogOpen(true)}>
+                                    <FlaskConical className="mr-2 h-4 w-4" />
+                                    Labs
+                                </Button>
                            </>
                         )}
                         {isEditing && accessLevel === 'edit' && !isNewPatient && (
