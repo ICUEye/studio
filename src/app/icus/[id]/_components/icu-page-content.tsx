@@ -304,9 +304,6 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
-                <div className="h-9 w-9">
-                    <IconMeaningDialog />
-                </div>
             </div>
             <SearchDialog searchTerm={searchTerm} onSearchTermChange={setSearchTerm} />
             {icu && icu.halls && icu.halls.length > 1 && (
@@ -488,6 +485,9 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
 
   const headerActions = (
     <>
+       <div className="h-9 w-9">
+            <IconMeaningDialog />
+       </div>
        <div className="h-9 w-9">
           <HelpDialog />
        </div>
@@ -711,8 +711,8 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                                         </div>
                                                     )}
                                             </div>
-                                            <div className={cn('font-semibold flex-col items-start gap-x-2 truncate', isMinimized ? 'text-sm' : 'text-base')}>
-                                            {bed.patient && <span className="truncate">{bed.patient.name}</span>}
+                                            <div className={cn('font-semibold flex-col items-start gap-x-2', isMinimized ? 'text-sm' : 'text-base truncate')}>
+                                            {bed.patient && <span className={cn(isMinimized && "whitespace-normal")}>{bed.patient.name}</span>}
                                             </div>
                                             {bed.patient && !isMinimized && bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
                                         </div>
@@ -736,7 +736,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
                                         {bed.patient && isMinimized && <PatientStatusIcons patient={bed.patient} isMinimized={isMinimized} />}
                                     </div>
                                 </CardHeader>
-                                <CardContent className={cn('flex-grow flex flex-col justify-between p-2 pt-0 gap-1', !isMinimized && bed.status && 'pl-8', isMinimized ? "p-2 pt-0" : "")}>
+                                <CardContent className={cn('flex-grow flex flex-col justify-between p-2 pt-0 gap-1 w-full', !isMinimized && bed.status && 'pl-8', isMinimized ? "p-2 pt-0" : "")}>
                                 {bed.patient ? (
                                 <>
                                         <div className="text-xs space-y-1 mt-1">
@@ -822,3 +822,5 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     </div>
   );
 }
+
+    

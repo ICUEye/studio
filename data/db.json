@@ -153,16 +153,99 @@
           "beds": [
             {
               "id": "b15",
-              "name": "2",
+              "name": "A1",
               "status": null,
               "isUnavailable": false,
-              "isBooked": false
+              "isBooked": false,
+              "patient": {
+                "id": "1234567890",
+                "name": "عبدالسميع عبدالمعين عبدالسلام عبدالهادي",
+                "age": 90,
+                "admissionDate": "2025-05-31T21:00:00.000Z",
+                "gender": "Male",
+                "criticalValues": "High K",
+                "sofaScore": 8,
+                "apacheScore": 10,
+                "isolationRequired": true,
+                "canBeTransferred": true,
+                "vasopressors": "LMWH",
+                "oxygenationType": [
+                  "Ventilator"
+                ],
+                "diagnosis": "Sepsis",
+                "feeding": "",
+                "anticoagulant": "",
+                "icuFellow": "obaidah",
+                "plan": "DNR",
+                "intubationDate": "2025-06-30T21:00:00.000Z",
+                "lastUpdated": "2025-08-03T16:12:43.487Z"
+              }
             },
             {
               "id": "b18",
               "name": "3",
               "status": null,
               "isBooked": false
+            },
+            {
+              "id": "b21",
+              "name": "3",
+              "status": null
+            },
+            {
+              "id": "b22",
+              "name": "4",
+              "status": null
+            },
+            {
+              "id": "b23",
+              "name": "5",
+              "status": null
+            },
+            {
+              "id": "b24",
+              "name": "6",
+              "status": null
+            },
+            {
+              "id": "b25",
+              "name": "7",
+              "status": null
+            },
+            {
+              "id": "b26",
+              "name": "8",
+              "status": null
+            },
+            {
+              "id": "b27",
+              "name": "9",
+              "status": null
+            },
+            {
+              "id": "b28",
+              "name": "10",
+              "status": null
+            },
+            {
+              "id": "b29",
+              "name": "11",
+              "status": null
+            },
+            {
+              "id": "b30",
+              "name": "12",
+              "status": null
+            },
+            {
+              "id": "b31",
+              "name": "13",
+              "status": null
+            },
+            {
+              "id": "b32",
+              "name": "14",
+              "status": null
             }
           ]
         },
@@ -174,13 +257,15 @@
               "id": "b10",
               "name": "1",
               "status": null,
-              "isBooked": false
+              "isBooked": false,
+              "isUnavailable": true
             },
             {
               "id": "b11",
               "name": "2",
               "status": null,
-              "isUnavailable": false
+              "isUnavailable": false,
+              "isBooked": true
             },
             {
               "id": "b12",
@@ -231,5 +316,5 @@
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 9,
-  "nextBedId": 21
+  "nextBedId": 33
 }
