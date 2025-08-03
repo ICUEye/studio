@@ -92,8 +92,10 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
         
         const age = patient.age || 0;
         
-        const anionGap = na && cl && hco3 ? (na - (cl + hco3)).toFixed(2) : 'N/A';
-        const osmolarity = na && glucose && bun ? (2 * na + glucose / 18 + bun / 2.8).toFixed(2) : 'N/A';
+        const anionGapValue = (na && cl && hco3) ? (na - (cl + hco3)) : NaN;
+        const anionGap = !isNaN(anionGapValue) ? anionGapValue.toFixed(2) : 'N/A';
+
+        const osmolarity = (na && glucose && bun) ? (2 * na + glucose / 18 + bun / 2.8).toFixed(2) : 'N/A';
 
         let gfr = 'N/A';
         if (cr > 0 && age > 0) {
@@ -103,19 +105,23 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
             }
             gfr = gfrValue.toFixed(2);
         }
+        
+        const deltaRatioValue = !isNaN(anionGapValue) && hco3 && (24 - hco3 !== 0) ? (anionGapValue - 12) / (24 - hco3) : NaN;
+        const deltaRatio = !isNaN(deltaRatioValue) ? deltaRatioValue.toFixed(2) : 'N/A';
 
-        return { anionGap, osmolarity, gfr };
+
+        return { anionGap, osmolarity, gfr, deltaRatio };
     }, [labs, patient.age, patient.gender, units]);
 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="max-w-5xl">
         <DialogHeader>
           <DialogTitle>Patient Laboratory Results</DialogTitle>
         </DialogHeader>
         <ScrollArea className="max-h-[60vh] pr-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-4 py-4">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-4 py-4">
             {labFields.map(({ key, label, unit }) => {
                 const displayUnit = unit === 'dynamic' ? units : unit;
                 return (
@@ -138,7 +144,7 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
             </div>
             <div className="mt-6 pt-4 border-t">
                 <h3 className="font-semibold text-lg mb-4">Calculated Values</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="space-y-2">
                         <Label>Anion Gap</Label>
                         <Input value={calculatedValues.anionGap} disabled className="font-bold" />
@@ -150,6 +156,10 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
                     <div className="space-y-2">
                         <Label>MDRD GFR</Label>
                         <Input value={calculatedValues.gfr} disabled className="font-bold" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Delta Ratio</Label>
+                        <Input value={calculatedValues.deltaRatio} disabled className="font-bold" />
                     </div>
                 </div>
             </div>
