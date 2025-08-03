@@ -93,7 +93,7 @@ export function PatientDetailsDialog({
   const [patient, setPatient] = useState<Patient>(() => getInitialPatientState(bed.patient));
   const isNewPatient = !bed.patient?.id;
 
-  const [isEditing, setIsEditing] = useState(isNewPatient || accessLevel === 'view');
+  const [isEditing, setIsEditing] = useState(isNewPatient || false);
   const [isAdmissionDateOpen, setIsAdmissionDateOpen] = useState(false);
   const [isIntubationDateOpen, setIsIntubationDateOpen] = useState(false);
   const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
@@ -299,7 +299,7 @@ export function PatientDetailsDialog({
                             <Label htmlFor="patient-name">Patient Name</Label>
                             <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required disabled={!isEditing} />
                         </div>
-                        <div className="space-y-2 w-32">
+                        <div className="space-y-2 w-full sm:w-32">
                             <Label htmlFor="patient-id">Patient ID</Label>
                             <Input 
                                 id="patient-id" 
@@ -315,7 +315,7 @@ export function PatientDetailsDialog({
                                 disabled={!isEditing}
                             />
                         </div>
-                        <div className="space-y-2 w-28">
+                        <div className="space-y-2 w-full sm:w-28">
                             <Label htmlFor="gender">Gender</Label>
                             <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required disabled={!isEditing}>
                                 <SelectTrigger id="gender">
@@ -327,7 +327,7 @@ export function PatientDetailsDialog({
                                 </SelectContent>
                             </Select>
                         </div>
-                        <div className="space-y-2 w-20">
+                        <div className="space-y-2 w-full sm:w-20">
                             <Label htmlFor="age">Age</Label>
                             <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required disabled={!isEditing} />
                         </div>
@@ -477,8 +477,8 @@ export function PatientDetailsDialog({
                     </div>
                 </div>
 
-                <DialogFooter className="mt-6 flex-wrap justify-between sm:justify-between">
-                    <div className="flex gap-2">
+                <DialogFooter className="mt-6 flex-wrap justify-between sm:justify-between gap-y-2">
+                    <div className="flex flex-wrap gap-2">
                         {!isNewPatient && (
                            <>
                              {(isEditing || accessLevel === 'edit') && (
@@ -519,7 +519,7 @@ export function PatientDetailsDialog({
                         )}
                     </div>
                     
-                    <div className="flex justify-end gap-2">
+                    <div className="flex justify-end flex-wrap gap-2">
                         {isEditing ? (
                             <>
                                 <Button type="button" variant="outline" onClick={() => {
