@@ -156,12 +156,13 @@
               "name": "2",
               "status": null,
               "isUnavailable": false,
-              "isBooked": true
+              "isBooked": false
             },
             {
               "id": "b18",
               "name": "3",
-              "status": null
+              "status": null,
+              "isBooked": false
             }
           ]
         },
@@ -179,7 +180,7 @@
               "id": "b11",
               "name": "2",
               "status": null,
-              "isUnavailable": true
+              "isUnavailable": false
             },
             {
               "id": "b12",
@@ -195,12 +196,17 @@
               "id": "b14",
               "name": "5",
               "status": null
+            },
+            {
+              "id": "b19",
+              "name": "6",
+              "status": null
             }
           ]
         },
         {
           "id": "h7",
-          "name": "ssasd",
+          "name": "D",
           "beds": [
             {
               "id": "b16",
@@ -211,6 +217,11 @@
               "id": "b17",
               "name": "2",
               "status": null
+            },
+            {
+              "id": "b20",
+              "name": "3",
+              "status": null
             }
           ]
         }
@@ -220,5 +231,5 @@
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 9,
-  "nextBedId": 19
+  "nextBedId": 21
 }

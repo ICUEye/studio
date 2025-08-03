@@ -273,7 +273,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     }
   };
   
-  const renderHeaderActions = () => {
+  const renderHeaderFilters = () => {
     if (!icu) return null;
     return (
         <div className="flex items-center gap-2 flex-nowrap justify-end w-full overflow-x-auto">
@@ -527,7 +527,7 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
   return (
     <div className="flex flex-col h-full">
         <Header icuName={icu.name} actions={headerActions}>
-            {renderHeaderActions()}
+            {renderHeaderFilters()}
         </Header>
         
         <div className="flex-grow p-4 space-y-4">
@@ -827,5 +827,3 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
     </div>
   );
 }
-
-    
