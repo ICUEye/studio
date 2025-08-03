@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
-import { getICUById, manageHallsAndBeds, authenticateSupervisor } from '@/lib/actions';
+import { getICUById, manageHallsAndBeds } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from '@/app/icus/[id]/_components/patient-details-dialog';
@@ -169,71 +169,6 @@ function SearchDialog({ searchTerm, onSearchTermChange }: { searchTerm: string, 
             </DialogContent>
         </Dialog>
     )
-}
-
-function EditHallsAndBeds({ icuId, onAuthenticated }: { icuId: string, onAuthenticated: () => void }) {
-    const [isAuthOpen, setIsAuthOpen] = useState(false);
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
-
-    const handleAuth = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setError('');
-        setIsSubmitting(true);
-        const result = await authenticateSupervisor(icuId, password);
-        if (result.success) {
-            setIsAuthOpen(false);
-            setPassword('');
-            onAuthenticated();
-        } else {
-            setError(result.error || 'Invalid password');
-        }
-        setIsSubmitting(false);
-    };
-    
-    return (
-        <Dialog open={isAuthOpen} onOpenChange={setIsAuthOpen}>
-            <DialogTrigger asChild>
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                           <Button variant="outline" size="icon" className="h-8 w-8">
-                                <Wrench className="h-4 w-4" />
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>Edit</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Supervisor Authentication</DialogTitle>
-                </DialogHeader>
-                <form onSubmit={handleAuth}>
-                    <div className="py-4 space-y-2">
-                        <Label htmlFor="supervisor-password-edit">Supervisor Password</Label>
-                        <Input
-                            id="supervisor-password-edit"
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            autoFocus
-                        />
-                        {error && <p className="text-sm text-destructive">{error}</p>}
-                    </div>
-                    <DialogFooter>
-                        <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-                        <Button type="submit" disabled={isSubmitting || !password}>
-                            {isSubmitting ? 'Authenticating...' : 'Authenticate'}
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
-    );
 }
 
 export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string }) {
@@ -560,12 +495,20 @@ export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { init
        <div className="h-8 w-8">
           <HelpDialog />
        </div>
-       {accessLevel === 'edit' && icu.id && (
-          <EditHallsAndBeds 
-              icuId={icu.id} 
-              onAuthenticated={() => setIsManagementOpen(true)}
-          />
-      )}
+       {accessLevel === 'edit' && (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setIsManagementOpen(true)}>
+                  <Wrench className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Edit</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
       <TooltipProvider>
           <Tooltip>
               <TooltipTrigger asChild>
