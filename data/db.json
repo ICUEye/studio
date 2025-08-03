@@ -59,7 +59,7 @@
               "name": "3",
               "status": null,
               "isBooked": false,
-              "isUnavailable": true
+              "isUnavailable": false
             }
           ]
         },
