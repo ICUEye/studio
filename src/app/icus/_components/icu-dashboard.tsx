@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 function SubmitButton() {
     const { pending } = useFormStatus();
     return (
-        <Button type="submit" className="w-full text-lg py-6" disabled={pending}>
+        <Button type="submit" className="w-full" disabled={pending}>
             {pending ? 'Unlocking...' : 'Unlock'}
         </Button>
     )
@@ -55,28 +55,28 @@ function IcuCard({ icu }: { icu: Omit<ICU, 'halls' | 'peekPassword' | 'editPassw
                     </CardHeader>
                 </Card>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-xs">
                 <DialogHeader className="text-center">
-                    <div className="mx-auto bg-primary/10 rounded-full p-4 w-fit mb-4">
-                        <Lock className="text-primary h-10 w-10" />
+                     <div className="mx-auto bg-primary/10 rounded-full p-3 w-fit mb-2">
+                        <Lock className="text-primary h-6 w-6" />
                     </div>
-                    <DialogTitle className="text-3xl font-headline">{icu.name}</DialogTitle>
-                    <DialogDescription>Enter the password for this ICU to continue.</DialogDescription>
+                    <DialogTitle className="text-2xl font-bold">{icu.name}</DialogTitle>
+                    <DialogDescription>Enter the password to access this ICU.</DialogDescription>
                 </DialogHeader>
-                <form action={formAction} className="space-y-6">
+                <form action={formAction} className="space-y-4">
                     <input type="hidden" name="icuId" value={icu.id} />
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                         <Input
                             id="password"
                             name="password"
                             type="password"
-                            placeholder="Enter password"
+                            placeholder="Password"
                             autoFocus
                             required
-                            className="text-lg py-6"
+                            className="text-center"
                         />
+                         {state.error && <p className="text-xs text-destructive text-center pt-1">{state.error}</p>}
                     </div>
-                    {state.error && <p className="text-sm text-destructive text-center pt-2">{state.error}</p>}
                     <SubmitButton />
                 </form>
             </DialogContent>
