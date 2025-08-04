@@ -23,6 +23,7 @@ interface LabsDialogProps {
   accessLevel: 'view' | 'edit';
   units: 'mg/dL' | 'µmol/L';
   isParentEditing: boolean;
+  token: string;
 }
 
 const labFields = [
@@ -59,7 +60,7 @@ const criticalValueThresholds: { [key: string]: { low?: number; high?: number; m
 };
 
 
-export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId, bedId, accessLevel, units, isParentEditing }: LabsDialogProps) {
+export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId, bedId, accessLevel, units, isParentEditing, token }: LabsDialogProps) {
   const [labs, setLabs] = useState(patient.labs || {});
   const [isEditing, setIsEditing] = useState(false);
 
@@ -101,7 +102,7 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
 
   const handleSave = async () => {
     const updatedPatient = { ...patient, labs, criticalValues: getCriticalValues(labs, patient) };
-    const result = await updatePatientDetails(icuId, bedId, updatedPatient);
+    const result = await updatePatientDetails(icuId, bedId, updatedPatient, token);
 
     if (result.success) {
       onPatientUpdate(updatedPatient);

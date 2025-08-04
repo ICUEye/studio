@@ -96,6 +96,35 @@ export async function checkAdminPassword(prevState: any, formData: FormData) {
     return { success: false, error: 'Incorrect password. Please try again.' };
 }
 
+
+export async function authenticateICU(prevState: any, formData: FormData) {
+    const icuId = formData.get('icuId') as string;
+    const password = formData.get('password') as string;
+
+    const data = await readData();
+    const icu = data.icus.find((i: ICU) => i.id === icuId);
+
+    if (!icu) {
+        return { success: false, error: 'ICU not found.' };
+    }
+    
+    let accessLevel: 'view' | 'edit' | null = null;
+    if (password === icu.editPassword) {
+        accessLevel = 'edit';
+    } else if (password === icu.peekPassword) {
+        accessLevel = 'view';
+    }
+
+    if (accessLevel) {
+        // This is a simple token, not for production use without better security
+        const token = `${icu.id}-${accessLevel}-${Date.now()}`;
+        return { success: true, accessLevel, token };
+    }
+
+    return { success: false, error: 'Incorrect password.' };
+}
+
+
 export async function authenticateSupervisor(icuId: string, password: string): Promise<{ success: boolean; error?: string; }> {
     const data = await readData();
     const icu = data.icus.find((i: ICU) => i.id === icuId);
@@ -130,7 +159,16 @@ export async function getICUs(): Promise<Omit<ICU, 'halls' | 'peekPassword' | 'e
   return JSON.parse(JSON.stringify(data.icus.map(({halls, peekPassword, editPassword, supervisorPassword, ...rest}: ICU) => rest)));
 }
 
-export async function getICUById(id: string): Promise<{ icu?: ICU, error?: string }> {
+export async function getICUById(id: string, token?: string): Promise<{ icu?: ICU, error?: string, accessLevel?: 'view' | 'edit' }> {
+    if (!token) {
+        return { error: 'Authentication required.' };
+    }
+
+    const [tokenId, tokenAccessLevel] = token.split('-').slice(0, 2);
+    if (tokenId !== id || (tokenAccessLevel !== 'view' && tokenAccessLevel !== 'edit')) {
+        return { error: 'Invalid token.' };
+    }
+    
     const data = await readData();
     const icu = data.icus.find((icu: ICU) => icu.id === id);
     if (!icu) {
@@ -138,7 +176,7 @@ export async function getICUById(id: string): Promise<{ icu?: ICU, error?: strin
     }
 
     const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
-    return { icu: JSON.parse(JSON.stringify(secureIcu)) };
+    return { icu: JSON.parse(JSON.stringify(secureIcu)), accessLevel: tokenAccessLevel };
 }
 
 export async function addICU(prevState: any, formData: FormData) {
@@ -211,7 +249,15 @@ export async function deleteICU(id: string) {
   return { success: true };
 }
 
-export async function updatePatientDetails(icuId: string, bedId: string, patientData: Patient) {
+export async function updatePatientDetails(icuId: string, bedId: string, patientData: Patient, token: string) {
+    if (!token) {
+        return { error: 'Authentication required.' };
+    }
+    const [tokenId, tokenAccessLevel] = token.split('-');
+    if (tokenId !== icuId || tokenAccessLevel !== 'edit') {
+        return { error: 'Permission denied.' };
+    }
+    
     const data = await readData();
     const icu = data.icus.find((i: ICU) => i.id === icuId);
     if (!icu) return { error: 'ICU not found.' };
@@ -232,7 +278,15 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
     return { success: true };
 }
 
-export async function dischargePatient(icuId: string, bedId: string) {
+export async function dischargePatient(icuId: string, bedId: string, token: string) {
+     if (!token) {
+        return { error: 'Authentication required.' };
+    }
+    const [tokenId, tokenAccessLevel] = token.split('-');
+    if (tokenId !== icuId || tokenAccessLevel !== 'edit') {
+        return { error: 'Permission denied.' };
+    }
+
     const data = await readData();
     const icu = data.icus.find((i: ICU) => i.id === icuId);
     if (!icu) return { error: 'ICU not found.' };
@@ -254,8 +308,17 @@ export async function dischargePatient(icuId: string, bedId: string) {
 export async function manageHallsAndBeds(
   icuId: string, 
   action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'update-bed-extra-status' | 'discharge-all-beds-in-hall' | 'reorder-halls', 
-  payload: any
+  payload: any,
+  token: string
 ) {
+     if (!token) {
+        return { error: 'Authentication required.' };
+    }
+    const [tokenId, tokenAccessLevel] = token.split('-');
+    if (tokenId !== icuId || tokenAccessLevel !== 'edit') {
+        return { error: 'Permission denied.' };
+    }
+
     const data = await readData();
     const icu = data.icus.find((i: ICU) => i.id === icuId);
     if (!icu) return { error: 'ICU not found.' };

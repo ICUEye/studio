@@ -83,7 +83,8 @@ export function PatientDetailsDialog({
   open,
   onOpenChange,
   accessLevel,
-  onPatientUpdate
+  onPatientUpdate,
+  token
 }: {
   icu: ICU;
   bed: Bed;
@@ -91,6 +92,7 @@ export function PatientDetailsDialog({
   onOpenChange: (open: boolean) => void;
   accessLevel: 'view' | 'edit';
   onPatientUpdate: () => void;
+  token: string;
 }) {
   const [patient, setPatient] = useState<Patient>(() => getInitialPatientState(bed.patient));
   const isNewPatient = !bed.patient?.id;
@@ -192,7 +194,7 @@ export function PatientDetailsDialog({
         sofaScore: sofaScore,
         apacheScore: apacheScore,
         oxygenationType: (oxygenationTypeValue.length === 0) ? ['Room Air'] : oxygenationTypeValue,
-    });
+    }, token);
 
     if (result.error) {
         toast({
@@ -260,7 +262,7 @@ export function PatientDetailsDialog({
   }
 
   const handleDischarge = async () => {
-    const result = await dischargePatient(icu.id, bed.id);
+    const result = await dischargePatient(icu.id, bed.id, token);
     if (result.success) {
         onPatientUpdate();
         onOpenChange(false);
@@ -581,6 +583,7 @@ export function PatientDetailsDialog({
                 bedId={bed.id}
                 accessLevel={accessLevel}
                 isParentEditing={isEditing}
+                token={token}
              />
         )}
         {isLabsDialogOpen && (
@@ -594,6 +597,7 @@ export function PatientDetailsDialog({
                 accessLevel={accessLevel}
                 units={icu?.units || 'mg/dL'}
                 isParentEditing={isEditing}
+                token={token}
             />
         )}
     </>

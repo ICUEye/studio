@@ -239,7 +239,7 @@ const ManagementContent = memo(({
 ManagementContent.displayName = 'ManagementContent';
 
 
-export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagementClose }: { icuId: string, open: boolean, onOpenChange: (open: boolean) => void, onManagementClose: () => void }) {
+export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagementClose, token }: { icuId: string, open: boolean, onOpenChange: (open: boolean) => void, onManagementClose: () => void, token: string }) {
   const [icu, setIcu] = useState<ICU | null>(null);
   const { toast } = useToast();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -247,7 +247,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
 
   const fetchICU = useCallback(async () => {
     try {
-      const { icu: fetchedIcu, error } = await getICUById(icuId);
+      const { icu: fetchedIcu, error } = await getICUById(icuId, token);
       if (error) {
           toast({ title: 'Error', description: error, variant: 'destructive' });
           setIcu(null);
@@ -257,7 +257,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
     }
-  }, [icuId, toast]);
+  }, [icuId, toast, token]);
 
   useEffect(() => {
     if (open) {
@@ -282,10 +282,10 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     const originalIcu = icu;
     
     // Optimistic UI updates are handled before calling this function
-    const result = await manageHallsAndBeds(icuId, action, payload);
+    const result = await manageHallsAndBeds(icuId, action, payload, token);
     
     if (result.success) {
-      const { icu: fetchedIcu } = await getICUById(icuId);
+      const { icu: fetchedIcu } = await getICUById(icuId, token);
       if (fetchedIcu) {
           setIcu(fetchedIcu);
       }
@@ -358,13 +358,13 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
         return currentIcu;
     });
 
-    manageHallsAndBeds(icuId, 'reorder-halls', { hallIds })
+    manageHallsAndBeds(icuId, 'reorder-halls', { hallIds }, token)
         .then(result => {
             if (!result.success) {
                 toast({ title: 'Error', description: result.error, variant: 'destructive' });
                 setIcu(prevIcu => prevIcu ? { ...prevIcu, halls: originalHalls } : null);
             } else {
-               getICUById(icuId).then(({ icu: fetchedIcu }) => {
+               getICUById(icuId, token).then(({ icu: fetchedIcu }) => {
                  if (fetchedIcu) {
                     setIcu(fetchedIcu);
                  }

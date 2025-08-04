@@ -234,9 +234,10 @@ const SupervisorAuthDialog = ({ onAuthenticated }: { onAuthenticated: () => void
 
 interface ICUContextType {
     icu: ICU | null;
+    accessLevel: 'view' | 'edit';
+    token: string;
     fetchICU: () => void;
     loading: boolean;
-    accessLevel: 'view' | 'edit';
 }
 
 const ICUContext = React.createContext<ICUContextType | null>(null);
@@ -249,17 +250,17 @@ const useICUContext = () => {
     return context;
 };
 
-const ICUProvider = ({ initialIcu, children }: { initialIcu: ICU, children: React.ReactNode }) => {
+const ICUProvider = ({ initialIcu, initialAccessLevel, token, children }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string, children: React.ReactNode }) => {
     const [icu, setIcu] = useState<ICU | null>(initialIcu);
-    const [accessLevel] = useState<'view' | 'edit'>('edit');
+    const [accessLevel, setAccessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
 
     const fetchICU = useCallback(async () => {
-        if (!initialIcu?.id) return;
+        if (!initialIcu?.id || !token) return;
         setLoading(true);
         try {
-            const { icu: fetchedIcu, error } = await getICUById(initialIcu.id);
+            const { icu: fetchedIcu, error } = await getICUById(initialIcu.id, token);
             if (error) {
                 toast({ title: 'Error', description: error, variant: 'destructive' });
                 setIcu(null);
@@ -272,27 +273,28 @@ const ICUProvider = ({ initialIcu, children }: { initialIcu: ICU, children: Reac
         } finally {
             setLoading(false);
         }
-    }, [initialIcu.id, toast]);
+    }, [initialIcu.id, token, toast]);
 
     useEffect(() => {
         setIcu(initialIcu);
-    }, [initialIcu]);
+        setAccessLevel(initialAccessLevel);
+    }, [initialIcu, initialAccessLevel]);
 
-    const value = { icu, accessLevel, fetchICU, loading };
+    const value = { icu, accessLevel, token, fetchICU, loading };
 
     return <ICUContext.Provider value={value}>{children}</ICUContext.Provider>;
 }
 
-export function ICUPageContent({ initialIcu }: { initialIcu: ICU }) {
+export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string }) {
     return (
-        <ICUProvider initialIcu={initialIcu}>
+        <ICUProvider initialIcu={initialIcu} initialAccessLevel={initialAccessLevel} token={token}>
             <PageContent />
         </ICUProvider>
     );
 }
 
 function PageContent() {
-  const { icu, accessLevel, fetchICU, loading } = useICUContext();
+  const { icu, accessLevel, fetchICU, loading, token } = useICUContext();
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
   
@@ -349,7 +351,7 @@ function PageContent() {
       }
     }
     
-    const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
+    const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status }, token);
     if (!result.success) {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
       fetchICU(); // Revert on error
@@ -919,6 +921,7 @@ function PageContent() {
                 open={!!selectedBed}
                 onOpenChange={handleDialogChange}
                 onPatientUpdate={fetchICU}
+                token={token}
             />
         )}
          {isManagementOpen && icu && (
@@ -927,6 +930,7 @@ function PageContent() {
                 open={isManagementOpen}
                 onOpenChange={setIsManagementOpen}
                 onManagementClose={fetchICU}
+                token={token}
             />
          )}
     </div>

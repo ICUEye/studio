@@ -1,20 +1,79 @@
-
 'use client';
 
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ICU } from '@/lib/types';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { useState } from 'react';
+import { useActionState } from 'react-dom';
+import { authenticateICU } from '@/lib/actions';
+import { useFormStatus } from 'react-dom';
+import { Lock } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+function SubmitButton() {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" className="w-full text-lg py-6" disabled={pending}>
+            {pending ? 'Unlocking...' : 'Unlock'}
+        </Button>
+    )
+}
 
 function IcuCard({ icu }: { icu: Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>}) {
+    const [state, formAction] = useActionState(authenticateICU, { success: false });
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const router = useRouter();
+    const { toast } = useToast();
+
+    if (state.success && state.token) {
+        router.push(`/icus/${icu.id}?token=${state.token}`);
+    } else if (state.error) {
+        toast({
+            title: "Authentication Failed",
+            description: state.error,
+            variant: "destructive",
+        });
+        state.error = undefined; // Reset error to avoid showing toast again
+    }
+    
     return (
-        <Link href={`/icus/${icu.id}`}>
-            <Card className="hover:shadow-xl transition-shadow duration-300 cursor-pointer">
-                <CardHeader>
-                    <CardTitle>{icu.name}</CardTitle>
-                </CardHeader>
-            </Card>
-        </Link>
+         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+                <Card className="hover:shadow-xl transition-shadow duration-300 cursor-pointer">
+                    <CardHeader>
+                        <CardTitle>{icu.name}</CardTitle>
+                    </CardHeader>
+                </Card>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+                <DialogHeader className="text-center">
+                    <div className="mx-auto bg-primary/10 rounded-full p-4 w-fit mb-4">
+                        <Lock className="text-primary h-10 w-10" />
+                    </div>
+                    <DialogTitle className="text-3xl font-headline">{icu.name}</DialogTitle>
+                    <DialogDescription>Enter the password for this ICU to continue.</DialogDescription>
+                </DialogHeader>
+                <form action={formAction} className="space-y-6">
+                    <input type="hidden" name="icuId" value={icu.id} />
+                    <div className="space-y-2">
+                        <Input
+                            id="password"
+                            name="password"
+                            type="password"
+                            placeholder="Enter password"
+                            autoFocus
+                            required
+                            className="text-lg py-6"
+                        />
+                    </div>
+                    {state.error && <p className="text-sm text-destructive text-center pt-2">{state.error}</p>}
+                    <SubmitButton />
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
 

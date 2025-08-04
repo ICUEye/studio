@@ -6,24 +6,31 @@ import { Suspense } from 'react';
 
 export const dynamic = 'force-dynamic'
 
-function ICUPageInner({ icu }: { icu: any }) {
+function ICUPageInner({ icu, accessLevel, token }: { icu: any, accessLevel: 'view' | 'edit', token: string }) {
     return (
         <div className="flex flex-col h-full">
-            <ICUPageContent initialIcu={icu} />
+            <ICUPageContent initialIcu={icu} initialAccessLevel={accessLevel} token={token} />
         </div>
     )
 }
 
-export default async function ICUPage({ params }: { params: { id: string } }) {
-  const { icu, error } = await getICUById(params.id);
+export default async function ICUPage({ params, searchParams }: { params: { id: string }, searchParams: { token?: string } }) {
+  const { id } = params;
+  const token = searchParams.token;
 
-  if (error || !icu) {
+  if (!token) {
+    return notFound();
+  }
+  
+  const { icu, error, accessLevel } = await getICUById(id, token);
+
+  if (error || !icu || !accessLevel) {
     return notFound();
   }
 
   return (
     <Suspense>
-        <ICUPageInner icu={icu} />
+        <ICUPageInner icu={icu} accessLevel={accessLevel} token={token} />
     </Suspense>
   );
 }
