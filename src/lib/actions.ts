@@ -70,28 +70,50 @@ const initialData = {
 
 async function readData() {
     try {
+        await fs.access(dataDir);
+    } catch (error) {
+        // If the directory doesn't exist, create it.
+        await fs.mkdir(dataDir, { recursive: true });
+    }
+
+    try {
         await fs.access(dbPath);
         const data = await fs.readFile(dbPath, 'utf-8');
-        // Handle empty file case
         if (data.trim() === '') {
-            await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2));
             return initialData;
         }
         return JSON.parse(data);
     } catch (error) {
-        // If the directory or file doesn't exist, create it.
-        try {
-            await fs.mkdir(dataDir, { recursive: true });
-        } catch (e: any) {
-            // Ignore error if directory already exists
-            if (e.code !== 'EEXIST') throw e;
+        // File doesn't exist, try to restore from backup
+        const backups = (await fs.readdir(dataDir)).filter(f => f.startsWith('db.json.') && f.endsWith('.bak'));
+        if (backups.length > 0) {
+            // Sort backups by date to find the latest one
+            backups.sort().reverse();
+            const latestBackup = backups[0];
+            const backupPath = path.join(dataDir, latestBackup);
+            console.log(`Restoring from backup: ${latestBackup}`);
+            const backupData = await fs.readFile(backupPath, 'utf-8');
+            await fs.writeFile(dbPath, backupData); // Restore for next time
+            return JSON.parse(backupData);
         }
+        
+        // No primary file, no backups, so create a new one with initial data
         await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2));
         return initialData;
     }
 }
 
 async function writeData(data: any) {
+    // Backup the current db.json before writing new data
+    try {
+        await fs.access(dbPath);
+        const timestamp = new Date().toISOString().replace(/:/g, '-');
+        const backupPath = path.join(dataDir, `db.json.${timestamp}.bak`);
+        await fs.copyFile(dbPath, backupPath);
+    } catch (error) {
+        // If db.json doesn't exist, no need to back it up.
+    }
+    
     await fs.writeFile(dbPath, JSON.stringify(data, null, 2));
 }
 
@@ -466,5 +488,3 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
-
-    
