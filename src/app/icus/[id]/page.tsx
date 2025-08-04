@@ -15,8 +15,7 @@ function ICUPageInner({ icu }: { icu: any }) {
 }
 
 export default async function ICUPage({ params }: { params: { id: string } }) {
-  const { id } = params;
-  const { icu, error } = await getICUById(id);
+  const { icu, error } = await getICUById(params.id);
 
   if (error || !icu) {
     return notFound();
