@@ -850,21 +850,21 @@ function PageContent() {
                                     )}
                                 </>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center h-full p-2" onClick={(e) => e.stopPropagation()}>
+                                    <div className="flex flex-col items-center justify-center h-full p-2">
                                         {bed.isBooked ? (
-                                            <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className={cn("flex flex-col items-center gap-1 text-blue-800", "cursor-pointer")}>
+                                            <div onClick={(e) => { e.stopPropagation(); handleBedStatusChange(hall.id, bed.id, { isBooked: false }); }} className={cn("flex flex-col items-center gap-1 text-blue-800", "cursor-pointer")}>
                                                 <Bookmark className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Booked</p>
                                             </div>
                                         ) : bed.isUnavailable ? (
-                                            <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className={cn("flex flex-col items-center gap-1 text-gray-800", "cursor-pointer")}>
+                                            <div onClick={(e) => { e.stopPropagation(); handleBedStatusChange(hall.id, bed.id, { isUnavailable: false }); }} className={cn("flex flex-col items-center gap-1 text-gray-800", "cursor-pointer")}>
                                                 <Wrench className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Unavailable</p>
                                             </div>
                                         ) : (
                                             <div className="flex flex-col items-center space-y-2">
                                                 <p className="text-muted-foreground font-semibold text-sm">Empty</p>
-                                                <div className="flex items-center space-x-2">
+                                                <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
                                                     <Checkbox 
                                                         id={`booked-${bed.id}`} 
                                                         checked={bed.isBooked}
@@ -872,7 +872,7 @@ function PageContent() {
                                                     />
                                                     <Label htmlFor={`booked-${bed.id}`} className="text-xs">Book</Label>
                                                 </div>
-                                                <div className="flex items-center space-x-2">
+                                                <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
                                                     <Checkbox 
                                                         id={`unavailable-${bed.id}`}
                                                         checked={bed.isUnavailable}
