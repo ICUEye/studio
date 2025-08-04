@@ -305,7 +305,7 @@ function PageContent() {
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  const [hallFilter, setHallFilter] = useState<string[]>(icu?.halls?.map(h => h.id) || []);
+  const [hallFilter, setHallFilter] = useState<string[]>([]);
   
   const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
   const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
@@ -317,7 +317,7 @@ function PageContent() {
     if (icu?.halls) {
         setHallFilter(icu.halls.map(h => h.id));
     }
-  }, []);
+  }, [icu]);
 
 
   useEffect(() => {
@@ -666,7 +666,7 @@ function PageContent() {
                                             <TooltipTrigger asChild>
                                                 <div
                                                     className={cn("cursor-default", accessLevel === 'edit' && "cursor-pointer")}
-                                                    onClick={() => accessLevel === 'edit' && handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })}
+                                                    onClick={() => accessLevel === 'edit' && handleBedStatusChange('hall.id' , 'bed.id' , { isUnavailable: false })}
                                                 >
                                                     <Wrench className="h-4 w-4 text-red-500"/>
                                                 </div>
@@ -682,7 +682,7 @@ function PageContent() {
                                             <TooltipTrigger asChild>
                                                  <div
                                                     className={cn("cursor-default", accessLevel === 'edit' && "cursor-pointer")}
-                                                    onClick={() => accessLevel === 'edit' && handleBedStatusChange(hall.id, bed.id, { isBooked: false })}
+                                                    onClick={() => accessLevel === 'edit' && handleBedStatusChange('hall.id' , 'bed.id' , { isBooked: false })}
                                                 >
                                                     <Bookmark className="h-4 w-4 text-blue-500"/>
                                                 </div>
@@ -869,10 +869,16 @@ function PageContent() {
                                     )}
                                 </>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center h-full p-2" onClick={(e) => { if (accessLevel === 'edit') {e.stopPropagation()} }}>
+                                    <div className="flex flex-col items-center justify-center h-full p-2">
                                         {bed.isBooked ? (
                                             <div
                                                 className="flex flex-col items-center gap-1 text-blue-800"
+                                                onClick={(e) => {
+                                                    if(accessLevel === 'edit') {
+                                                        e.stopPropagation();
+                                                        handleBedStatusChange(hall.id, bed.id, { isBooked: false });
+                                                    }
+                                                }}
                                             >
                                                 <Bookmark className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Booked</p>
@@ -880,6 +886,12 @@ function PageContent() {
                                         ) : bed.isUnavailable ? (
                                             <div
                                                 className="flex flex-col items-center gap-1 text-gray-800"
+                                                onClick={(e) => {
+                                                    if(accessLevel === 'edit') {
+                                                        e.stopPropagation();
+                                                        handleBedStatusChange(hall.id, bed.id, { isUnavailable: false });
+                                                    }
+                                                }}
                                             >
                                                 <Wrench className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Unavailable</p>
@@ -888,7 +900,7 @@ function PageContent() {
                                             <div className="flex flex-col items-center space-y-2">
                                                 <p className="text-muted-foreground font-semibold text-sm">Empty</p>
                                                 {accessLevel === 'edit' && (
-                                                    <div>
+                                                    <div onClick={(e) => e.stopPropagation()}>
                                                         <div className="flex items-center space-x-2">
                                                             <Checkbox 
                                                                 id={`booked-${bed.id}`} 
@@ -948,5 +960,3 @@ function PageContent() {
     </div>
   );
 }
-
-    
