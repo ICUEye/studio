@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-function ICUMasterList() {
+function ICUMasterList({ onIcuChange }: { onIcuChange: () => void }) {
     const [icus, setIcus] = useState<ICU[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -37,7 +37,7 @@ function ICUMasterList() {
         );
     }
 
-    return <ICUList icus={icus} onIcuChange={fetchIcus} />
+    return <ICUList icus={icus} onIcuChange={onIcuChange} />
 }
 
 
@@ -59,7 +59,7 @@ export function ICUEditDialog({ open, onOpenChange }: { open: boolean, onOpenCha
                     </TabsList>
                     <TabsContent value="existing" className="mt-4">
                         <Suspense fallback={<div className="space-y-2"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>}>
-                            <ICUMasterList key={key} />
+                            <ICUMasterList onIcuChange={() => setKey(Date.now())} />
                         </Suspense>
                     </TabsContent>
                     <TabsContent value="add" className="mt-4">
