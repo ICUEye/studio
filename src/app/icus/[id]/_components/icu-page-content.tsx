@@ -305,10 +305,17 @@ function PageContent() {
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  const [hallFilter, setHallFilter] = useState<string[]>(() => icu?.halls?.map(h => h.id) || []);
+  const [hallFilter, setHallFilter] = useState<string[]>([]);
   
   const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
   const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
+
+  useEffect(() => {
+    if (icu?.halls && hallFilter.length === 0) {
+        setHallFilter(icu.halls.map(h => h.id));
+    }
+  }, [icu?.halls, hallFilter.length]);
+
 
   useEffect(() => {
     try {
@@ -337,12 +344,6 @@ function PageContent() {
         console.error("Failed to save APACHE state to localStorage", error);
     }
   }, [apacheState]);
-
-  useEffect(() => {
-    if (icu?.halls) {
-        setHallFilter(icu.halls.map(h => h.id));
-    }
-  }, [icu]);
 
   const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
 
@@ -755,7 +756,7 @@ function PageContent() {
                             {hall.beds.map((bed: Bed) => {
                              const criticalValuesArray = bed.patient?.criticalValues?.split(',').map(v => v.trim()).filter(Boolean) || [];
                              const hasMultipleCriticals = criticalValuesArray.length > 1;
-                             const isBedClickable = accessLevel === 'edit' || (bed.patient && accessLevel === 'view') || (accessLevel === 'edit' && !bed.patient);
+                             const isBedClickable = accessLevel === 'edit' || !!bed.patient;
                             return (
                             <Card 
                                 key={bed.id} 
