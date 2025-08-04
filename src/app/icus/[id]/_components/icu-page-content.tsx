@@ -234,8 +234,6 @@ const SupervisorAuthDialog = ({ onAuthenticated }: { onAuthenticated: () => void
 
 interface ICUContextType {
     icu: ICU | null;
-    accessLevel: 'view' | 'edit';
-    token: string;
     fetchICU: () => void;
     loading: boolean;
 }
@@ -250,17 +248,16 @@ const useICUContext = () => {
     return context;
 };
 
-const ICUProvider = ({ initialIcu, initialAccessLevel, token, children }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string, children: React.ReactNode }) => {
+const ICUProvider = ({ initialIcu, children }: { initialIcu: ICU, children: React.ReactNode }) => {
     const [icu, setIcu] = useState<ICU | null>(initialIcu);
-    const [accessLevel, setAccessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
 
     const fetchICU = useCallback(async () => {
-        if (!initialIcu?.id || !token) return;
+        if (!initialIcu?.id) return;
         setLoading(true);
         try {
-            const { icu: fetchedIcu, error } = await getICUById(initialIcu.id, token);
+            const { icu: fetchedIcu, error } = await getICUById(initialIcu.id);
             if (error) {
                 toast({ title: 'Error', description: error, variant: 'destructive' });
                 setIcu(null);
@@ -273,28 +270,27 @@ const ICUProvider = ({ initialIcu, initialAccessLevel, token, children }: { init
         } finally {
             setLoading(false);
         }
-    }, [initialIcu.id, token, toast]);
+    }, [initialIcu.id, toast]);
 
     useEffect(() => {
         setIcu(initialIcu);
-        setAccessLevel(initialAccessLevel);
-    }, [initialIcu, initialAccessLevel]);
+    }, [initialIcu]);
 
-    const value = { icu, accessLevel, token, fetchICU, loading };
+    const value = { icu, fetchICU, loading };
 
     return <ICUContext.Provider value={value}>{children}</ICUContext.Provider>;
 }
 
-export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string }) {
+export function ICUPageContent({ initialIcu }: { initialIcu: ICU }) {
     return (
-        <ICUProvider initialIcu={initialIcu} initialAccessLevel={initialAccessLevel} token={token}>
+        <ICUProvider initialIcu={initialIcu}>
             <PageContent />
         </ICUProvider>
     );
 }
 
 function PageContent() {
-  const { icu, accessLevel, fetchICU, loading, token } = useICUContext();
+  const { icu, fetchICU, loading } = useICUContext();
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
   
@@ -322,9 +318,6 @@ function PageContent() {
 
 
   const handleBedClick = (bed: Bed) => {
-    if (accessLevel === 'view' && !bed.patient) {
-        return;
-    }
     if (bed.isBooked || bed.isUnavailable) {
         return;
     }
@@ -351,7 +344,7 @@ function PageContent() {
       }
     }
     
-    const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status }, token);
+    const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
     if (!result.success) {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
       fetchICU(); // Revert on error
@@ -594,9 +587,7 @@ function PageContent() {
        <div className="h-8 w-8">
           <HelpDialog />
        </div>
-       {accessLevel === 'edit' && (
-          <SupervisorAuthDialog onAuthenticated={() => setIsManagementOpen(true)} />
-        )}
+       <SupervisorAuthDialog onAuthenticated={() => setIsManagementOpen(true)} />
       <TooltipProvider>
           <Tooltip>
               <TooltipTrigger asChild>
@@ -724,11 +715,7 @@ function PageContent() {
                     <CardTitle>No Halls</CardTitle>
                     </CardHeader>
                     <CardContent>
-                    {accessLevel === 'edit' ? (
                         <p className="text-muted-foreground">There are no halls for this ICU. Go to management to add one.</p>
-                    ) : (
-                        <p className="text-muted-foreground">There are no halls configured for this ICU.</p>
-                    )}
                     </CardContent>
                 </Card>
                 ) : (
@@ -751,7 +738,7 @@ function PageContent() {
                                 key={bed.id} 
                                 className={cn(
                                     'transition-shadow relative overflow-hidden flex flex-col',
-                                    (accessLevel === 'edit' || bed.patient) && !bed.isBooked && !bed.isUnavailable ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
+                                    !bed.isBooked && !bed.isUnavailable ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
                                     !bed.patient && !bed.isBooked && 'bg-muted/50',
                                     bed.isBooked && 'bg-blue-200',
                                     bed.isUnavailable && 'bg-gray-200 opacity-70',
@@ -865,39 +852,35 @@ function PageContent() {
                                 ) : (
                                     <div className="flex flex-col items-center justify-center h-full p-2" onClick={(e) => e.stopPropagation()}>
                                         {bed.isBooked ? (
-                                            <div onClick={() => accessLevel === 'edit' && handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className={cn("flex flex-col items-center gap-1 text-blue-800", accessLevel === 'edit' && "cursor-pointer")}>
+                                            <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className={cn("flex flex-col items-center gap-1 text-blue-800", "cursor-pointer")}>
                                                 <Bookmark className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Booked</p>
                                             </div>
                                         ) : bed.isUnavailable ? (
-                                            <div onClick={() => accessLevel === 'edit' && handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className={cn("flex flex-col items-center gap-1 text-gray-800", accessLevel === 'edit' && "cursor-pointer")}>
+                                            <div onClick={() => handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className={cn("flex flex-col items-center gap-1 text-gray-800", "cursor-pointer")}>
                                                 <Wrench className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Unavailable</p>
                                             </div>
                                         ) : (
-                                            accessLevel === 'edit' ? (
-                                                <div className="flex flex-col items-center space-y-2">
-                                                    <p className="text-muted-foreground font-semibold text-sm">Empty</p>
-                                                    <div className="flex items-center space-x-2">
-                                                        <Checkbox 
-                                                            id={`booked-${bed.id}`} 
-                                                            checked={bed.isBooked}
-                                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
-                                                        />
-                                                        <Label htmlFor={`booked-${bed.id}`} className="text-xs">Book</Label>
-                                                    </div>
-                                                    <div className="flex items-center space-x-2">
-                                                        <Checkbox 
-                                                            id={`unavailable-${bed.id}`}
-                                                            checked={bed.isUnavailable}
-                                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
-                                                        />
-                                                        <Label htmlFor={`unavailable-${bed.id}`} className="text-xs">Block</Label>
-                                                    </div>
+                                            <div className="flex flex-col items-center space-y-2">
+                                                <p className="text-muted-foreground font-semibold text-sm">Empty</p>
+                                                <div className="flex items-center space-x-2">
+                                                    <Checkbox 
+                                                        id={`booked-${bed.id}`} 
+                                                        checked={bed.isBooked}
+                                                        onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
+                                                    />
+                                                    <Label htmlFor={`booked-${bed.id}`} className="text-xs">Book</Label>
                                                 </div>
-                                            ) : (
-                                            <p className="text-muted-foreground text-center font-semibold">Empty</p>
-                                            )
+                                                <div className="flex items-center space-x-2">
+                                                    <Checkbox 
+                                                        id={`unavailable-${bed.id}`}
+                                                        checked={bed.isUnavailable}
+                                                        onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
+                                                    />
+                                                    <Label htmlFor={`unavailable-${bed.id}`} className="text-xs">Block</Label>
+                                                </div>
+                                            </div>
                                         )}
                                     </div>
                                 )}
@@ -917,11 +900,9 @@ function PageContent() {
             <PatientDetailsDialog
                 icu={icu}
                 bed={selectedBed}
-                accessLevel={accessLevel}
                 open={!!selectedBed}
                 onOpenChange={handleDialogChange}
                 onPatientUpdate={fetchICU}
-                token={token}
             />
         )}
          {isManagementOpen && icu && (
@@ -930,7 +911,6 @@ function PageContent() {
                 open={isManagementOpen}
                 onOpenChange={setIsManagementOpen}
                 onManagementClose={fetchICU}
-                token={token}
             />
          )}
     </div>

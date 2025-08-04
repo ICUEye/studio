@@ -23,14 +23,14 @@ function SubmitButton() {
 }
 
 function IcuCard({ icu }: { icu: Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>}) {
-    const [state, setState] = useState<{ success: boolean; error?: string; token?: string }>({ success: false });
+    const [state, setState] = useState<{ success: boolean; error?: string; redirectUrl?: string }>({ success: false });
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const router = useRouter();
     const { toast } = useToast();
 
     useEffect(() => {
-        if (state.success && state.token) {
-            router.push(`/icus/${icu.id}?token=${state.token}`);
+        if (state.success && state.redirectUrl) {
+            router.push(state.redirectUrl);
         } else if (state.error) {
             toast({
                 title: "Authentication Failed",
@@ -39,10 +39,10 @@ function IcuCard({ icu }: { icu: Omit<ICU, 'halls' | 'peekPassword' | 'editPassw
             });
             setState({ success: false }); // Reset error to avoid showing toast again
         }
-    }, [state, icu.id, router, toast]);
+    }, [state, router, toast]);
 
     const formAction = async (formData: FormData) => {
-        const result = await authenticateICU(state, formData);
+        const result = await authenticateICU(formData);
         setState(result);
     };
     

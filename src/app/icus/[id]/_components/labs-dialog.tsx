@@ -20,10 +20,8 @@ interface LabsDialogProps {
   onPatientUpdate: (patient: Patient) => void;
   icuId: string;
   bedId: string;
-  accessLevel: 'view' | 'edit';
   units: 'mg/dL' | 'µmol/L';
   isParentEditing: boolean;
-  token: string;
 }
 
 const labFields = [
@@ -60,7 +58,7 @@ const criticalValueThresholds: { [key: string]: { low?: number; high?: number; m
 };
 
 
-export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId, bedId, accessLevel, units, isParentEditing, token }: LabsDialogProps) {
+export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId, bedId, units, isParentEditing }: LabsDialogProps) {
   const [labs, setLabs] = useState(patient.labs || {});
   const [isEditing, setIsEditing] = useState(false);
 
@@ -102,7 +100,7 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
 
   const handleSave = async () => {
     const updatedPatient = { ...patient, labs, criticalValues: getCriticalValues(labs, patient) };
-    const result = await updatePatientDetails(icuId, bedId, updatedPatient, token);
+    const result = await updatePatientDetails(icuId, bedId, updatedPatient);
 
     if (result.success) {
       onPatientUpdate(updatedPatient);
@@ -233,7 +231,7 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, icuId
             </div>
         </ScrollArea>
         <DialogFooter>
-          {accessLevel === 'edit' && !isEditing && isParentEditing && (
+          {isParentEditing && !isEditing && (
             <Button onClick={() => setIsEditing(true)}>
               <Edit className="mr-2 h-4 w-4" /> Edit
             </Button>

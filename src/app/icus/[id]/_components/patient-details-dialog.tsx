@@ -82,17 +82,13 @@ export function PatientDetailsDialog({
   bed,
   open,
   onOpenChange,
-  accessLevel,
   onPatientUpdate,
-  token
 }: {
   icu: ICU;
   bed: Bed;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  accessLevel: 'view' | 'edit';
   onPatientUpdate: () => void;
-  token: string;
 }) {
   const [patient, setPatient] = useState<Patient>(() => getInitialPatientState(bed.patient));
   const isNewPatient = !bed.patient?.id;
@@ -104,12 +100,8 @@ export function PatientDetailsDialog({
   const [isLabsDialogOpen, setIsLabsDialogOpen] = useState(false);
 
   useEffect(() => {
-    if (accessLevel === 'view') {
-        setIsEditing(false);
-    } else {
-        setIsEditing(isNewPatient);
-    }
-  }, [isNewPatient, accessLevel]);
+    setIsEditing(isNewPatient);
+  }, [isNewPatient]);
 
   const [admissionDate, setAdmissionDate] = useState<Date | undefined>(
     patient?.admissionDate ? new Date(patient.admissionDate) : new Date()
@@ -124,14 +116,9 @@ export function PatientDetailsDialog({
         const initialState = getInitialPatientState(bed.patient);
         setPatient(initialState);
         setAdmissionDate(initialState.admissionDate ? new Date(initialState.admissionDate) : new Date());
-        
-        if (accessLevel === 'view') {
-            setIsEditing(false);
-        } else {
-            setIsEditing(isNewPatient);
-        }
+        setIsEditing(isNewPatient);
     }
-  }, [bed, isNewPatient, accessLevel, open]);
+  }, [bed, isNewPatient, open]);
 
   if (!patient) return null;
 
@@ -194,7 +181,7 @@ export function PatientDetailsDialog({
         sofaScore: sofaScore,
         apacheScore: apacheScore,
         oxygenationType: (oxygenationTypeValue.length === 0) ? ['Room Air'] : oxygenationTypeValue,
-    }, token);
+    });
 
     if (result.error) {
         toast({
@@ -262,7 +249,7 @@ export function PatientDetailsDialog({
   }
 
   const handleDischarge = async () => {
-    const result = await dischargePatient(icu.id, bed.id, token);
+    const result = await dischargePatient(icu.id, bed.id);
     if (result.success) {
         onPatientUpdate();
         onOpenChange(false);
@@ -508,7 +495,7 @@ export function PatientDetailsDialog({
                                 </Button>
                            </>
                         )}
-                        {isEditing && accessLevel === 'edit' && !isNewPatient && (
+                        {isEditing && !isNewPatient && (
                             <AlertDialog>
                                 <AlertDialogTrigger asChild>
                                     <Button type="button" variant="outline">
@@ -550,12 +537,10 @@ export function PatientDetailsDialog({
                             </>
                         ) : (
                             <>
-                                {accessLevel === 'edit' && (
-                                    <Button type="button" onClick={() => setIsEditing(true)}>
-                                        <Edit className="mr-2 h-4 w-4" />
-                                        Edit
-                                    </Button>
-                                )}
+                                <Button type="button" onClick={() => setIsEditing(true)}>
+                                    <Edit className="mr-2 h-4 w-4" />
+                                    Edit
+                                </Button>
                                 <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
                             </>
                         )}
@@ -581,9 +566,7 @@ export function PatientDetailsDialog({
                 onPatientUpdate={handlePatientSubUpdate}
                 icuId={icu.id}
                 bedId={bed.id}
-                accessLevel={accessLevel}
                 isParentEditing={isEditing}
-                token={token}
              />
         )}
         {isLabsDialogOpen && (
@@ -594,10 +577,8 @@ export function PatientDetailsDialog({
                 onPatientUpdate={handlePatientSubUpdate}
                 icuId={icu.id}
                 bedId={bed.id}
-                accessLevel={accessLevel}
                 units={icu?.units || 'mg/dL'}
                 isParentEditing={isEditing}
-                token={token}
             />
         )}
     </>
