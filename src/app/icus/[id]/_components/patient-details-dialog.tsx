@@ -132,7 +132,7 @@ export function PatientDetailsDialog({
            setIsEditing(accessLevel === 'edit' ? (isNewPatient || false) : false);
         }
     }
-  }, [bed, isNewPatient, open, accessLevel, isHistoryDialogOpen, isLabsDialogOpen]);
+  }, [bed.patient, isNewPatient, open, accessLevel, isHistoryDialogOpen, isLabsDialogOpen]);
 
   if (!patient) return null;
 
@@ -602,3 +602,5 @@ export function PatientDetailsDialog({
     </>
   );
 }
+
+    

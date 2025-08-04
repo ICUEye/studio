@@ -384,7 +384,7 @@ export async function manageHallsAndBeds(
                 if (reorderedHalls.length !== originalHalls.length) {
                     finalResult = { error: 'Mismatch in hall IDs.', success: false };
                 } else {
-                    icu.halls = reorderedHalls;
+                    icu.halls = reorderedHalls as Hall[];
                 }
                 break;
             }
@@ -444,3 +444,5 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
+
+    

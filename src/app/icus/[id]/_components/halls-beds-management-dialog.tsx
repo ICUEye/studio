@@ -19,7 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 
-const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hallIds: string[]) => Promise<void> }) => {
+const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hallIds: string[]) => Promise<any> }) => {
     const [orderedHalls, setOrderedHalls] = useState(halls);
     const [isSaving, setIsSaving] = useState(false);
     const dragItem = useRef<number | null>(null);
@@ -114,7 +114,7 @@ const ManagementContent = memo(({
     onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
     onDeleteBed: (hallId: string, bedId: string) => void,
     onSettingsUpdate: (formData: FormData) => Promise<void>,
-    onReorderHalls: (hallIds: string[]) => Promise<void>,
+    onReorderHalls: (hallIds: string[]) => Promise<any>,
     activeTab: string,
     setActiveTab: (tab: string) => void
 }) => {
@@ -325,7 +325,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     if (open) {
       fetchICU();
     }
-  }, [open, icuId]); // Simplified dependency
+  }, [open, fetchICU]);
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
     const result = await manageHallsAndBeds(icuId, action, payload);
@@ -338,13 +338,13 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
             if (newHall) setActiveTab(newHall.id);
           }
       } else {
-          // If no specific ICU object is returned, just refetch
+          // If no specific ICU object is returned, just refetch. This is a fallback.
           await fetchICU();
       }
       toast({ title: 'Success', description: 'Action completed successfully.' });
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      await fetchICU(); // Refetch to revert optimistic changes
+      await fetchICU(); // Refetch to revert optimistic changes and get latest state.
     }
     return result;
   };
@@ -396,14 +396,12 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
 
   const onDeleteBed = (hallId: string, bedId: string) => handleAction('delete-bed', { hallId, bedId });
   
-  const onReorderHalls = async (hallIds: string[]) => {
-    await handleAction('reorder-halls', { hallIds });
-  };
+  const onReorderHalls = (hallIds: string[]) => handleAction('reorder-halls', { hallIds });
   
 
   return (
       <Dialog open={open} onOpenChange={(isOpen) => {
-          onOpenChange(isOpen)
+          onOpenChange(isOpen);
           if (!isOpen) onManagementClose();
       }}>
         <DialogContent className="max-w-4xl w-full max-h-[90vh] flex flex-col">
@@ -643,3 +641,5 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
+
+    
