@@ -305,7 +305,7 @@ function PageContent() {
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  const [hallFilter, setHallFilter] = useState<string[]>([]);
+  const [hallFilter, setHallFilter] = useState<string[]>(icu?.halls?.map(h => h.id) || []);
   
   const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
   const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
@@ -314,10 +314,10 @@ function PageContent() {
   const handleOpenManagement = useCallback(() => setIsManagementOpen(true), []);
 
   useEffect(() => {
-    if (icu?.halls && hallFilter.length === 0) {
+    if (icu?.halls) {
         setHallFilter(icu.halls.map(h => h.id));
     }
-  }, [icu?.halls]);
+  }, []);
 
 
   useEffect(() => {
@@ -351,9 +351,6 @@ function PageContent() {
   const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
 
   const handleBedClick = (bed: Bed) => {
-    if (accessLevel === 'view' && !bed.patient) {
-        return;
-    }
     setSelectedBed(bed);
   }
   
@@ -773,8 +770,8 @@ function PageContent() {
                                 className={cn(
                                     'transition-shadow relative overflow-hidden flex flex-col',
                                     isBedClickable && 'cursor-pointer hover:shadow-lg',
-                                    !bed.patient && !bed.isBooked && 'bg-muted/50',
-                                    bed.isBooked && 'bg-blue-200',
+                                    !bed.patient && !bed.isBooked && !bed.isUnavailable && 'bg-muted/50',
+                                    bed.isBooked && 'bg-blue-100',
                                     bed.isUnavailable && 'bg-gray-200 opacity-70',
                                     getCardBackgroundColor(bed.patient)
                                 )}
@@ -872,29 +869,17 @@ function PageContent() {
                                     )}
                                 </>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center h-full p-2" onClick={(e) => e.stopPropagation()}>
+                                    <div className="flex flex-col items-center justify-center h-full p-2" onClick={(e) => { if (accessLevel === 'edit') {e.stopPropagation()} }}>
                                         {bed.isBooked ? (
                                             <div
-                                                className={cn("flex flex-col items-center gap-1 text-blue-800", accessLevel === 'edit' && "cursor-pointer")}
-                                                onClick={(e) => {
-                                                    if (accessLevel === 'edit') {
-                                                        e.stopPropagation();
-                                                        handleBedStatusChange(hall.id, bed.id, { isBooked: false })
-                                                    }
-                                                }}
+                                                className="flex flex-col items-center gap-1 text-blue-800"
                                             >
                                                 <Bookmark className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Booked</p>
                                             </div>
                                         ) : bed.isUnavailable ? (
                                             <div
-                                                className={cn("flex flex-col items-center gap-1 text-gray-800", accessLevel === 'edit' && "cursor-pointer")}
-                                                onClick={(e) => {
-                                                    if (accessLevel === 'edit') {
-                                                        e.stopPropagation();
-                                                        handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })
-                                                    }
-                                                }}
+                                                className="flex flex-col items-center gap-1 text-gray-800"
                                             >
                                                 <Wrench className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Unavailable</p>
