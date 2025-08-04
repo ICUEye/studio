@@ -492,19 +492,15 @@ export function PatientDetailsDialog({
 
                 <DialogFooter className="mt-6 flex-wrap justify-between sm:justify-between gap-y-2">
                     <div className="flex flex-wrap gap-2">
-                        {!isNewPatient && (
-                           <>
-                                <Button type="button" onClick={() => setIsHistoryDialogOpen(true)}>
-                                    <BookText className="mr-2 h-4 w-4" />
-                                    History
-                                </Button>
-                                <Button type="button" onClick={() => setIsLabsDialogOpen(true)}>
-                                    <FlaskConical className="mr-2 h-4 w-4" />
-                                    Labs
-                                </Button>
-                           </>
-                        )}
-                        {isEditing && !isNewPatient && (
+                        <Button type="button" onClick={() => setIsHistoryDialogOpen(true)} disabled={!isEditing}>
+                            <BookText className="mr-2 h-4 w-4" />
+                            History
+                        </Button>
+                        <Button type="button" onClick={() => setIsLabsDialogOpen(true)} disabled={!isEditing}>
+                            <FlaskConical className="mr-2 h-4 w-4" />
+                            Labs
+                        </Button>
+                        {!isNewPatient && isEditing && (
                             <AlertDialog>
                                 <AlertDialogTrigger asChild>
                                     <Button type="button" variant="outline">

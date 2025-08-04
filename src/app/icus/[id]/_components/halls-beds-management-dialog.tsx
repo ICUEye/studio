@@ -94,7 +94,7 @@ const ManagementContent = memo(({
                                                 <RenameHallDialog hall={hall} onRenameHall={onRenameHall}>
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
-                                                            <Button size="icon" variant="ghost" className="h-7 w-7">
+                                                             <Button size="icon" variant="ghost" className="h-7 w-7">
                                                                 <Edit className="h-4 w-4" />
                                                             </Button>
                                                         </TooltipTrigger>
@@ -102,16 +102,16 @@ const ManagementContent = memo(({
                                                     </Tooltip>
                                                 </RenameHallDialog>
                                                 <AlertDialog>
-                                                    <AlertDialogTrigger asChild>
-                                                        <Tooltip>
-                                                            <TooltipTrigger asChild>
+                                                     <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <AlertDialogTrigger asChild>
                                                                 <Button size="icon" variant="ghost" className="h-7 w-7">
                                                                     <BedIcon className="h-4 w-4" />
                                                                 </Button>
-                                                            </TooltipTrigger>
-                                                            <TooltipContent><p>Discharge All</p></TooltipContent>
-                                                        </Tooltip>
-                                                    </AlertDialogTrigger>
+                                                            </AlertDialogTrigger>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent><p>Discharge All</p></TooltipContent>
+                                                    </Tooltip>
                                                     <AlertDialogContent>
                                                         <AlertDialogHeader>
                                                         <AlertDialogTitle>Are you sure?</AlertDialogTitle>
@@ -128,16 +128,16 @@ const ManagementContent = memo(({
                                                     </AlertDialogContent>
                                                 </AlertDialog>
                                                 <AlertDialog>
-                                                    <AlertDialogTrigger asChild>
-                                                          <Tooltip>
-                                                            <TooltipTrigger asChild>
+                                                     <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <AlertDialogTrigger asChild>
                                                                 <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive">
                                                                     <Trash2 className="h-4 w-4" />
                                                                 </Button>
-                                                             </TooltipTrigger>
-                                                            <TooltipContent><p>Delete Hall</p></TooltipContent>
-                                                        </Tooltip>
-                                                    </AlertDialogTrigger>
+                                                             </AlertDialogTrigger>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent><p>Delete Hall</p></TooltipContent>
+                                                    </Tooltip>
                                                     <AlertDialogContent>
                                                         <AlertDialogHeader>
                                                         <AlertDialogTitle>Are you sure?</AlertDialogTitle>
