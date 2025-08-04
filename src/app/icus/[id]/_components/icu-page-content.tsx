@@ -305,10 +305,18 @@ function PageContent() {
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  const [hallFilter, setHallFilter] = useState<string[]>(icu?.halls?.map(h => h.id) || []);
+  const [hallFilter, setHallFilter] = useState<string[]>([]);
   
   const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
   const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
+
+  const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
+
+  useEffect(() => {
+    if (icu?.halls) {
+        setHallFilter(icu.halls.map(h => h.id));
+    }
+  }, [icu?.halls]);
 
 
   const handleOpenManagement = useCallback(() => setIsManagementOpen(true), []);
@@ -340,8 +348,6 @@ function PageContent() {
         console.error("Failed to save APACHE state to localStorage", error);
     }
   }, [apacheState]);
-
-  const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
 
   const handleBedClick = (bed: Bed) => {
     setSelectedBed(bed);
@@ -662,7 +668,13 @@ function PageContent() {
                                                     onClick={(e) => {
                                                       if(accessLevel === 'edit') {
                                                           e.stopPropagation();
-                                                          handleBedStatusChange('hall.id' , 'bed.id' , { isUnavailable: false });
+                                                          // This should find the first unavailable bed and make it available. 
+                                                          // It's not a great UX, but it's what the old code did. A better approach would be specific to a bed.
+                                                          const bedToUpdate = allBeds.find(b => b.isUnavailable);
+                                                          if(bedToUpdate) {
+                                                              const hall = icu.halls?.find(h => h.beds.some(b => b.id === bedToUpdate.id));
+                                                              if(hall) handleBedStatusChange(hall.id, bedToUpdate.id, { isUnavailable: false });
+                                                          }
                                                       }
                                                     }}
                                                 >
@@ -683,7 +695,12 @@ function PageContent() {
                                                     onClick={(e) => {
                                                       if(accessLevel === 'edit') {
                                                           e.stopPropagation();
-                                                          handleBedStatusChange('hall.id' , 'bed.id' , { isBooked: false });
+                                                          // Similar to above, find the first booked bed.
+                                                          const bedToUpdate = allBeds.find(b => b.isBooked);
+                                                          if(bedToUpdate) {
+                                                              const hall = icu.halls?.find(h => h.beds.some(b => b.id === bedToUpdate.id));
+                                                              if(hall) handleBedStatusChange(hall.id, bedToUpdate.id, { isBooked: false });
+                                                          }
                                                       }
                                                   }}
                                                 >
@@ -766,7 +783,7 @@ function PageContent() {
                             {hall.beds.map((bed: Bed) => {
                              const criticalValuesArray = bed.patient?.criticalValues?.split(',').map(v => v.trim()).filter(Boolean) || [];
                              const hasMultipleCriticals = criticalValuesArray.length > 1;
-                             const isBedClickable = !!bed.patient || (accessLevel === 'edit' && !bed.isBooked && !bed.isUnavailable);
+                             const isBedClickable = (!!bed.patient || (accessLevel === 'edit' && !bed.isBooked && !bed.isUnavailable));
                             return (
                             <Card 
                                 key={bed.id} 
@@ -778,7 +795,10 @@ function PageContent() {
                                     bed.isUnavailable && 'bg-gray-200 opacity-70',
                                     getCardBackgroundColor(bed.patient)
                                 )}
-                                onClick={() => isBedClickable && handleBedClick(bed)}
+                                onClick={() => {
+                                  if (bed.isBooked || bed.isUnavailable) return;
+                                  if (isBedClickable) handleBedClick(bed);
+                                }}
                             >
                                 {!isMinimized && bed.status && (
                                     <div className={cn(
@@ -875,7 +895,7 @@ function PageContent() {
                                     <div className="flex flex-col items-center justify-center h-full p-2">
                                         {bed.isBooked ? (
                                             <div
-                                                className="flex flex-col items-center gap-1 text-blue-800"
+                                                className={cn("flex flex-col items-center gap-1 text-blue-800", accessLevel === 'edit' && "cursor-pointer")}
                                                 onClick={(e) => {
                                                     if(accessLevel === 'edit') {
                                                         e.stopPropagation();
@@ -888,7 +908,7 @@ function PageContent() {
                                             </div>
                                         ) : bed.isUnavailable ? (
                                             <div
-                                                className="flex flex-col items-center gap-1 text-gray-800"
+                                                className={cn("flex flex-col items-center gap-1 text-gray-800", accessLevel === 'edit' && "cursor-pointer")}
                                                 onClick={(e) => {
                                                     if(accessLevel === 'edit') {
                                                         e.stopPropagation();

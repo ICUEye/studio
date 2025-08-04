@@ -25,14 +25,31 @@ async function readData() {
     }
 
     try {
-        await fs.access(dbPath);
         const data = await fs.readFile(dbPath, 'utf-8');
         return data.trim() ? JSON.parse(data) : initialData;
     } catch (error) {
+        // If db.json doesn't exist, check for backups
+        try {
+            const backups = (await fs.readdir(dataDir))
+                .filter(file => file.startsWith('db.json') && file.endsWith('.bak'))
+                .sort()
+                .reverse();
+            if (backups.length > 0) {
+                console.log(`Restoring from backup: ${backups[0]}`);
+                const backupData = await fs.readFile(path.join(dataDir, backups[0]), 'utf-8');
+                const parsedBackup = JSON.parse(backupData);
+                await fs.writeFile(dbPath, JSON.stringify(parsedBackup, null, 2));
+                return parsedBackup;
+            }
+        } catch (backupError) {
+            console.error("Failed to restore from backup", backupError);
+        }
+        // If no file and no backups, create a new one
         await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2));
         return initialData;
     }
 }
+
 
 async function writeData(data: any) {
     try {
@@ -40,6 +57,19 @@ async function writeData(data: any) {
         const timestamp = new Date().toISOString().replace(/:/g, '-');
         const backupPath = path.join(dataDir, `db.json.${timestamp}.bak`);
         await fs.copyFile(dbPath, backupPath);
+
+        // Keep only the last 5 backups
+        const allBackups = (await fs.readdir(dataDir))
+            .filter(file => file.startsWith('db.json') && file.endsWith('.bak'))
+            .sort()
+            .reverse();
+        
+        if (allBackups.length > 5) {
+            for (let i = 5; i < allBackups.length; i++) {
+                await fs.unlink(path.join(dataDir, allBackups[i]));
+            }
+        }
+
     } catch (error) {
         // No existing db file to back up, which is fine.
     }
@@ -47,7 +77,7 @@ async function writeData(data: any) {
 }
 
 // Wrapper to ensure atomic read-modify-write operations
-async function performAtomicUpdate(updateFn: (data: any) => any) {
+async function performAtomicUpdate(updateFn: (data: any) => any | Promise<any>) {
   const data = await readData();
   const result = await updateFn(data);
   await writeData(data);
@@ -255,9 +285,14 @@ export async function manageHallsAndBeds(
   action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'update-bed-extra-status' | 'discharge-all-beds-in-hall' | 'reorder-halls', 
   payload: any
 ) {
-    const result = await performAtomicUpdate(data => {
+    let finalResult = { success: false, error: 'Invalid action.' };
+    
+    await performAtomicUpdate(data => {
         const icu = data.icus.find((i: ICU) => i.id === icuId);
-        if (!icu) return { error: 'ICU not found.' };
+        if (!icu) {
+            finalResult = { error: 'ICU not found.', success: false };
+            return;
+        };
         if (!icu.halls) icu.halls = [];
 
         switch(action) {
@@ -268,114 +303,107 @@ export async function manageHallsAndBeds(
                     beds: [{ id: `b${data.nextBedId++}`, name: '1', status: null }] 
                 };
                 icu.halls.push(newHall);
-                const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
-                return { success: true, icu: JSON.parse(JSON.stringify(secureIcu)) };
+                break;
             }
 
             case 'delete-hall':
                 icu.halls = icu.halls.filter((h: Hall) => h.id !== payload.hallId);
-                return { success: true, icu };
+                break;
 
             case 'rename-hall':
                 const hallToRename = icu.halls.find((h: Hall) => h.id === payload.hallId);
-                if (hallToRename) {
-                    hallToRename.name = payload.newName;
-                    return { success: true };
-                }
-                return { error: 'Hall not found.' };
+                if (hallToRename) hallToRename.name = payload.newName;
+                else finalResult = { error: 'Hall not found.', success: false };
+                break;
 
             case 'add-bed':
                 const hallForNewBed = icu.halls.find((h: Hall) => h.id === payload.hallId);
                 if (hallForNewBed) {
                     const newBed: Bed = { id: `b${data.nextBedId++}`, name: `${hallForNewBed.beds.length + 1}`, status: null };
                     hallForNewBed.beds.push(newBed);
-                    const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
-                    return { success: true, icu: JSON.parse(JSON.stringify(secureIcu)) };
-                }
-                return { error: 'Hall not found.' };
+                } else finalResult = { error: 'Hall not found.', success: false };
+                break;
             
             case 'delete-bed':
                  const hallForBedDeletion = icu.halls.find((h: Hall) => h.id === payload.hallId);
-                 if (hallForBedDeletion) {
-                    hallForBedDeletion.beds = hallForBedDeletion.beds.filter((b: Bed) => b.id !== payload.bedId);
-                    return { success: true };
-                }
-                return { error: 'Hall not found.' };
+                 if (hallForBedDeletion) hallForBedDeletion.beds = hallForBedDeletion.beds.filter((b: Bed) => b.id !== payload.bedId);
+                 else finalResult = { error: 'Hall not found.', success: false };
+                 break;
 
             case 'update-bed-status':
                 const hallForBedStatus = icu.halls.find((h: Hall) => h.id === payload.hallId);
                 if (hallForBedStatus) {
                     const bedToUpdate = hallForBedStatus.beds.find((b: Bed) => b.id === payload.bedId);
-                    if (bedToUpdate) {
-                        bedToUpdate.status = payload.status;
-                        return { success: true };
-                    }
-                    return { error: 'Bed not found.' };
-                }
-                return { error: 'Hall not found.' };
+                    if (bedToUpdate) bedToUpdate.status = payload.status;
+                    else finalResult = { error: 'Bed not found.', success: false };
+                } else finalResult = { error: 'Hall not found.', success: false };
+                break;
             
             case 'rename-bed':
                 const hallToFind = icu.halls.find((h: Hall) => h.id === payload.hallId);
                 if (hallToFind) {
                     const bedToRename = hallToFind.beds.find((b: Bed) => b.id === payload.bedId);
-                    if (bedToRename) {
-                        bedToRename.name = payload.newName;
-                        return { success: true };
-                    }
-                    return { error: 'Bed not found.' };
-                }
-                return { error: 'Hall not found.' };
+                    if (bedToRename) bedToRename.name = payload.newName;
+                    else finalResult = { error: 'Bed not found.', success: false };
+                } else finalResult = { error: 'Hall not found.', success: false };
+                break;
             
             case 'update-bed-extra-status': {
                 const { hallId, bedId, isBooked, isUnavailable } = payload;
-                const hall = icu.halls.find((h: Hall) => h.id === hallId);
+                const hall = icu.halls.find((h: Hall) => h.id === hallId || h.beds.some(b => b.id === bedId));
                 if (hall) {
                     const bed = hall.beds.find((b: Bed) => b.id === bedId);
                     if (bed) {
                         if(isBooked !== undefined) bed.isBooked = isBooked;
                         if(isUnavailable !== undefined) bed.isUnavailable = isUnavailable;
-                        return { success: true };
-                    }
-                }
-                return { error: 'Bed not found.' };
+                    } else finalResult = { error: 'Bed not found.', success: false };
+                } else finalResult = { error: 'Hall not found.', success: false };
+                break;
             }
 
             case 'discharge-all-beds-in-hall': {
                 const { hallId } = payload;
                 const hall = icu.halls.find((h: Hall) => h.id === hallId);
                 if (hall) {
-                    hall.beds.forEach((bed: Bed) => {
-                        bed.patient = undefined;
-                    });
-                    return { success: true };
-                }
-                return { error: 'Hall not found.' };
+                    hall.beds.forEach((bed: Bed) => bed.patient = undefined);
+                } else finalResult = { error: 'Hall not found.', success: false };
+                break;
             }
 
             case 'reorder-halls': {
                 const { hallIds } = payload;
                 if (!Array.isArray(hallIds)) {
-                    return { error: 'Invalid hall IDs provided.' };
+                     finalResult = { error: 'Invalid hall IDs provided.', success: false };
+                     break;
                 }
-                const originalHalls = icu.halls;
-                const reorderedHalls = hallIds.map((id: string) => originalHalls.find((h: Hall) => h.id === id)).filter(Boolean) as Hall[];
+                const originalHalls = [...icu.halls];
+                const reorderedHalls = hallIds
+                    .map((id: string) => originalHalls.find((h: Hall) => h.id === id))
+                    .filter(Boolean);
 
                 if (reorderedHalls.length !== originalHalls.length) {
-                    return { error: 'Mismatch in hall IDs.' };
+                    finalResult = { error: 'Mismatch in hall IDs.', success: false };
+                } else {
+                    icu.halls = reorderedHalls;
                 }
-                icu.halls = reorderedHalls;
-                return { success: true };
+                break;
             }
+            default:
+                return; // Do nothing if action is not matched
         }
-    
-        return { error: 'Invalid action.' };
+        
+        // If we haven't set an error, assume success and get the updated ICU state
+        if (!finalResult.error) {
+            const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
+            finalResult = { success: true, icu: JSON.parse(JSON.stringify(secureIcu)) } as any;
+        }
     });
 
-    if (result.success) {
-        revalidatePath(`/icus/${icuId}`);
+    if (finalResult.success) {
+        revalidatePath(`/icus/${icuId}`, 'layout');
     }
 
-    return result;
+    return finalResult;
 }
 
 export async function getSummary(icuId: string) {
