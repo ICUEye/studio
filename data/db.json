@@ -180,7 +180,7 @@
                 "age": 90,
                 "admissionDate": "2025-05-31T21:00:00.000Z",
                 "gender": "Male",
-                "criticalValues": "Low pH, High PCO2, Low Hgb, High WBC, Low Platelets, Low Na",
+                "criticalValues": "High PCO2, Low Hgb, High WBC, Low Platelets, Low Na",
                 "sofaScore": 8,
                 "apacheScore": 10,
                 "isolationRequired": true,
@@ -195,7 +195,7 @@
                 "icuFellow": "obaidah",
                 "plan": "DNR",
                 "intubationDate": "2025-06-30T21:00:00.000Z",
-                "lastUpdated": "2025-08-04T14:29:21.870Z",
+                "lastUpdated": "2025-08-04T14:32:00.027Z",
                 "history": "",
                 "labs": {
                   "ph": "7.40",

@@ -1,17 +1,18 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import type { Patient } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface ScoreCalculatorDialogProps {
   scoreType: 'sofa' | 'apache';
   units: 'mg/dL' | 'µmol/L';
+  patient: Patient;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onScoreCalculated: (scoreType: 'sofa' | 'apache', score: number) => void;
@@ -30,7 +31,7 @@ const SelectWithLabel = ({ label, id, value, onValueChange, children }: { label:
 );
 
 
-export function ScoreCalculatorDialog({ scoreType, units, open, onOpenChange, onScoreCalculated }: ScoreCalculatorDialogProps) {
+export function ScoreCalculatorDialog({ scoreType, units, open, onOpenChange, onScoreCalculated, patient }: ScoreCalculatorDialogProps) {
   const [sofaState, setSofaState] = useState({
     respiration: '0',
     coagulation: '0',
@@ -56,6 +57,32 @@ export function ScoreCalculatorDialog({ scoreType, units, open, onOpenChange, on
     age: '0',
     chronicHealth: '0'
   });
+
+  useEffect(() => {
+    if (open) {
+      if (scoreType === 'sofa') {
+        const newSofaState = { ...sofaState };
+        // Logic to set initial SOFA state from patient data can be complex.
+        // This is a simplified example. A full implementation would map patient lab values to scores.
+        if (patient.sofaScore) {
+          // A real implementation would reverse-engineer the score, which is hard.
+          // For now, we just log it. A full implementation would be needed for true "memory".
+        }
+        setSofaState(newSofaState);
+      } else { // apache
+        const newApacheState = { ...apacheState };
+        if (patient.age) {
+          if (patient.age >= 75) newApacheState.age = '6';
+          else if (patient.age >= 65) newApacheState.age = '5';
+          else if (patient.age >= 55) newApacheState.age = '3';
+          else if (patient.age >= 45) newApacheState.age = '2';
+          else newApacheState.age = '0';
+        }
+        // This would need to be expanded for all APACHE fields based on patient.labs
+        setApacheState(newApacheState);
+      }
+    }
+  }, [open, scoreType, patient]);
 
   const calculateSofaScore = () => {
     return Object.values(sofaState).reduce((sum, value) => sum + Number(value), 0);

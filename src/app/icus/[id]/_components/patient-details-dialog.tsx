@@ -336,7 +336,7 @@ export function PatientDetailsDialog({
                             <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required disabled={!isEditing} />
                         </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                         <div className="space-y-2">
                             <Label htmlFor="admission-date">Admission Date</Label>
                             <Popover open={isAdmissionDateOpen} onOpenChange={setIsAdmissionDateOpen}>
@@ -552,7 +552,8 @@ export function PatientDetailsDialog({
         {calculatorType && (
             <ScoreCalculatorDialog
                 scoreType={calculatorType}
-                units={icu?.units || 'mg/dL'}
+                units={icu.units || 'mg/dL'}
+                patient={patient}
                 open={!!calculatorType}
                 onOpenChange={(open) => !open && setCalculatorType(null)}
                 onScoreCalculated={handleScoreCalculated}
@@ -577,14 +578,10 @@ export function PatientDetailsDialog({
                 onPatientUpdate={handlePatientSubUpdate}
                 icuId={icu.id}
                 bedId={bed.id}
-                units={icu?.units || 'mg/dL'}
+                units={icu.units || 'mg/dL'}
                 isParentEditing={isEditing}
             />
         )}
     </>
   );
 }
-
-    
-
-    
