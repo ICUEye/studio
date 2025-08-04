@@ -510,6 +510,11 @@
               "id": "b57",
               "name": "D13",
               "status": "CPR"
+            },
+            {
+              "id": "b62",
+              "name": "14",
+              "status": null
             }
           ]
         }
@@ -520,5 +525,5 @@
   "adminPassword": "Saja",
   "nextId": 5,
   "nextHallId": 10,
-  "nextBedId": 62
+  "nextBedId": 63
 }

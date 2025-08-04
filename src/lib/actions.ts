@@ -87,28 +87,6 @@ async function writeData(data: any) {
     await fs.writeFile(dbPath, JSON.stringify(data, null, 2));
 }
 
-// In-memory session store. This doesn't need to be persisted.
-const sessionStore: { [key: string]: { accessLevel: 'view' | 'edit', timestamp: number } } = {};
-const SESSION_TTL = 5 * 60 * 1000; // 5 minutes
-
-function createToken(icuId: string, accessLevel: 'view' | 'edit'): string {
-    const token = `${icuId}-${accessLevel}-${Date.now()}`;
-    sessionStore[token] = { accessLevel, timestamp: Date.now() };
-    return token;
-}
-
-function validateToken(token: string): { accessLevel: 'view' | 'edit' } | null {
-    const session = sessionStore[token];
-    if (!session) return null;
-    
-    if (Date.now() - session.timestamp > SESSION_TTL) {
-        delete sessionStore[token];
-        return null;
-    }
-    return { accessLevel: session.accessLevel };
-}
-
-
 export async function checkAdminPassword(prevState: any, formData: FormData) {
     const password = formData.get('password') as string;
     const data = await readData();
@@ -116,27 +94,6 @@ export async function checkAdminPassword(prevState: any, formData: FormData) {
         return { success: true };
     }
     return { success: false, error: 'Incorrect password. Please try again.' };
-}
-
-export async function authenticateICU(icuId: string, password: string): Promise<{ success: boolean; error?: string; token?: string, accessLevel?: 'view' | 'edit' }> {
-    const data = await readData();
-    const icu = data.icus.find((i: ICU) => i.id === icuId);
-    if (!icu) {
-        return { success: false, error: 'ICU not found.' };
-    }
-    let accessLevel: 'view' | 'edit' | null = null;
-    if (password === icu.editPassword) {
-        accessLevel = 'edit';
-    } else if (password === icu.peekPassword) {
-        accessLevel = 'view';
-    }
-
-    if (accessLevel) {
-        const token = createToken(icuId, accessLevel);
-        return { success: true, token, accessLevel };
-    }
-
-    return { success: false, error: 'Incorrect password.' };
 }
 
 export async function authenticateSupervisor(icuId: string, password: string): Promise<{ success: boolean; error?: string; }> {
@@ -173,21 +130,11 @@ export async function getICUs(): Promise<Omit<ICU, 'halls' | 'peekPassword' | 'e
   return JSON.parse(JSON.stringify(data.icus.map(({halls, peekPassword, editPassword, supervisorPassword, ...rest}: ICU) => rest)));
 }
 
-export async function getICUById(id: string, token?: string): Promise<{ icu?: ICU, accessLevel?: 'view' | 'edit', error?: string }> {
+export async function getICUById(id: string): Promise<{ icu?: ICU, error?: string }> {
     const data = await readData();
     const icu = data.icus.find((icu: ICU) => icu.id === id);
     if (!icu) {
         return { error: 'ICU not found.' };
-    }
-
-    if (token) {
-        const session = validateToken(token);
-        if (!session) {
-            return { error: 'Invalid or expired session.' };
-        }
-        const accessLevel = session.accessLevel;
-        const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
-        return { icu: JSON.parse(JSON.stringify(secureIcu)), accessLevel };
     }
 
     const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
@@ -488,5 +435,3 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
-
-    

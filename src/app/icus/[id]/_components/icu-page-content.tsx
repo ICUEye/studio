@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -235,10 +234,9 @@ const SupervisorAuthDialog = ({ onAuthenticated }: { onAuthenticated: () => void
 
 interface ICUContextType {
     icu: ICU | null;
-    accessLevel: 'view' | 'edit';
-    token: string;
     fetchICU: () => void;
     loading: boolean;
+    accessLevel: 'view' | 'edit';
 }
 
 const ICUContext = React.createContext<ICUContextType | null>(null);
@@ -251,17 +249,17 @@ const useICUContext = () => {
     return context;
 };
 
-const ICUProvider = ({ initialIcu, initialAccessLevel, token, children }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string, children: React.ReactNode }) => {
+const ICUProvider = ({ initialIcu, children }: { initialIcu: ICU, children: React.ReactNode }) => {
     const [icu, setIcu] = useState<ICU | null>(initialIcu);
-    const [accessLevel, setAccessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
+    const [accessLevel] = useState<'view' | 'edit'>('edit');
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
 
     const fetchICU = useCallback(async () => {
-        if (!initialIcu?.id || !token) return;
+        if (!initialIcu?.id) return;
         setLoading(true);
         try {
-            const { icu: fetchedIcu, error } = await getICUById(initialIcu.id, token);
+            const { icu: fetchedIcu, error } = await getICUById(initialIcu.id);
             if (error) {
                 toast({ title: 'Error', description: error, variant: 'destructive' });
                 setIcu(null);
@@ -274,28 +272,26 @@ const ICUProvider = ({ initialIcu, initialAccessLevel, token, children }: { init
         } finally {
             setLoading(false);
         }
-    }, [initialIcu.id, token, toast]);
+    }, [initialIcu.id, toast]);
 
     useEffect(() => {
         setIcu(initialIcu);
-        setAccessLevel(initialAccessLevel);
-    }, [initialIcu, initialAccessLevel]);
+    }, [initialIcu]);
 
-    const value = { icu, accessLevel, token, fetchICU, loading };
+    const value = { icu, accessLevel, fetchICU, loading };
 
     return <ICUContext.Provider value={value}>{children}</ICUContext.Provider>;
 }
 
-export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string }) {
+export function ICUPageContent({ initialIcu }: { initialIcu: ICU }) {
     return (
-        <ICUProvider initialIcu={initialIcu} initialAccessLevel={initialAccessLevel} token={token}>
-            <PageContent initialIcu={initialIcu}/>
+        <ICUProvider initialIcu={initialIcu}>
+            <PageContent />
         </ICUProvider>
     );
 }
 
-
-function PageContent({ initialIcu } : { initialIcu: ICU}) {
+function PageContent() {
   const { icu, accessLevel, fetchICU, loading } = useICUContext();
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
@@ -336,9 +332,7 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
   const handleDialogChange = async (open: boolean) => {
     if (!open) {
       setSelectedBed(null);
-      if (accessLevel === 'edit') {
-        await fetchICU();
-      }
+      await fetchICU();
     }
   }
 
@@ -354,8 +348,7 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
           Object.assign(bed, status);
       }
     }
-    // setIcu(newIcu); // This would require setIcu in context
-
+    
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
     if (!result.success) {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
@@ -446,7 +439,7 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
   if (loading || !icu) {
       return (
         <div className="flex flex-col h-full">
-            <Header icuName={initialIcu?.name}>
+            <Header icuName={icu?.name}>
                  <div className="flex items-center gap-2 animate-pulse">
                     <Skeleton className="h-8 w-8" />
                     <Skeleton className="h-8 w-24" />
@@ -939,8 +932,3 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
     </div>
   );
 }
-
-    
-
-    
-
