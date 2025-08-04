@@ -319,7 +319,9 @@ export async function manageHallsAndBeds(
             case 'add-bed':
                 const hallForNewBed = icu.halls.find((h: Hall) => h.id === payload.hallId);
                 if (hallForNewBed) {
-                    const newBed: Bed = { id: `b${data.nextBedId++}`, name: `${hallForNewBed.beds.length + 1}`, status: null };
+                    const bedNumbers = hallForNewBed.beds.map(b => parseInt(b.name || '0')).filter(n => !isNaN(n));
+                    const nextBedNumber = bedNumbers.length > 0 ? Math.max(...bedNumbers) + 1 : 1;
+                    const newBed: Bed = { id: `b${data.nextBedId++}`, name: `${nextBedNumber}`, status: null };
                     hallForNewBed.beds.push(newBed);
                 } else finalResult = { error: 'Hall not found.', success: false };
                 break;
