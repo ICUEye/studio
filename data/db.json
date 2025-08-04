@@ -291,7 +291,8 @@
             {
               "id": "b24",
               "name": "A6",
-              "status": null
+              "status": null,
+              "isBooked": false
             },
             {
               "id": "b25",

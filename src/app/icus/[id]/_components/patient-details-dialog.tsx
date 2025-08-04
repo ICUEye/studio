@@ -336,7 +336,7 @@ export function PatientDetailsDialog({
                             <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required disabled={!isEditing} />
                         </div>
                     </div>
-                    <div className="flex flex-wrap gap-4">
+                    <div className="flex flex-wrap gap-4 items-end">
                         <div className="space-y-2">
                             <Label htmlFor="admission-date">Admission Date</Label>
                             <Popover open={isAdmissionDateOpen} onOpenChange={setIsAdmissionDateOpen}>
