@@ -348,7 +348,7 @@ function PageContent() {
   const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
 
   const handleBedClick = (bed: Bed) => {
-    if (bed.isBooked || bed.isUnavailable) {
+    if (accessLevel === 'view' && !bed.patient && !bed.isBooked && !bed.isUnavailable) {
         return;
     }
      if (accessLevel === 'view' && !bed.patient) {
