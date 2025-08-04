@@ -91,15 +91,15 @@ function ICUListItem({ icu, onIcuChange }: { icu: ICU, onIcuChange: () => void }
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="supervisorPassword">New Supervisor Password</Label>
-                        <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
+                        <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3" autoComplete="new-password" />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="peekPassword">New Peek Password</Label>
-                        <Input id="peekPassword" name="peekPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
+                        <Input id="peekPassword" name="peekPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3" autoComplete="new-password" />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="editPassword">New Edit Password</Label>
-                        <Input id="editPassword" name="editPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3"/>
+                        <Input id="editPassword" name="editPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3" autoComplete="new-password" />
                     </div>
                     <DialogFooter>
                         <DialogClose asChild>

@@ -56,15 +56,15 @@ export function AddICUForm({ onIcuAdded }: { onIcuAdded: () => void }) {
             </div>
              <div className="space-y-2">
                 <Label htmlFor="supervisorPassword">Supervisor Password</Label>
-                <Input id="supervisorPassword" name="supervisorPassword" type="password" required />
+                <Input id="supervisorPassword" name="supervisorPassword" type="password" required autoComplete="new-password" />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="peekPassword">Peek Password (View-only)</Label>
-                <Input id="peekPassword" name="peekPassword" type="password" required />
+                <Input id="peekPassword" name="peekPassword" type="password" required autoComplete="new-password" />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="editPassword">Edit Password (Full access)</Label>
-                <Input id="editPassword" name="editPassword" type="password" required />
+                <Input id="editPassword" name="editPassword" type="password" required autoComplete="new-password" />
             </div>
         </div>
         <div className="mt-6 flex justify-end">

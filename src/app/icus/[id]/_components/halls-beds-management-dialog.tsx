@@ -29,7 +29,9 @@ const ManagementContent = memo(({
     onRenameBed,
     onUpdateBedStatus,
     onDeleteBed,
-    onSettingsUpdate
+    onSettingsUpdate,
+    activeTab,
+    setActiveTab
 }: {
     icu: ICU,
     onAddHall: (name: string) => Promise<any>,
@@ -40,7 +42,9 @@ const ManagementContent = memo(({
     onRenameBed: (hallId: string, bedId: string, newName: string) => void,
     onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
     onDeleteBed: (hallId: string, bedId: string) => void,
-    onSettingsUpdate: (formData: FormData) => Promise<void>
+    onSettingsUpdate: (formData: FormData) => Promise<void>,
+    activeTab: string,
+    setActiveTab: (tab: string) => void
 }) => {
     const [editingBedId, setEditingBedId] = useState<string | null>(null);
     const [editingBedName, setEditingBedName] = useState('');
@@ -50,11 +54,9 @@ const ManagementContent = memo(({
         return <div className="flex justify-center items-center h-64"><p>Loading ICU data...</p></div>;
     }
     
-    const defaultTab = icu.halls && icu.halls.length > 0 ? icu.halls[0].id : "settings";
-
     return (
      <div className="space-y-4">
-       <Tabs defaultValue={defaultTab} className="w-full">
+       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <div className="flex items-center gap-4 mb-4">
                 <TabsList className="flex-wrap h-auto">
                     {icu.halls?.map((hall) => (
@@ -175,15 +177,15 @@ const ManagementContent = memo(({
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
                                 <div className="space-y-2">
                                     <Label htmlFor="supervisorPassword">Supervisor Password</Label>
-                                    <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="Leave blank to keep current" />
+                                    <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="Leave blank to keep current" autoComplete="new-password" />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="peekPassword">Peek Password (View-only)</Label>
-                                    <Input id="peekPassword" name="peekPassword" type="password" placeholder="Leave blank to keep current" />
+                                    <Input id="peekPassword" name="peekPassword" type="password" placeholder="Leave blank to keep current" autoComplete="new-password" />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="editPassword">Edit Password (Full access)</Label>
-                                    <Input id="editPassword" name="editPassword" type="password" placeholder="Leave blank to keep current" />
+                                    <Input id="editPassword" name="editPassword" type="password" placeholder="Leave blank to keep current" autoComplete="new-password" />
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Bilirubin &amp; Creatinine Unit</Label>
@@ -222,6 +224,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
   const { toast } = useToast();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
+  const [activeTab, setActiveTab] = useState('');
 
   const fetchICU = useCallback(async () => {
     try {
@@ -231,11 +234,18 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
           setIcu(null);
       } else {
         setIcu(fetchedIcu || null);
+        if (fetchedIcu?.halls?.length) {
+            if(!activeTab || !fetchedIcu.halls.find(h => h.id === activeTab)) {
+                setActiveTab(fetchedIcu.halls[0].id);
+            }
+        } else {
+            setActiveTab('settings');
+        }
       }
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
     }
-  }, [icuId, toast]);
+  }, [icuId, toast, activeTab]);
 
   useEffect(() => {
     if (open) {
@@ -260,15 +270,16 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall', payload: any) => {
     const originalIcu = icu;
     
-    // Optimistic UI updates are handled before calling this function
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
-      // The result from the server action might contain the updated ICU state, including new IDs.
       if (result.icu) {
           handleOptimisticUpdate(() => result.icu);
+          if (action === 'add-hall') {
+            const newHall = result.icu.halls[result.icu.halls.length - 1];
+            setActiveTab(newHall.id);
+          }
       } else {
-          // Fallback to refetching if the updated ICU isn't returned directly.
           const { icu: fetchedIcu } = await getICUById(icuId);
           if (fetchedIcu) {
               setIcu(fetchedIcu);
@@ -276,7 +287,6 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
       }
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      // Revert on error
       if (originalIcu) setIcu(originalIcu);
     }
 
@@ -359,14 +369,25 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
         handleAction('discharge-all-beds-in-hall', { hallId: hall.id });
     }, [handleOptimisticUpdate, icuId]);
     
-    const onDeleteHall = useCallback((hall: Hall) => {
+    const onDeleteHall = useCallback((hallToDelete: Hall) => {
         handleOptimisticUpdate(currentIcu => {
           if (!currentIcu) return null;
-          currentIcu.halls = currentIcu.halls?.filter(h => h.id !== hall.id);
+          const hallIndex = currentIcu.halls?.findIndex(h => h.id === hallToDelete.id);
+          if (hallIndex === -1 || !currentIcu.halls) return currentIcu;
+
+          currentIcu.halls = currentIcu.halls.filter(h => h.id !== hallToDelete.id);
+          
+          if(activeTab === hallToDelete.id) {
+            if (currentIcu.halls.length > 0) {
+              setActiveTab(currentIcu.halls[0].id);
+            } else {
+              setActiveTab('settings');
+            }
+          }
           return currentIcu;
         });
-        handleAction('delete-hall', { hallId: hall.id });
-    }, [handleOptimisticUpdate, icuId]);
+        handleAction('delete-hall', { hallId: hallToDelete.id });
+    }, [handleOptimisticUpdate, icuId, activeTab]);
 
     const onAddBed = useCallback((hallId: string) => {
         const tempBedId = `temp-bed-${Date.now()}`;
@@ -413,6 +434,8 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
                   onUpdateBedStatus={handleUpdateBedStatus}
                   onDeleteBed={onDeleteBed}
                   onSettingsUpdate={handleSettingsUpdate}
+                  activeTab={activeTab}
+                  setActiveTab={setActiveTab}
                 />
               ) : (
                 <div className="flex justify-center items-center h-full"><p>Loading...</p></div>
