@@ -84,16 +84,7 @@ const ManagementContent = memo(({
                                         </TooltipTrigger>
                                         <TooltipContent><p>Move Down</p></TooltipContent>
                                     </Tooltip>
-                                    <RenameHallDialog hall={hall} onRenameHall={onRenameHall}>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                 <Button size="icon" variant="ghost" className="h-7 w-7">
-                                                    <Edit className="h-4 w-4" />
-                                                </Button>
-                                            </TooltipTrigger>
-                                            <TooltipContent><p>Rename Hall</p></TooltipContent>
-                                        </Tooltip>
-                                    </RenameHallDialog>
+                                    <RenameHallDialog hall={hall} onRenameHall={onRenameHall} />
                                     <AlertDialog>
                                         <TooltipProvider>
                                             <Tooltip>
@@ -532,7 +523,7 @@ const AddHallDialog = ({ onAddHall }: { onAddHall: (name: string) => Promise<any
     );
 }
 
-const RenameHallDialog = ({ hall, onRenameHall, children }: { hall: Hall, onRenameHall: (hallId: string, newName: string) => Promise<any>, children: ReactNode }) => {
+const RenameHallDialog = ({ hall, onRenameHall }: { hall: Hall, onRenameHall: (hallId: string, newName: string) => Promise<any> }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [editingHallName, setEditingHallName] = useState(hall.name);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -562,9 +553,18 @@ const RenameHallDialog = ({ hall, onRenameHall, children }: { hall: Hall, onRena
     
     return (
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogTrigger onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsOpen(true); }} asChild>
-            {children}
-        </DialogTrigger>
+        <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <DialogTrigger asChild>
+                        <Button size="icon" variant="ghost" className="h-7 w-7">
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    </DialogTrigger>
+                </TooltipTrigger>
+                <TooltipContent><p>Rename Hall</p></TooltipContent>
+            </Tooltip>
+        </TooltipProvider>
         <DialogContent>
             <DialogHeader>
                 <DialogTitle>Rename Hall</DialogTitle>
@@ -584,7 +584,7 @@ const RenameHallDialog = ({ hall, onRenameHall, children }: { hall: Hall, onRena
                     <DialogClose asChild>
                        <Button type="button" variant="outline" disabled={isSubmitting}>Cancel</Button>
                     </DialogClose>
-                    <Button type="submit" disabled={isSubmitting || !editingHallName.trim()}>
+                    <Button type="submit" disabled={isSubmitting || !editingHallName.trim() || editingHallName.trim() === hall.name}>
                         {isSubmitting ? 'Saving...' : 'Save Changes'}
                     </Button>
                 </DialogFooter>
@@ -675,3 +675,5 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
+
+    
