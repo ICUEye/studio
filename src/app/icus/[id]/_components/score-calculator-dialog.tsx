@@ -102,19 +102,16 @@ export function ScoreCalculatorDialog({
 }: ScoreCalculatorDialogProps) {
 
   useEffect(() => {
-    if (open && scoreType === 'apache') {
+    if (open && scoreType === 'apache' && patient.age && apacheState.age === '0') {
         const newApacheState = { ...apacheState };
-        if (patient.age) {
-          if (patient.age >= 75) newApacheState.age = '6';
-          else if (patient.age >= 65) newApacheState.age = '5';
-          else if (patient.age >= 55) newApacheState.age = '3';
-          else if (patient.age >= 45) newApacheState.age = '2';
-          else newApacheState.age = '0';
-        }
+        if (patient.age >= 75) newApacheState.age = '6';
+        else if (patient.age >= 65) newApacheState.age = '5';
+        else if (patient.age >= 55) newApacheState.age = '3';
+        else if (patient.age >= 45) newApacheState.age = '2';
+        else newApacheState.age = '0';
         setApacheState(newApacheState);
     }
-    // No change needed for SOFA as it's less dependent on initial patient data in this implementation
-  }, [open, scoreType, patient.age]); // Only re-run if these specific dependencies change
+  }, [open, scoreType, patient.age, apacheState, setApacheState]); 
 
   const calculateSofaScore = () => {
     return Object.values(sofaState).reduce((sum, value) => sum + Number(value), 0);
@@ -281,14 +278,14 @@ export function ScoreCalculatorDialog({
             {units === 'mg/dL' ? (
                 <>
                     <SelectItem value="0">&lt; 1.5</SelectItem>
-                    <SelectItem value="2">1.5-1.9 or (Acute Renal Failure)</SelectItem>
+                    <SelectItem value="2">1.5-1.9 (or Acute Renal Failure)</SelectItem>
                     <SelectItem value="3">2.0-3.4</SelectItem>
                     <SelectItem value="4">&gt;= 3.5</SelectItem>
                 </>
             ) : (
                 <>
                     <SelectItem value="0">&lt; 133</SelectItem>
-                    <SelectItem value="2">133-176 or (Acute Renal Failure)</SelectItem>
+                    <SelectItem value="2">133-176 (or Acute Renal Failure)</SelectItem>
                     <SelectItem value="3">177-308</SelectItem>
                     <SelectItem value="4">&gt;= 309</SelectItem>
                 </>
