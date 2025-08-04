@@ -18,6 +18,16 @@ export interface SofaState {
   renal: string;
 }
 
+export const initialSofaState: SofaState = {
+    respiration: '0',
+    coagulation: '0',
+    liver: '0',
+    cardiovascular: '0',
+    cns: '0',
+    renal: '0'
+};
+
+
 export interface ApacheState {
   temperature: string;
   map: string;
@@ -34,6 +44,23 @@ export interface ApacheState {
   age: string;
   chronicHealth: string;
 }
+
+export const initialApacheState: ApacheState = {
+    temperature: '0',
+    map: '0',
+    heartRate: '0',
+    respiratoryRate: '0',
+    oxygenation: '0',
+    arterialPh: '0',
+    serumSodium: '0',
+    serumPotassium: '0',
+    serumCreatinine: '0',
+    hematocrit: '0',
+    wbc: '0',
+    gcs: '0',
+    age: '0',
+    chronicHealth: '0'
+};
 
 interface ScoreCalculatorDialogProps {
   scoreType: 'sofa' | 'apache';
@@ -204,80 +231,80 @@ export function ScoreCalculatorDialog({
             <SelectItem value="5">Yes, for elective postoperative patients</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Rectal Temperature (°C)" id="apache-temp" value={apacheState.temperature} onValueChange={v => handleApacheChange('temperature', v)}>
-            <SelectItem value="4">&gt;= 41 or &lt;= 29.9</SelectItem>
-            <SelectItem value="3">39-40.9 or 30-31.9</SelectItem>
-            <SelectItem value="2">32-33.9</SelectItem>
-            <SelectItem value="1">38.5-38.9 or 34-35.9</SelectItem>
             <SelectItem value="0">36-38.4</SelectItem>
+            <SelectItem value="1">34-35.9 or 38.5-38.9</SelectItem>
+            <SelectItem value="2">32-33.9</SelectItem>
+            <SelectItem value="3">30-31.9 or 39-40.9</SelectItem>
+            <SelectItem value="4">&lt;= 29.9 or &gt;= 41</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Mean Arterial Pressure (mmHg)" id="apache-map" value={apacheState.map} onValueChange={v => handleApacheChange('map', v)}>
-            <SelectItem value="4">&gt;= 160 or &lt;= 49</SelectItem>
-            <SelectItem value="3">130-159</SelectItem>
-            <SelectItem value="2">110-129 or 50-69</SelectItem>
             <SelectItem value="0">70-109</SelectItem>
+            <SelectItem value="2">50-69 or 110-129</SelectItem>
+            <SelectItem value="3">130-159</SelectItem>
+            <SelectItem value="4">&lt;= 49 or &gt;= 160</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Heart Rate (beats/min)" id="apache-hr" value={apacheState.heartRate} onValueChange={v => handleApacheChange('heartRate', v)}>
-            <SelectItem value="4">&gt;= 180 or &lt;= 39</SelectItem>
-            <SelectItem value="3">140-179 or 40-54</SelectItem>
-            <SelectItem value="2">110-139 or 55-69</SelectItem>
             <SelectItem value="0">70-109</SelectItem>
+            <SelectItem value="2">55-69 or 110-139</SelectItem>
+            <SelectItem value="3">40-54 or 140-179</SelectItem>
+            <SelectItem value="4">&lt;= 39 or &gt;= 180</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Respiratory Rate (breaths/min)" id="apache-rr" value={apacheState.respiratoryRate} onValueChange={v => handleApacheChange('respiratoryRate', v)}>
-            <SelectItem value="4">&gt;= 50 or &lt;= 5</SelectItem>
-            <SelectItem value="3">35-49</SelectItem>
-            <SelectItem value="2">6-9</SelectItem>
-            <SelectItem value="1">25-34 or 10-11</SelectItem>
             <SelectItem value="0">12-24</SelectItem>
+            <SelectItem value="1">10-11 or 25-34</SelectItem>
+            <SelectItem value="2">6-9</SelectItem>
+            <SelectItem value="3">35-49</SelectItem>
+            <SelectItem value="4">&lt;= 5 or &gt;= 50</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Arterial pH" id="apache-ph" value={apacheState.arterialPh} onValueChange={v => handleApacheChange('arterialPh', v)}>
-            <SelectItem value="4">&gt;= 7.7 or &lt; 7.15</SelectItem>
-            <SelectItem value="3">7.6-7.69 or 7.15-7.24</SelectItem>
-            <SelectItem value="2">7.25-7.32</SelectItem>
-            <SelectItem value="1">7.5-7.59</SelectItem>
             <SelectItem value="0">7.33-7.49</SelectItem>
+            <SelectItem value="1">7.5-7.59</SelectItem>
+            <SelectItem value="2">7.25-7.32</SelectItem>
+            <SelectItem value="3">7.15-7.24 or 7.6-7.69</SelectItem>
+            <SelectItem value="4">&lt; 7.15 or &gt;= 7.7</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Serum Sodium (mmol/L)" id="apache-sodium" value={apacheState.serumSodium} onValueChange={v => handleApacheChange('serumSodium', v)}>
-            <SelectItem value="4">&gt;= 180 or &lt;= 110</SelectItem>
-            <SelectItem value="3">160-179 or 111-119</SelectItem>
-            <SelectItem value="2">155-159 or 120-129</SelectItem>
-            <SelectItem value="1">150-154</SelectItem>
             <SelectItem value="0">130-149</SelectItem>
+            <SelectItem value="1">150-154</SelectItem>
+            <SelectItem value="2">120-129 or 155-159</SelectItem>
+            <SelectItem value="3">111-119 or 160-179</SelectItem>
+            <SelectItem value="4">&lt;= 110 or &gt;= 180</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Serum Potassium (mmol/L)" id="apache-potassium" value={apacheState.serumPotassium} onValueChange={v => handleApacheChange('serumPotassium', v)}>
-            <SelectItem value="4">&gt;= 7 or &lt; 2.5</SelectItem>
-            <SelectItem value="3">6-6.9</SelectItem>
-            <SelectItem value="2">2.5-2.9</SelectItem>
-            <SelectItem value="1">5.5-5.9 or 3-3.4</SelectItem>
             <SelectItem value="0">3.5-5.4</SelectItem>
+            <SelectItem value="1">3-3.4 or 5.5-5.9</SelectItem>
+            <SelectItem value="2">2.5-2.9</SelectItem>
+            <SelectItem value="3">6-6.9</SelectItem>
+            <SelectItem value="4">&lt; 2.5 or &gt;= 7</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label={getApacheCreatinineLabel()} id="apache-creatinine" value={apacheState.serumCreatinine} onValueChange={v => handleApacheChange('serumCreatinine', v)}>
             {units === 'mg/dL' ? (
                 <>
-                    <SelectItem value="4">&gt;= 3.5</SelectItem>
-                    <SelectItem value="3">2.0-3.4</SelectItem>
-                    <SelectItem value="2">1.5-1.9 or (Acute Renal Failure)</SelectItem>
                     <SelectItem value="0">&lt; 1.5</SelectItem>
+                    <SelectItem value="2">1.5-1.9 or (Acute Renal Failure)</SelectItem>
+                    <SelectItem value="3">2.0-3.4</SelectItem>
+                    <SelectItem value="4">&gt;= 3.5</SelectItem>
                 </>
             ) : (
                 <>
-                    <SelectItem value="4">&gt;= 309</SelectItem>
-                    <SelectItem value="3">177-308</SelectItem>
-                    <SelectItem value="2">133-176 or (Acute Renal Failure)</SelectItem>
                     <SelectItem value="0">&lt; 133</SelectItem>
+                    <SelectItem value="2">133-176 or (Acute Renal Failure)</SelectItem>
+                    <SelectItem value="3">177-308</SelectItem>
+                    <SelectItem value="4">&gt;= 309</SelectItem>
                 </>
             )}
         </SelectWithLabel>
         <SelectWithLabel label="Hematocrit (%)" id="apache-hct" value={apacheState.hematocrit} onValueChange={v => handleApacheChange('hematocrit', v)}>
-            <SelectItem value="4">&gt;= 60 or &lt; 20</SelectItem>
-            <SelectItem value="2">50-59.9 or 20-29.9</SelectItem>
-            <SelectItem value="1">46-49.9</SelectItem>
             <SelectItem value="0">30-45.9</SelectItem>
+            <SelectItem value="1">46-49.9</SelectItem>
+            <SelectItem value="2">20-29.9 or 50-59.9</SelectItem>
+            <SelectItem value="4">&lt; 20 or &gt;= 60</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="White Blood Count (1000s)" id="apache-wbc" value={apacheState.wbc} onValueChange={v => handleApacheChange('wbc', v)}>
-            <SelectItem value="4">&gt;= 40 or &lt; 1</SelectItem>
-            <SelectItem value="2">20-39.9 or 1-2.9</SelectItem>
-            <SelectItem value="1">15-19.9</SelectItem>
             <SelectItem value="0">3-14.9</SelectItem>
+            <SelectItem value="1">15-19.9</SelectItem>
+            <SelectItem value="2">1-2.9 or 20-39.9</SelectItem>
+            <SelectItem value="4">&lt; 1 or &gt;= 40</SelectItem>
         </SelectWithLabel>
          <SelectWithLabel label="Glasgow Coma Score (GCS)" id="apache-gcs" value={apacheState.gcs} onValueChange={v => handleApacheChange('gcs', v)}>
             <SelectItem value="0">15</SelectItem>

@@ -21,7 +21,7 @@ import { CalendarIcon, Calculator, Edit, Bed as BedIcon, BookText, FlaskConical 
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Dispatch, SetStateAction } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { updatePatientDetails, dischargePatient } from '@/lib/actions';
 import { ScoreCalculatorDialog, SofaState, ApacheState } from './score-calculator-dialog';
@@ -77,45 +77,26 @@ const getInitialPatientState = (patient?: Patient): Patient => {
     return initialState;
 };
 
-const initialSofaState: SofaState = {
-    respiration: '0',
-    coagulation: '0',
-    liver: '0',
-    cardiovascular: '0',
-    cns: '0',
-    renal: '0'
-};
-
-const initialApacheState: ApacheState = {
-    temperature: '0',
-    map: '0',
-    heartRate: '0',
-    respiratoryRate: '0',
-    oxygenation: '0',
-    arterialPh: '0',
-    serumSodium: '0',
-    serumPotassium: '0',
-    serumCreatinine: '0',
-    hematocrit: '0',
-    wbc: '0',
-    gcs: '0',
-    age: '0',
-    chronicHealth: '0'
-};
-
-
 export function PatientDetailsDialog({
   icu,
   bed,
   open,
   onOpenChange,
   onPatientUpdate,
+  sofaState,
+  setSofaState,
+  apacheState,
+  setApacheState,
 }: {
   icu: ICU;
   bed: Bed;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onPatientUpdate: () => void;
+  sofaState: SofaState;
+  setSofaState: Dispatch<SetStateAction<SofaState>>;
+  apacheState: ApacheState;
+  setApacheState: Dispatch<SetStateAction<ApacheState>>;
 }) {
   const [patient, setPatient] = useState<Patient>(() => getInitialPatientState(bed.patient));
   const isNewPatient = !bed.patient?.id;
@@ -125,9 +106,6 @@ export function PatientDetailsDialog({
   const [isIntubationDateOpen, setIsIntubationDateOpen] = useState(false);
   const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
   const [isLabsDialogOpen, setIsLabsDialogOpen] = useState(false);
-
-  const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
-  const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
 
   useEffect(() => {
     setIsEditing(isNewPatient);
@@ -147,8 +125,6 @@ export function PatientDetailsDialog({
         setPatient(initialState);
         setAdmissionDate(initialState.admissionDate ? new Date(initialState.admissionDate) : new Date());
         setIsEditing(isNewPatient);
-        setSofaState(initialSofaState);
-        setApacheState(initialApacheState);
     }
   }, [bed, isNewPatient, open]);
 

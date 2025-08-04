@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -23,6 +24,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import Header from '@/components/header';
+import type { SofaState, ApacheState } from './score-calculator-dialog';
+import { initialSofaState, initialApacheState } from './score-calculator-dialog';
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
     const [needsUpdate, setNeedsUpdate] = useState(false);
@@ -301,6 +304,9 @@ function PageContent() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
   const [hallFilter, setHallFilter] = useState<string[]>([]);
+  
+  const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
+  const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
 
   useEffect(() => {
     if (icu?.halls) {
@@ -903,6 +909,10 @@ function PageContent() {
                 open={!!selectedBed}
                 onOpenChange={handleDialogChange}
                 onPatientUpdate={fetchICU}
+                sofaState={sofaState}
+                setSofaState={setSofaState}
+                apacheState={apacheState}
+                setApacheState={setApacheState}
             />
         )}
          {isManagementOpen && icu && (
@@ -916,3 +926,4 @@ function PageContent() {
     </div>
   );
 }
+
