@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,8 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { useState } from 'react';
-import { useActionState } from 'react-dom';
+import { useState, useEffect } from 'react';
 import { authenticateICU } from '@/lib/actions';
 import { useFormStatus } from 'react-dom';
 import { Lock } from 'lucide-react';
@@ -23,21 +23,28 @@ function SubmitButton() {
 }
 
 function IcuCard({ icu }: { icu: Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>}) {
-    const [state, formAction] = useActionState(authenticateICU, { success: false });
+    const [state, setState] = useState<{ success: boolean; error?: string; token?: string }>({ success: false });
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const router = useRouter();
     const { toast } = useToast();
 
-    if (state.success && state.token) {
-        router.push(`/icus/${icu.id}?token=${state.token}`);
-    } else if (state.error) {
-        toast({
-            title: "Authentication Failed",
-            description: state.error,
-            variant: "destructive",
-        });
-        state.error = undefined; // Reset error to avoid showing toast again
-    }
+    useEffect(() => {
+        if (state.success && state.token) {
+            router.push(`/icus/${icu.id}?token=${state.token}`);
+        } else if (state.error) {
+            toast({
+                title: "Authentication Failed",
+                description: state.error,
+                variant: "destructive",
+            });
+            setState({ success: false }); // Reset error to avoid showing toast again
+        }
+    }, [state, icu.id, router, toast]);
+
+    const formAction = async (formData: FormData) => {
+        const result = await authenticateICU(state, formData);
+        setState(result);
+    };
     
     return (
          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
