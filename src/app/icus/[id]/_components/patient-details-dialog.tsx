@@ -423,7 +423,7 @@ export function PatientDetailsDialog({
                             </div>
                         </div>
                         <div className="flex-1 min-w-[200px] space-y-2">
-                            {isVentilatorSelected && (
+                            {isVentilatorSelected && !isTracheostomySelected && (
                             <div className="space-y-2">
                                 <Label htmlFor="intubation-date">Intubation Date</Label>
                                 <Popover open={isIntubationDateOpen} onOpenChange={setIsIntubationDateOpen}>
@@ -602,5 +602,3 @@ export function PatientDetailsDialog({
     </>
   );
 }
-
-    

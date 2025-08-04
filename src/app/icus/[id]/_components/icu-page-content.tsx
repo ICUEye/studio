@@ -391,7 +391,7 @@ function PageContent() {
   const renderHeaderFilters = () => {
     if (!icu) return null;
     return (
-        <div className="flex items-center gap-2 flex-nowrap justify-end w-full overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-2 justify-end w-full">
             <SearchDialog searchTerm={searchTerm} onSearchTermChange={setSearchTerm} />
             {icu && icu.halls && icu.halls.length > 1 && (
                 <div className="flex items-center gap-1 rounded-md border bg-muted p-0.5">
@@ -796,8 +796,9 @@ function PageContent() {
                                     getCardBackgroundColor(bed.patient)
                                 )}
                                 onClick={() => {
-                                  if (bed.isBooked || bed.isUnavailable) return;
-                                  if (isBedClickable) handleBedClick(bed);
+                                  if (isBedClickable) {
+                                    handleBedClick(bed);
+                                  }
                                 }}
                             >
                                 {!isMinimized && bed.status && (
