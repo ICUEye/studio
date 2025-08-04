@@ -141,8 +141,15 @@ export async function authenticateICU(formData: FormData): Promise<{ success: bo
         return { success: false, error: 'ICU not found.' };
     }
 
-    if (password === icu.peekPassword || password === icu.editPassword) {
-        return { success: true, redirectUrl: `/icus/${icu.id}` };
+    let accessLevel: 'view' | 'edit' | null = null;
+    if (password === icu.peekPassword) {
+        accessLevel = 'view';
+    } else if (password === icu.editPassword) {
+        accessLevel = 'edit';
+    }
+
+    if (accessLevel) {
+        return { success: true, redirectUrl: `/icus/${icu.id}?access=${accessLevel}` };
     }
 
     return { success: false, error: 'Incorrect password.' };

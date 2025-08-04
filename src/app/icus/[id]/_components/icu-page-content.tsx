@@ -121,15 +121,15 @@ function SearchDialog({ searchTerm, onSearchTermChange }: { searchTerm: string, 
                         </DialogTrigger>
                     </TooltipTrigger>
                     <TooltipContent>
-                        <p>Search Patient</p>
+                        <p>Search Patient or Bed</p>
                     </TooltipContent>
                 </Tooltip>
             </TooltipProvider>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Search Patient</DialogTitle>
+                    <DialogTitle>Search Patient or Bed</DialogTitle>
                     <DialogDescription>
-                        Enter a patient name or ID to search.
+                        Enter a patient name, ID, or bed name to search.
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSearch}>
@@ -141,7 +141,7 @@ function SearchDialog({ searchTerm, onSearchTermChange }: { searchTerm: string, 
                              <Input
                                 ref={inputRef}
                                 id="search-input"
-                                placeholder="Patient name or ID..."
+                                placeholder="Patient name, ID, or Bed name..."
                                 value={searchTerm}
                                 onChange={(e) => onSearchTermChange(e.target.value)}
                             />
@@ -239,6 +239,7 @@ interface ICUContextType {
     icu: ICU | null;
     fetchICU: () => void;
     loading: boolean;
+    accessLevel: 'view' | 'edit';
 }
 
 const ICUContext = React.createContext<ICUContextType | null>(null);
@@ -251,8 +252,9 @@ const useICUContext = () => {
     return context;
 };
 
-const ICUProvider = ({ initialIcu, children }: { initialIcu: ICU, children: React.ReactNode }) => {
+const ICUProvider = ({ initialIcu, initialAccessLevel, children }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', children: React.ReactNode }) => {
     const [icu, setIcu] = useState<ICU | null>(initialIcu);
+    const [accessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
 
@@ -279,21 +281,21 @@ const ICUProvider = ({ initialIcu, children }: { initialIcu: ICU, children: Reac
         setIcu(initialIcu);
     }, [initialIcu]);
 
-    const value = { icu, fetchICU, loading };
+    const value = { icu, fetchICU, loading, accessLevel };
 
     return <ICUContext.Provider value={value}>{children}</ICUContext.Provider>;
 }
 
-export function ICUPageContent({ initialIcu }: { initialIcu: ICU }) {
+export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit' }) {
     return (
-        <ICUProvider initialIcu={initialIcu}>
+        <ICUProvider initialIcu={initialIcu} initialAccessLevel={initialAccessLevel}>
             <PageContent />
         </ICUProvider>
     );
 }
 
 function PageContent() {
-  const { icu, fetchICU, loading } = useICUContext();
+  const { icu, fetchICU, loading, accessLevel } = useICUContext();
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
   
@@ -353,6 +355,9 @@ function PageContent() {
 
   const handleBedClick = (bed: Bed) => {
     if (bed.isBooked || bed.isUnavailable) {
+        return;
+    }
+     if (accessLevel === 'view' && !bed.patient) {
         return;
     }
     setSelectedBed(bed);
@@ -497,8 +502,11 @@ function PageContent() {
       const bedsWithPatients = hall.beds.filter(bed => {
         // Search filter
         if (searchTerm.trim()) {
-          if (!bed.patient) return false;
           const searchTermLower = searchTerm.toLowerCase();
+          const bedName = bed.name?.toLowerCase() || '';
+          if (bedName.includes(searchTermLower)) return true;
+          
+          if (!bed.patient) return false;
           const patientName = bed.patient.name?.toLowerCase() || '';
           const patientId = bed.patient.id?.toLowerCase() || '';
           if (!(patientName.includes(searchTermLower) || patientId.includes(searchTermLower))) {
@@ -609,7 +617,7 @@ function PageContent() {
        <div className="h-8 w-8">
           <HelpDialog />
        </div>
-       <SupervisorAuthDialog onAuthenticated={() => setIsManagementOpen(true)} />
+       {accessLevel === 'edit' && <SupervisorAuthDialog onAuthenticated={() => setIsManagementOpen(true)} /> }
       <TooltipProvider>
           <Tooltip>
               <TooltipTrigger asChild>
@@ -754,20 +762,20 @@ function PageContent() {
                             {hall.beds.map((bed: Bed) => {
                              const criticalValuesArray = bed.patient?.criticalValues?.split(',').map(v => v.trim()).filter(Boolean) || [];
                              const hasMultipleCriticals = criticalValuesArray.length > 1;
-
+                             const isBedClickable = accessLevel === 'edit' || (bed.patient && accessLevel === 'view') || (accessLevel === 'edit' && !bed.patient);
                             return (
                             <Card 
                                 key={bed.id} 
                                 className={cn(
                                     'transition-shadow relative overflow-hidden flex flex-col',
-                                    !bed.patient && 'cursor-pointer hover:shadow-lg',
-                                    bed.isBooked || bed.isUnavailable ? 'cursor-default' : 'cursor-pointer hover:shadow-lg',
+                                    isBedClickable && 'cursor-pointer hover:shadow-lg',
+                                    bed.isBooked || bed.isUnavailable ? 'cursor-default' : '',
                                     !bed.patient && !bed.isBooked && 'bg-muted/50',
                                     bed.isBooked && 'bg-blue-200',
                                     bed.isUnavailable && 'bg-gray-200 opacity-70',
                                     getCardBackgroundColor(bed.patient)
                                 )}
-                                onClick={() => handleBedClick(bed)}
+                                onClick={() => isBedClickable && handleBedClick(bed)}
                             >
                                 {!isMinimized && bed.status && (
                                     <div className={cn(
@@ -790,7 +798,7 @@ function PageContent() {
                                     <div className="flex justify-between items-start gap-x-2">
                                         <div className="flex-grow">
                                             <div className="flex items-center gap-2">
-                                                    <div className="flex items-center gap-2">
+                                                    <div className="flex items-center gap-2 flex-grow">
                                                         {isMinimized && bed.status && (
                                                             <div className={cn(bed.status === 'Isolation' && 'text-yellow-500', bed.status === 'CPR' && 'text-red-500')}>
                                                                 {bed.status === 'Isolation' && <Biohazard className="h-4 w-4" />}
@@ -799,16 +807,16 @@ function PageContent() {
                                                         )}
                                                         <CardTitle className={cn('font-semibold', isMinimized ? 'text-base' : 'text-lg')}>{bed.name || `Bed ${bed.id}`}</CardTitle>
                                                     </div>
-                                                     {bed.patient && isMinimized && (
+                                                     {bed.patient && (
                                                         <div className="flex items-center gap-1">
                                                             <div className={cn("p-1 rounded-full px-1.5 py-0.5 border border-foreground/30 whitespace-nowrap text-xs", getSofaScoreColor(bed.patient.sofaScore))}>
                                                                 <span className="font-bold">
-                                                                    {bed.patient.sofaScore === '' || bed.patient.sofaScore === null || bed.patient.sofaScore === undefined ? 'N/A' : bed.patient.sofaScore}
+                                                                    {isMinimized ? '' : 'SOFA: '}{bed.patient.sofaScore === '' || bed.patient.sofaScore === null || bed.patient.sofaScore === undefined ? 'N/A' : bed.patient.sofaScore}
                                                                 </span>
                                                             </div>
                                                             <div className={cn("p-1 rounded-full px-1.5 py-0.5 border border-foreground/30 whitespace-nowrap text-xs", getApacheScoreColor(bed.patient.apacheScore))}>
                                                                 <span className="font-bold">
-                                                                    {bed.patient.apacheScore === '' || bed.patient.apacheScore === null || bed.patient.apacheScore === undefined ? 'N/A' : bed.patient.apacheScore}
+                                                                   {isMinimized ? '' : 'APACHE: '}{bed.patient.apacheScore === '' || bed.patient.apacheScore === null || bed.patient.apacheScore === undefined ? 'N/A' : bed.patient.apacheScore}
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -817,18 +825,6 @@ function PageContent() {
                                             {bed.patient && !isMinimized && (
                                                 <>
                                                     <div className='text-base truncate font-semibold'>{bed.patient.name}</div>
-                                                    <div className="flex items-center gap-2 mt-1">
-                                                        <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap text-xs", getSofaScoreColor(bed.patient.sofaScore))}>
-                                                            <span className="font-bold">
-                                                                SOFA: {bed.patient.sofaScore === '' || bed.patient.sofaScore === null || bed.patient.sofaScore === undefined ? 'N/A' : bed.patient.sofaScore}
-                                                            </span>
-                                                        </div>
-                                                        <div className={cn("p-1 rounded-full px-2 py-0.5 border border-foreground/30 whitespace-nowrap text-xs", getApacheScoreColor(bed.patient.apacheScore))}>
-                                                            <span className="font-bold">
-                                                                APACHE: {bed.patient.apacheScore === '' || bed.patient.apacheScore === null || bed.patient.apacheScore === undefined ? 'N/A' : bed.patient.apacheScore}
-                                                            </span>
-                                                        </div>
-                                                    </div>
                                                 </>
                                             )}
                                             {bed.patient && !isMinimized && bed.patient.id && <div className="text-sm text-muted-foreground shrink-0">{bed.patient.id}</div>}
@@ -887,24 +883,26 @@ function PageContent() {
                                         ) : (
                                             <div className="flex flex-col items-center space-y-2">
                                                 <p className="text-muted-foreground font-semibold text-sm">Empty</p>
-                                                <div>
-                                                    <div className="flex items-center space-x-2">
-                                                        <Checkbox 
-                                                            id={`booked-${bed.id}`} 
-                                                            checked={bed.isBooked}
-                                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
-                                                        />
-                                                        <Label htmlFor={`booked-${bed.id}`} className="text-xs">Book</Label>
+                                                {accessLevel === 'edit' && (
+                                                    <div>
+                                                        <div className="flex items-center space-x-2">
+                                                            <Checkbox 
+                                                                id={`booked-${bed.id}`} 
+                                                                checked={bed.isBooked}
+                                                                onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
+                                                            />
+                                                            <Label htmlFor={`booked-${bed.id}`} className="text-xs">Book</Label>
+                                                        </div>
+                                                        <div className="flex items-center space-x-2">
+                                                            <Checkbox 
+                                                                id={`unavailable-${bed.id}`}
+                                                                checked={bed.isUnavailable}
+                                                                onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
+                                                            />
+                                                            <Label htmlFor={`unavailable-${bed.id}`} className="text-xs">Block</Label>
+                                                        </div>
                                                     </div>
-                                                    <div className="flex items-center space-x-2">
-                                                        <Checkbox 
-                                                            id={`unavailable-${bed.id}`}
-                                                            checked={bed.isUnavailable}
-                                                            onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
-                                                        />
-                                                        <Label htmlFor={`unavailable-${bed.id}`} className="text-xs">Block</Label>
-                                                    </div>
-                                                </div>
+                                                )}
                                             </div>
                                         )}
                                     </div>
@@ -932,6 +930,7 @@ function PageContent() {
                 setSofaState={setSofaState}
                 apacheState={apacheState}
                 setApacheState={setApacheState}
+                accessLevel={accessLevel}
             />
         )}
          {isManagementOpen && icu && (

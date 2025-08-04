@@ -57,13 +57,13 @@ function IcuCard({ icu }: { icu: Omit<ICU, 'halls' | 'peekPassword' | 'editPassw
             </DialogTrigger>
             <DialogContent className="sm:max-w-xs">
                 <DialogHeader className="text-center">
-                     <div className="mx-auto bg-primary/10 rounded-full p-3 w-fit mb-2">
-                        <Lock className="text-primary h-6 w-6" />
+                     <div className="mx-auto bg-primary/10 rounded-full p-2 w-fit mb-2">
+                        <Lock className="text-primary h-5 w-5" />
                     </div>
-                    <DialogTitle className="text-2xl font-bold">{icu.name}</DialogTitle>
+                    <DialogTitle className="text-xl font-bold">{icu.name}</DialogTitle>
                     <DialogDescription>Enter the password to access this ICU.</DialogDescription>
                 </DialogHeader>
-                <form action={formAction} className="space-y-4">
+                <form action={formAction} className="space-y-3">
                     <input type="hidden" name="icuId" value={icu.id} />
                     <div className="space-y-1">
                         <Input

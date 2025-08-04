@@ -87,6 +87,7 @@ export function PatientDetailsDialog({
   setSofaState,
   apacheState,
   setApacheState,
+  accessLevel
 }: {
   icu: ICU;
   bed: Bed;
@@ -97,6 +98,7 @@ export function PatientDetailsDialog({
   setSofaState: Dispatch<SetStateAction<SofaState>>;
   apacheState: ApacheState;
   setApacheState: Dispatch<SetStateAction<ApacheState>>;
+  accessLevel: 'view' | 'edit';
 }) {
   const [patient, setPatient] = useState<Patient>(() => getInitialPatientState(bed.patient));
   const isNewPatient = !bed.patient?.id;
@@ -108,8 +110,8 @@ export function PatientDetailsDialog({
   const [isLabsDialogOpen, setIsLabsDialogOpen] = useState(false);
 
   useEffect(() => {
-    setIsEditing(isNewPatient);
-  }, [isNewPatient]);
+    setIsEditing(accessLevel === 'edit' ? (isNewPatient || false) : false);
+  }, [isNewPatient, accessLevel]);
 
   const [admissionDate, setAdmissionDate] = useState<Date | undefined>(
     patient?.admissionDate ? new Date(patient.admissionDate) : new Date()
@@ -124,9 +126,9 @@ export function PatientDetailsDialog({
         const initialState = getInitialPatientState(bed.patient);
         setPatient(initialState);
         setAdmissionDate(initialState.admissionDate ? new Date(initialState.admissionDate) : new Date());
-        setIsEditing(isNewPatient);
+        setIsEditing(accessLevel === 'edit' ? (isNewPatient || false) : false);
     }
-  }, [bed, isNewPatient, open]);
+  }, [bed, isNewPatient, open, accessLevel]);
 
   if (!patient) return null;
 
@@ -492,14 +494,18 @@ export function PatientDetailsDialog({
 
                 <DialogFooter className="mt-6 flex-wrap justify-between sm:justify-between gap-y-2">
                     <div className="flex flex-wrap gap-2">
-                        <Button type="button" onClick={() => setIsHistoryDialogOpen(true)} disabled={!isEditing && !isNewPatient}>
-                            <BookText className="mr-2 h-4 w-4" />
-                            History
-                        </Button>
-                        <Button type="button" onClick={() => setIsLabsDialogOpen(true)} disabled={!isEditing && !isNewPatient}>
-                            <FlaskConical className="mr-2 h-4 w-4" />
-                            Labs
-                        </Button>
+                        { accessLevel === 'edit' &&
+                          <>
+                            <Button type="button" onClick={() => setIsHistoryDialogOpen(true)}>
+                                <BookText className="mr-2 h-4 w-4" />
+                                History
+                            </Button>
+                            <Button type="button" onClick={() => setIsLabsDialogOpen(true)}>
+                                <FlaskConical className="mr-2 h-4 w-4" />
+                                Labs
+                            </Button>
+                          </>
+                        }
                         {!isNewPatient && isEditing && (
                             <AlertDialog>
                                 <AlertDialogTrigger asChild>
@@ -542,10 +548,12 @@ export function PatientDetailsDialog({
                             </>
                         ) : (
                             <>
+                                {accessLevel === 'edit' &&
                                 <Button type="button" onClick={() => setIsEditing(true)}>
                                     <Edit className="mr-2 h-4 w-4" />
                                     Edit
                                 </Button>
+                                }
                                 <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
                             </>
                         )}

@@ -95,16 +95,18 @@ const ManagementContent = memo(({
                                         </Tooltip>
                                     </RenameHallDialog>
                                     <AlertDialog>
-                                         <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <AlertDialogTrigger asChild>
-                                                    <Button size="icon" variant="ghost" className="h-7 w-7">
-                                                        <BedIcon className="h-4 w-4" />
-                                                    </Button>
-                                                </AlertDialogTrigger>
-                                            </TooltipTrigger>
-                                            <TooltipContent><p>Discharge All</p></TooltipContent>
-                                        </Tooltip>
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button size="icon" variant="ghost" className="h-7 w-7">
+                                                            <BedIcon className="h-4 w-4" />
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                </TooltipTrigger>
+                                                <TooltipContent><p>Discharge All</p></TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
                                         <AlertDialogContent>
                                             <AlertDialogHeader>
                                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
@@ -121,16 +123,18 @@ const ManagementContent = memo(({
                                         </AlertDialogContent>
                                     </AlertDialog>
                                     <AlertDialog>
-                                         <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <AlertDialogTrigger asChild>
-                                                    <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive">
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
-                                                 </AlertDialogTrigger>
-                                            </TooltipTrigger>
-                                            <TooltipContent><p>Delete Hall</p></TooltipContent>
-                                        </Tooltip>
+                                         <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive">
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                </TooltipTrigger>
+                                                <TooltipContent><p>Delete Hall</p></TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
                                         <AlertDialogContent>
                                             <AlertDialogHeader>
                                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
