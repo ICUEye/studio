@@ -20,11 +20,10 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
-    // No experimental features are currently enabled.
-  },
-   allowedDevOrigins: [
+    allowedDevOrigins: [
       '*.cloudworkstations.dev',
-   ]
+    ]
+  },
 };
 
 export default nextConfig;
