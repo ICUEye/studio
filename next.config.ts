@@ -20,10 +20,10 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
+    allowedDevOrigins: [
+        '*.cloudworkstations.dev',
+    ]
   },
-  allowedDevOrigins: [
-    'https://*.cloudworkstations.dev',
-  ]
 };
 
 export default nextConfig;
