@@ -541,7 +541,7 @@ const RenameHallDialog = ({ hall, onRenameHall, children }: { hall: Hall, onRena
     
     return (
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogTrigger onClick={(e) => { e.stopPropagation(); setIsOpen(true); }} asChild>
+        <DialogTrigger onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsOpen(true); }} asChild>
             {children}
         </DialogTrigger>
         <DialogContent>
@@ -654,3 +654,5 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
+
+    
