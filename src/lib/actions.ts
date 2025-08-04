@@ -196,7 +196,7 @@ export async function updateICU(formData: FormData) {
   const peekPassword = formData.get('peekPassword') as string;
   const editPassword = formData.get('editPassword') as string;
   const supervisorPassword = formData.get('supervisorPassword') as string;
-  const units = formData.get('units') as 'mg/dL' | 'µmol/L';
+  const units = formData.get('units') as 'mg/dL' | 'µmol/L' | undefined;
 
   const result = await performAtomicUpdate(data => {
       const icuIndex = data.icus.findIndex((icu: ICU) => icu.id === id);
@@ -285,7 +285,7 @@ export async function manageHallsAndBeds(
   action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'update-bed-extra-status' | 'discharge-all-beds-in-hall' | 'reorder-halls', 
   payload: any
 ) {
-    let finalResult = { success: false, error: 'Invalid action.' };
+    let finalResult: { success: boolean, error?: string, icu?: ICU } = { success: false, error: 'Invalid action.' };
     
     await performAtomicUpdate(data => {
         const icu = data.icus.find((i: ICU) => i.id === icuId);
@@ -395,7 +395,7 @@ export async function manageHallsAndBeds(
         // If we haven't set an error, assume success and get the updated ICU state
         if (!finalResult.error) {
             const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
-            finalResult = { success: true, icu: JSON.parse(JSON.stringify(secureIcu)) } as any;
+            finalResult = { success: true, icu: JSON.parse(JSON.stringify(secureIcu)) };
         }
     });
 
@@ -407,7 +407,7 @@ export async function manageHallsAndBeds(
 }
 
 export async function getSummary(icuId: string) {
-    const data = await readData();
+    const data = await performAtomicUpdate(data => data); // Read data atomically
     const icu = data.icus.find((i: ICU) => i.id === icuId);
     if (!icu) {
         return null;

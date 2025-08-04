@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -82,6 +81,7 @@ export function ManageICUsButton() {
                             placeholder="Enter your password"
                             autoFocus
                             required
+                            autoComplete="new-password"
                             className="text-lg py-6"
                         />
                     </div>

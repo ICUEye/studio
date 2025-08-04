@@ -110,8 +110,10 @@ export function PatientDetailsDialog({
   const [isLabsDialogOpen, setIsLabsDialogOpen] = useState(false);
 
   useEffect(() => {
-    setIsEditing(accessLevel === 'edit' ? (isNewPatient || false) : false);
-  }, [isNewPatient, accessLevel]);
+    if(open && !isHistoryDialogOpen && !isLabsDialogOpen) {
+        setIsEditing(accessLevel === 'edit' ? (isNewPatient || false) : false);
+    }
+  }, [isNewPatient, accessLevel, open, isHistoryDialogOpen, isLabsDialogOpen]);
 
   const [admissionDate, setAdmissionDate] = useState<Date | undefined>(
     patient?.admissionDate ? new Date(patient.admissionDate) : new Date()
@@ -126,9 +128,11 @@ export function PatientDetailsDialog({
         const initialState = getInitialPatientState(bed.patient);
         setPatient(initialState);
         setAdmissionDate(initialState.admissionDate ? new Date(initialState.admissionDate) : new Date());
-        setIsEditing(accessLevel === 'edit' ? (isNewPatient || false) : false);
+        if(!isHistoryDialogOpen && !isLabsDialogOpen){
+           setIsEditing(accessLevel === 'edit' ? (isNewPatient || false) : false);
+        }
     }
-  }, [bed, isNewPatient, open, accessLevel]);
+  }, [bed, isNewPatient, open, accessLevel, isHistoryDialogOpen, isLabsDialogOpen]);
 
   if (!patient) return null;
 

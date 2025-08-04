@@ -270,7 +270,6 @@ const ManagementContent = memo(({
                                         <span>mg/dL</span>
                                         <Switch
                                             name="units"
-                                            value={icu.units}
                                             checked={icu.units === 'µmol/L'}
                                             onCheckedChange={(checked) => {
                                                 const formData = new FormData(formRef.current || undefined);
@@ -326,7 +325,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     if (open) {
       fetchICU();
     }
-  }, [open, fetchICU]);
+  }, [open, icuId]); // Simplified dependency
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
     const result = await manageHallsAndBeds(icuId, action, payload);
@@ -380,7 +379,12 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
         const currentIndex = icu?.halls?.findIndex(h => h.id === hallToDelete.id) ?? 0;
         if (icu?.halls && icu.halls.length > 1) {
             const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
-            setActiveTab(icu.halls[newIndex].id);
+            // Ensure the new index is valid before setting tab
+            if (icu.halls[newIndex]) {
+                 setActiveTab(icu.halls[newIndex].id);
+            } else {
+                 setActiveTab('settings');
+            }
         } else {
             setActiveTab('settings');
         }
