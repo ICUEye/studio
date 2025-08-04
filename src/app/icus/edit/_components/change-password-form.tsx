@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useActionState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { updateAdminPassword } from '@/lib/actions';
 import { Input } from '@/components/ui/input';
@@ -22,14 +22,13 @@ function SubmitButton() {
 }
 
 export function ChangePasswordForm() {
-  const initialState: ManagePasswordState = {};
-  const [state, formAction] = useActionState(updateAdminPassword, initialState);
+  const [state, setState] = useState<ManagePasswordState>({});
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
 
   useEffect(() => {
-    if (!state) return;
+    if (!state || (state.success === undefined && state.error === undefined)) return;
     if (state.success) {
       toast({
         title: "Success",
@@ -46,6 +45,11 @@ export function ChangePasswordForm() {
       });
     }
   }, [state, toast, router]);
+
+  const formAction = async (formData: FormData) => {
+    const result = await updateAdminPassword(formData);
+    setState(result);
+  }
 
   return (
     <form ref={formRef} action={formAction} className="space-y-4 max-w-sm">

@@ -1,11 +1,12 @@
 
+
 'use client';
 
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { useState, useActionState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { checkAdminPassword } from '@/lib/actions';
 import { Lock } from 'lucide-react';
 import { useFormStatus } from 'react-dom';
@@ -21,7 +22,7 @@ function SubmitButton() {
 }
 
 export function ManageICUsButton() {
-    const [state, formAction, isPending] = useActionState(checkAdminPassword, { success: false });
+    const [state, setState] = useState({ success: false, error: '' });
     const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
@@ -30,27 +31,25 @@ export function ManageICUsButton() {
             setIsAuthDialogOpen(false);
             setIsEditDialogOpen(true);
         }
-    }, [state]);
-
-    useEffect(() => {
-        if (!isPending && state.success === false && state.error) {
-            // Error case, handled by the state object
-        } else if (!isPending && state.success) {
-            // Success case handled by the other useEffect
-        }
-    }, [isPending, state]);
+    }, [state.success]);
     
-
     const onAuthOpenChange = (open: boolean) => {
         setIsAuthDialogOpen(open);
-        if (!open && state.success) {
-           // This will reset the form state if the dialog is closed after a successful auth
-           // but before the edit dialog opens.
+        if(!open) {
+            setState({ success: false, error: ''});
         }
     }
     
     const onEditOpenChange = (open: boolean) => {
         setIsEditDialogOpen(open)
+        if (!open) {
+            setState({ success: false, error: '' });
+        }
+    }
+
+    const formAction = async (formData: FormData) => {
+        const result = await checkAdminPassword(formData);
+        setState(result);
     }
 
     return (

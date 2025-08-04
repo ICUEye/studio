@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { addICU } from '@/lib/actions';
 import { Input } from '@/components/ui/input';
@@ -18,13 +18,17 @@ function SubmitButton() {
 }
 
 export function AddICUForm() {
-  const [state, formAction] = useActionState(addICU, null);
+  const [state, setState] = useState<{success?: boolean, error?: string} | null>(null);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (!state) return;
     if (state.success) {
+      toast({
+          title: "Success",
+          description: "ICU added successfully.",
+      });
       formRef.current?.reset();
     }
     if (state.error) {
@@ -35,6 +39,11 @@ export function AddICUForm() {
       });
     }
   }, [state, toast]);
+
+  const formAction = async (formData: FormData) => {
+    const result = await addICU(formData);
+    setState(result);
+  }
 
   return (
     <form ref={formRef} action={formAction} className="space-y-6">

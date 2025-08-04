@@ -87,7 +87,7 @@ async function writeData(data: any) {
     await fs.writeFile(dbPath, JSON.stringify(data, null, 2));
 }
 
-export async function checkAdminPassword(prevState: any, formData: FormData) {
+export async function checkAdminPassword(formData: FormData): Promise<{success: boolean, error?: string}> {
     const password = formData.get('password') as string;
     const data = await readData();
     if (password === data.adminPassword) {
@@ -111,17 +111,8 @@ export async function authenticateICU(formData: FormData): Promise<{ success: bo
         return { success: false, error: 'ICU not found.' };
     }
 
-    let accessLevel: 'view' | 'edit' | null = null;
-    if (password === icu.peekPassword) {
-        accessLevel = 'view';
-    } else if (password === icu.editPassword) {
-        accessLevel = 'edit';
-    }
-
-    if (accessLevel) {
-        // In a real app, you'd use a secure token library like JWT
-        const token = `${icu.id}-${accessLevel}-${Date.now()}`;
-        return { success: true, redirectUrl: `/icus/${icu.id}?token=${token}` };
+    if (password === icu.peekPassword || password === icu.editPassword) {
+        return { success: true, redirectUrl: `/icus/${icu.id}` };
     }
 
     return { success: false, error: 'Incorrect password.' };
@@ -140,7 +131,7 @@ export async function authenticateSupervisor(icuId: string, password: string): P
     return { success: false, error: 'Incorrect password.' };
 }
 
-export async function updateAdminPassword(prevState: ManagePasswordState, formData: FormData): Promise<ManagePasswordState> {
+export async function updateAdminPassword(formData: FormData): Promise<ManagePasswordState> {
   const newPassword = formData.get('newPassword') as string;
   
   if (!newPassword) {
@@ -173,7 +164,7 @@ export async function getICUById(id: string): Promise<{ icu?: ICU, error?: strin
     return { icu: JSON.parse(JSON.stringify(secureIcu)) };
 }
 
-export async function addICU(prevState: any, formData: FormData) {
+export async function addICU(formData: FormData) {
   const name = formData.get('name') as string;
   const peekPassword = formData.get('peekPassword') as string;
   const editPassword = formData.get('editPassword') as string;
@@ -198,7 +189,7 @@ export async function addICU(prevState: any, formData: FormData) {
 
   data.icus.push(newICU);
   await writeData(data);
-  revalidatePath('/icus', 'layout');
+  revalidatePath('/icus');
   return { success: true };
 }
 
@@ -224,7 +215,7 @@ export async function updateICU(formData: FormData) {
   if (units) data.icus[icuIndex].units = units;
   
   await writeData(data);
-  revalidatePath('/icus', 'layout');
+  revalidatePath('/icus');
   revalidatePath(`/icus/${id}`);
   return { success: true };
 }
@@ -239,7 +230,7 @@ export async function deleteICU(id: string) {
 
   data.icus.splice(icuIndex, 1);
   await writeData(data);
-  revalidatePath('/icus', 'layout');
+  revalidatePath('/icus');
   return { success: true };
 }
 

@@ -1,4 +1,5 @@
 
+
 import { getICUs } from '@/lib/actions';
 import { ICUDashboard } from './_components/icu-dashboard';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -7,6 +8,16 @@ import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ManageICUsButton } from '@/components/manage-icus-button';
 import Header from '@/components/header';
+
+function ICUListSkeleton() {
+    return (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
+        </div>
+    );
+}
 
 async function ICUsList() {
   const icus: Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>[] = await getICUs();
@@ -36,13 +47,7 @@ export default function ICUsPage() {
           <div className="flex justify-between items-center mb-6">
               <h1 className="text-3xl font-bold tracking-tight">ICU Dashboard</h1>
           </div>
-          <Suspense fallback={
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-24 w-full" />
-                <Skeleton className="h-24 w-full" />
-            </div>
-          }>
+          <Suspense fallback={<ICUListSkeleton />}>
             <ICUsList />
           </Suspense>
         </div>
