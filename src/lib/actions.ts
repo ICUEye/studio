@@ -6,8 +6,11 @@ import { revalidatePath } from 'next/cache';
 import fs from 'fs/promises';
 import path from 'path';
 
-// Path to the JSON file that will act as our database
-const dbPath = path.join(process.cwd(), 'data', 'db.json');
+// Path to the JSON file that will act as our database.
+// Storing it in /data ensures it persists across deployments.
+const dataDir = '/data';
+const dbPath = path.join(dataDir, 'db.json');
+
 
 // Default initial data structure
 const initialData = {
@@ -69,14 +72,19 @@ async function readData() {
     try {
         await fs.access(dbPath);
         const data = await fs.readFile(dbPath, 'utf-8');
+        // Handle empty file case
+        if (data.trim() === '') {
+            await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2));
+            return initialData;
+        }
         return JSON.parse(data);
     } catch (error) {
-        // If the file doesn't exist, create it with initial data
-        const dir = path.dirname(dbPath);
+        // If the directory or file doesn't exist, create it.
         try {
-            await fs.mkdir(dir, { recursive: true });
-        } catch (e) {
+            await fs.mkdir(dataDir, { recursive: true });
+        } catch (e: any) {
             // Ignore error if directory already exists
+            if (e.code !== 'EEXIST') throw e;
         }
         await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2));
         return initialData;
@@ -215,7 +223,7 @@ export async function updateICU(formData: FormData) {
   if (units) data.icus[icuIndex].units = units;
   
   await writeData(data);
-  revalidatePath('/icus', 'layout');
+  revalidatePath('/icus');
   revalidatePath(`/icus/${id}`);
   return { success: true };
 }
@@ -458,3 +466,5 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
+
+    
