@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -23,6 +24,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import Header from '@/components/header';
+import type { SofaState, ApacheState } from '../../[id]/_components/score-calculator-dialog';
+import { initialSofaState, initialApacheState } from '../../[id]/_components/score-calculator-dialog';
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
     const [needsUpdate, setNeedsUpdate] = useState(false);
@@ -234,8 +237,6 @@ const SupervisorAuthDialog = ({ onAuthenticated }: { onAuthenticated: () => void
 
 interface ICUContextType {
     icu: ICU | null;
-    accessLevel: 'view' | 'edit';
-    token: string;
     fetchICU: () => void;
     loading: boolean;
 }
@@ -250,17 +251,16 @@ const useICUContext = () => {
     return context;
 };
 
-const ICUProvider = ({ initialIcu, initialAccessLevel, token, children }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string, children: React.ReactNode }) => {
+const ICUProvider = ({ initialIcu, children }: { initialIcu: ICU, children: React.ReactNode }) => {
     const [icu, setIcu] = useState<ICU | null>(initialIcu);
-    const [accessLevel, setAccessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
     const { toast } = useToast();
     const [loading, setLoading] = useState(false);
 
     const fetchICU = useCallback(async () => {
-        if (!initialIcu?.id || !token) return;
+        if (!initialIcu?.id) return;
         setLoading(true);
         try {
-            const { icu: fetchedIcu, error } = await getICUById(initialIcu.id, token);
+            const { icu: fetchedIcu, error } = await getICUById(initialIcu.id);
             if (error) {
                 toast({ title: 'Error', description: error, variant: 'destructive' });
                 setIcu(null);
@@ -273,29 +273,27 @@ const ICUProvider = ({ initialIcu, initialAccessLevel, token, children }: { init
         } finally {
             setLoading(false);
         }
-    }, [initialIcu.id, token, toast]);
+    }, [initialIcu.id, toast]);
 
     useEffect(() => {
         setIcu(initialIcu);
-        setAccessLevel(initialAccessLevel);
-    }, [initialIcu, initialAccessLevel]);
+    }, [initialIcu]);
 
-    const value = { icu, accessLevel, token, fetchICU, loading };
+    const value = { icu, fetchICU, loading };
 
     return <ICUContext.Provider value={value}>{children}</ICUContext.Provider>;
 }
 
-export function ICUPageContent({ initialIcu, initialAccessLevel, token }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', token: string }) {
+export function ICUPageContent({ initialIcu }: { initialIcu: ICU }) {
     return (
-        <ICUProvider initialIcu={initialIcu} initialAccessLevel={initialAccessLevel} token={token}>
-            <PageContent initialIcu={initialIcu}/>
+        <ICUProvider initialIcu={initialIcu}>
+            <PageContent />
         </ICUProvider>
     );
 }
 
-
-function PageContent({ initialIcu } : { initialIcu: ICU}) {
-  const { icu, accessLevel, fetchICU, loading } = useICUContext();
+function PageContent() {
+  const { icu, fetchICU, loading } = useICUContext();
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
   
@@ -306,6 +304,37 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
   const [hallFilter, setHallFilter] = useState<string[]>([]);
+  
+  const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
+  const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
+
+  useEffect(() => {
+    try {
+      const savedSofa = localStorage.getItem('sofaState');
+      if (savedSofa) setSofaState(JSON.parse(savedSofa));
+
+      const savedApache = localStorage.getItem('apacheState');
+      if (savedApache) setApacheState(JSON.parse(savedApache));
+    } catch (error) {
+      console.error("Failed to parse calculator state from localStorage", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+        localStorage.setItem('sofaState', JSON.stringify(sofaState));
+    } catch (error) {
+        console.error("Failed to save SOFA state to localStorage", error);
+    }
+  }, [sofaState]);
+
+  useEffect(() => {
+    try {
+        localStorage.setItem('apacheState', JSON.stringify(apacheState));
+    } catch (error) {
+        console.error("Failed to save APACHE state to localStorage", error);
+    }
+  }, [apacheState]);
 
   useEffect(() => {
     if (icu?.halls) {
@@ -323,45 +352,27 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
 
 
   const handleBedClick = (bed: Bed) => {
-    if (accessLevel === 'view' && !bed.patient) {
-        return;
-    }
     if (bed.isBooked || bed.isUnavailable) {
         return;
     }
     setSelectedBed(bed);
   }
   
-  const handleDialogChange = async (open: boolean) => {
+  const handleDialogChange = (open: boolean) => {
     if (!open) {
       setSelectedBed(null);
-      if (accessLevel === 'edit') {
-        await fetchICU();
-      }
+      fetchICU();
     }
   }
 
   const handleBedStatusChange = async (hallId: string, bedId: string, status: Partial<Bed>) => {
     if (!icu) return;
     
-    // Optimistic UI update
-    const newIcu = JSON.parse(JSON.stringify(icu));
-    const hall = newIcu.halls.find((h: Hall) => h.id === hallId);
-    if (hall) {
-      const bed = hall.beds.find((b: Bed) => b.id === bedId);
-      if (bed) {
-          Object.assign(bed, status);
-      }
-    }
-    // setIcu(newIcu); // This would require setIcu in context
-
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
     if (!result.success) {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      fetchICU(); // Revert on error
-    } else {
-      fetchICU();
     }
+    fetchICU();
   };
 
 
@@ -445,7 +456,7 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
   if (loading || !icu) {
       return (
         <div className="flex flex-col h-full">
-            <Header icuName={initialIcu?.name}>
+            <Header icuName={icu?.name}>
                  <div className="flex items-center gap-2 animate-pulse">
                     <Skeleton className="h-8 w-8" />
                     <Skeleton className="h-8 w-24" />
@@ -598,9 +609,7 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
        <div className="h-8 w-8">
           <HelpDialog />
        </div>
-       {accessLevel === 'edit' && (
-          <SupervisorAuthDialog onAuthenticated={() => setIsManagementOpen(true)} />
-        )}
+       <SupervisorAuthDialog onAuthenticated={() => setIsManagementOpen(true)} />
       <TooltipProvider>
           <Tooltip>
               <TooltipTrigger asChild>
@@ -728,11 +737,7 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
                     <CardTitle>No Halls</CardTitle>
                     </CardHeader>
                     <CardContent>
-                    {accessLevel === 'edit' ? (
                         <p className="text-muted-foreground">There are no halls for this ICU. Go to management to add one.</p>
-                    ) : (
-                        <p className="text-muted-foreground">There are no halls configured for this ICU.</p>
-                    )}
                     </CardContent>
                 </Card>
                 ) : (
@@ -755,7 +760,8 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
                                 key={bed.id} 
                                 className={cn(
                                     'transition-shadow relative overflow-hidden flex flex-col',
-                                    (accessLevel === 'edit' || bed.patient) && !bed.isBooked && !bed.isUnavailable ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
+                                    'cursor-pointer hover:shadow-lg',
+                                    bed.isBooked || bed.isUnavailable ? 'cursor-default' : 'cursor-pointer hover:shadow-lg',
                                     !bed.patient && !bed.isBooked && 'bg-muted/50',
                                     bed.isBooked && 'bg-blue-200',
                                     bed.isUnavailable && 'bg-gray-200 opacity-70',
@@ -869,19 +875,19 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
                                 ) : (
                                     <div className="flex flex-col items-center justify-center h-full p-2" onClick={(e) => e.stopPropagation()}>
                                         {bed.isBooked ? (
-                                            <div onClick={() => accessLevel === 'edit' && handleBedStatusChange(hall.id, bed.id, { isBooked: false })} className={cn("flex flex-col items-center gap-1 text-blue-800", accessLevel === 'edit' && "cursor-pointer")}>
+                                            <div className={cn("flex flex-col items-center gap-1 text-blue-800")}>
                                                 <Bookmark className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Booked</p>
                                             </div>
                                         ) : bed.isUnavailable ? (
-                                            <div onClick={() => accessLevel === 'edit' && handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })} className={cn("flex flex-col items-center gap-1 text-gray-800", accessLevel === 'edit' && "cursor-pointer")}>
+                                            <div className={cn("flex flex-col items-center gap-1 text-gray-800")}>
                                                 <Wrench className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Unavailable</p>
                                             </div>
                                         ) : (
-                                            accessLevel === 'edit' ? (
-                                                <div className="flex flex-col items-center space-y-2">
-                                                    <p className="text-muted-foreground font-semibold text-sm">Empty</p>
+                                            <div className="flex flex-col items-center space-y-2">
+                                                <p className="text-muted-foreground font-semibold text-sm">Empty</p>
+                                                <div>
                                                     <div className="flex items-center space-x-2">
                                                         <Checkbox 
                                                             id={`booked-${bed.id}`} 
@@ -899,9 +905,7 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
                                                         <Label htmlFor={`unavailable-${bed.id}`} className="text-xs">Block</Label>
                                                     </div>
                                                 </div>
-                                            ) : (
-                                            <p className="text-muted-foreground text-center font-semibold">Empty</p>
-                                            )
+                                            </div>
                                         )}
                                     </div>
                                 )}
@@ -921,10 +925,13 @@ function PageContent({ initialIcu } : { initialIcu: ICU}) {
             <PatientDetailsDialog
                 icu={icu}
                 bed={selectedBed}
-                accessLevel={accessLevel}
                 open={!!selectedBed}
                 onOpenChange={handleDialogChange}
                 onPatientUpdate={fetchICU}
+                sofaState={sofaState}
+                setSofaState={setSofaState}
+                apacheState={apacheState}
+                setApacheState={setApacheState}
             />
         )}
          {isManagementOpen && icu && (

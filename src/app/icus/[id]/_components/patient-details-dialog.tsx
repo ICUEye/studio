@@ -492,11 +492,11 @@ export function PatientDetailsDialog({
 
                 <DialogFooter className="mt-6 flex-wrap justify-between sm:justify-between gap-y-2">
                     <div className="flex flex-wrap gap-2">
-                        <Button type="button" onClick={() => setIsHistoryDialogOpen(true)} disabled={!isEditing}>
+                        <Button type="button" onClick={() => setIsHistoryDialogOpen(true)} disabled={!isEditing && !isNewPatient}>
                             <BookText className="mr-2 h-4 w-4" />
                             History
                         </Button>
-                        <Button type="button" onClick={() => setIsLabsDialogOpen(true)} disabled={!isEditing}>
+                        <Button type="button" onClick={() => setIsLabsDialogOpen(true)} disabled={!isEditing && !isNewPatient}>
                             <FlaskConical className="mr-2 h-4 w-4" />
                             Labs
                         </Button>

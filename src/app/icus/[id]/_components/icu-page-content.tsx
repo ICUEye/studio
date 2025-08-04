@@ -760,7 +760,8 @@ function PageContent() {
                                 key={bed.id} 
                                 className={cn(
                                     'transition-shadow relative overflow-hidden flex flex-col',
-                                    !bed.isBooked && !bed.isUnavailable ? 'cursor-pointer hover:shadow-lg' : 'cursor-default',
+                                    !bed.patient && 'cursor-pointer hover:shadow-lg',
+                                    bed.isBooked || bed.isUnavailable ? 'cursor-default' : 'cursor-pointer hover:shadow-lg',
                                     !bed.patient && !bed.isBooked && 'bg-muted/50',
                                     bed.isBooked && 'bg-blue-200',
                                     bed.isUnavailable && 'bg-gray-200 opacity-70',
