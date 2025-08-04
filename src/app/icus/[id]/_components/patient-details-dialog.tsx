@@ -24,7 +24,7 @@ import { format } from 'date-fns';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { updatePatientDetails, dischargePatient } from '@/lib/actions';
-import { ScoreCalculatorDialog } from './score-calculator-dialog';
+import { ScoreCalculatorDialog, SofaState, ApacheState } from './score-calculator-dialog';
 import { Option } from '@/components/ui/multi-select';
 import { HistoryDialog } from './history-dialog';
 import { LabsDialog } from './labs-dialog';
@@ -77,6 +77,33 @@ const getInitialPatientState = (patient?: Patient): Patient => {
     return initialState;
 };
 
+const initialSofaState: SofaState = {
+    respiration: '0',
+    coagulation: '0',
+    liver: '0',
+    cardiovascular: '0',
+    cns: '0',
+    renal: '0'
+};
+
+const initialApacheState: ApacheState = {
+    temperature: '0',
+    map: '0',
+    heartRate: '0',
+    respiratoryRate: '0',
+    oxygenation: '0',
+    arterialPh: '0',
+    serumSodium: '0',
+    serumPotassium: '0',
+    serumCreatinine: '0',
+    hematocrit: '0',
+    wbc: '0',
+    gcs: '0',
+    age: '0',
+    chronicHealth: '0'
+};
+
+
 export function PatientDetailsDialog({
   icu,
   bed,
@@ -99,6 +126,9 @@ export function PatientDetailsDialog({
   const [isHistoryDialogOpen, setIsHistoryDialogOpen] = useState(false);
   const [isLabsDialogOpen, setIsLabsDialogOpen] = useState(false);
 
+  const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
+  const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
+
   useEffect(() => {
     setIsEditing(isNewPatient);
   }, [isNewPatient]);
@@ -117,6 +147,8 @@ export function PatientDetailsDialog({
         setPatient(initialState);
         setAdmissionDate(initialState.admissionDate ? new Date(initialState.admissionDate) : new Date());
         setIsEditing(isNewPatient);
+        setSofaState(initialSofaState);
+        setApacheState(initialApacheState);
     }
   }, [bed, isNewPatient, open]);
 
@@ -557,6 +589,10 @@ export function PatientDetailsDialog({
                 open={!!calculatorType}
                 onOpenChange={(open) => !open && setCalculatorType(null)}
                 onScoreCalculated={handleScoreCalculated}
+                sofaState={sofaState}
+                setSofaState={setSofaState}
+                apacheState={apacheState}
+                setApacheState={setApacheState}
             />
         )}
         {isHistoryDialogOpen && (

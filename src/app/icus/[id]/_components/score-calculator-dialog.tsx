@@ -1,13 +1,39 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Dispatch, SetStateAction } from 'react';
 import type { Patient } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
+
+export interface SofaState {
+  respiration: string;
+  coagulation: string;
+  liver: string;
+  cardiovascular: string;
+  cns: string;
+  renal: string;
+}
+
+export interface ApacheState {
+  temperature: string;
+  map: string;
+  heartRate: string;
+  respiratoryRate: string;
+  oxygenation: string;
+  arterialPh: string;
+  serumSodium: string;
+  serumPotassium: string;
+  serumCreatinine: string;
+  hematocrit: string;
+  wbc: string;
+  gcs: string;
+  age: string;
+  chronicHealth: string;
+}
 
 interface ScoreCalculatorDialogProps {
   scoreType: 'sofa' | 'apache';
@@ -16,6 +42,10 @@ interface ScoreCalculatorDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onScoreCalculated: (scoreType: 'sofa' | 'apache', score: number) => void;
+  sofaState: SofaState;
+  setSofaState: Dispatch<SetStateAction<SofaState>>;
+  apacheState: ApacheState;
+  setApacheState: Dispatch<SetStateAction<ApacheState>>;
 }
 
 const SelectWithLabel = ({ label, id, value, onValueChange, children }: { label: string; id: string; value: string; onValueChange: (value: string) => void; children: React.ReactNode }) => (
@@ -31,45 +61,21 @@ const SelectWithLabel = ({ label, id, value, onValueChange, children }: { label:
 );
 
 
-export function ScoreCalculatorDialog({ scoreType, units, open, onOpenChange, onScoreCalculated, patient }: ScoreCalculatorDialogProps) {
-  const [sofaState, setSofaState] = useState({
-    respiration: '0',
-    coagulation: '0',
-    liver: '0',
-    cardiovascular: '0',
-    cns: '0',
-    renal: '0'
-  });
-
-  const [apacheState, setApacheState] = useState({
-    temperature: '0',
-    map: '0',
-    heartRate: '0',
-    respiratoryRate: '0',
-    oxygenation: '0',
-    arterialPh: '0',
-    serumSodium: '0',
-    serumPotassium: '0',
-    serumCreatinine: '0',
-    hematocrit: '0',
-    wbc: '0',
-    gcs: '0',
-    age: '0',
-    chronicHealth: '0'
-  });
+export function ScoreCalculatorDialog({ 
+    scoreType, 
+    units, 
+    open, 
+    onOpenChange, 
+    onScoreCalculated, 
+    patient,
+    sofaState,
+    setSofaState,
+    apacheState,
+    setApacheState
+}: ScoreCalculatorDialogProps) {
 
   useEffect(() => {
-    if (open) {
-      if (scoreType === 'sofa') {
-        const newSofaState = { ...sofaState };
-        // Logic to set initial SOFA state from patient data can be complex.
-        // This is a simplified example. A full implementation would map patient lab values to scores.
-        if (patient.sofaScore) {
-          // A real implementation would reverse-engineer the score, which is hard.
-          // For now, we just log it. A full implementation would be needed for true "memory".
-        }
-        setSofaState(newSofaState);
-      } else { // apache
+    if (open && scoreType === 'apache') {
         const newApacheState = { ...apacheState };
         if (patient.age) {
           if (patient.age >= 75) newApacheState.age = '6';
@@ -78,11 +84,10 @@ export function ScoreCalculatorDialog({ scoreType, units, open, onOpenChange, on
           else if (patient.age >= 45) newApacheState.age = '2';
           else newApacheState.age = '0';
         }
-        // This would need to be expanded for all APACHE fields based on patient.labs
         setApacheState(newApacheState);
-      }
     }
-  }, [open, scoreType, patient]);
+    // No change needed for SOFA as it's less dependent on initial patient data in this implementation
+  }, [open, scoreType, patient.age]); // Only re-run if these specific dependencies change
 
   const calculateSofaScore = () => {
     return Object.values(sofaState).reduce((sum, value) => sum + Number(value), 0);
@@ -98,11 +103,11 @@ export function ScoreCalculatorDialog({ scoreType, units, open, onOpenChange, on
     onOpenChange(false);
   };
 
-  const handleSofaChange = (field: keyof typeof sofaState, value: string) => {
+  const handleSofaChange = (field: keyof SofaState, value: string) => {
     setSofaState(s => ({ ...s, [field]: value }));
   };
 
-  const handleApacheChange = (field: keyof typeof apacheState, value: string) => {
+  const handleApacheChange = (field: keyof ApacheState, value: string) => {
     setApacheState(s => ({ ...s, [field]: value }));
   };
   
