@@ -182,7 +182,7 @@
                 "gender": "Male",
                 "criticalValues": "High PCO2, Low Hgb, High WBC, Low Platelets, Low Na",
                 "sofaScore": 4,
-                "apacheScore": 11,
+                "apacheScore": 3,
                 "isolationRequired": true,
                 "canBeTransferred": true,
                 "vasopressors": "Dopamin",
@@ -195,7 +195,7 @@
                 "icuFellow": "obaidah",
                 "plan": "DNR",
                 "intubationDate": "2025-06-30T21:00:00.000Z",
-                "lastUpdated": "2025-08-04T15:06:12.886Z",
+                "lastUpdated": "2025-08-04T15:44:45.802Z",
                 "history": "",
                 "labs": {
                   "ph": "7.40",

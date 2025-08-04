@@ -872,7 +872,7 @@ function PageContent() {
                                     )}
                                 </>
                                 ) : (
-                                    <div className="flex flex-col items-center justify-center h-full p-2">
+                                    <div className="flex flex-col items-center justify-center h-full p-2" onClick={(e) => e.stopPropagation()}>
                                         {bed.isBooked ? (
                                             <div className={cn("flex flex-col items-center gap-1 text-blue-800")}>
                                                 <Bookmark className="h-6 w-6" />
@@ -884,7 +884,7 @@ function PageContent() {
                                                 <p className="font-semibold text-xs">Unavailable</p>
                                             </div>
                                         ) : (
-                                            <div className="flex flex-col items-center space-y-2" onClick={(e) => e.stopPropagation()}>
+                                            <div className="flex flex-col items-center space-y-2">
                                                 <p className="text-muted-foreground font-semibold text-sm">Empty</p>
                                                 <div>
                                                     <div className="flex items-center space-x-2">
