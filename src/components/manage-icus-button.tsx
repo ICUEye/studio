@@ -22,34 +22,41 @@ function SubmitButton() {
 }
 
 export function ManageICUsButton() {
-    const [state, setState] = useState({ success: false, error: '' });
+    const [authResult, setAuthResult] = useState({ success: false });
+    const [error, setError] = useState('');
     const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
     useEffect(() => {
-        if (state.success) {
+        if (authResult.success) {
             setIsAuthDialogOpen(false);
             setIsEditDialogOpen(true);
         }
-    }, [state.success]);
+    }, [authResult.success]);
     
     const onAuthOpenChange = (open: boolean) => {
         setIsAuthDialogOpen(open);
         if(!open) {
-            setState({ success: false, error: ''});
+            setError('');
         }
     }
     
     const onEditOpenChange = (open: boolean) => {
         setIsEditDialogOpen(open)
         if (!open) {
-            setState({ success: false, error: '' });
+            setAuthResult({ success: false });
         }
     }
 
     const formAction = async (formData: FormData) => {
         const result = await checkAdminPassword(formData);
-        setState(result);
+        if (result.success) {
+            setAuthResult({ success: true });
+            setError('');
+        } else {
+            setAuthResult({ success: false });
+            setError(result.error || 'An unknown error occurred.');
+        }
     }
 
     return (
@@ -78,7 +85,7 @@ export function ManageICUsButton() {
                             className="text-lg py-6"
                         />
                     </div>
-                    {state.error && <p className="text-sm text-destructive text-center pt-2">{state.error}</p>}
+                    {error && <p className="text-sm text-destructive text-center pt-2">{error}</p>}
                     <SubmitButton />
                 </form>
             </DialogContent>
