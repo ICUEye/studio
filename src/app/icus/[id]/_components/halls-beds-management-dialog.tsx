@@ -266,12 +266,13 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
       }
   }, [icu, scrollTop]);
 
-  const handleOptimisticUpdate = useCallback((updateFn: (currentIcu: ICU) => ICU) => {
+  const handleOptimisticUpdate = useCallback((updateFn: (currentIcu: ICU) => ICU | null) => {
     if (scrollContainerRef.current) {
         setScrollTop(scrollContainerRef.current.scrollTop);
     }
     setIcu(prevIcu => prevIcu ? updateFn(JSON.parse(JSON.stringify(prevIcu))) : null);
   }, []);
+
 
   const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
     const originalIcu = icu;
@@ -280,9 +281,15 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     const result = await manageHallsAndBeds(icuId, action, payload);
     
     if (result.success) {
-      const { icu: fetchedIcu } = await getICUById(icuId);
-      if (fetchedIcu) {
-          setIcu(fetchedIcu);
+      // The result from the server action might contain the updated ICU state, including new IDs.
+      if (result.icu) {
+          handleOptimisticUpdate(() => result.icu);
+      } else {
+          // Fallback to refetching if the updated ICU isn't returned directly.
+          const { icu: fetchedIcu } = await getICUById(icuId);
+          if (fetchedIcu) {
+              setIcu(fetchedIcu);
+          }
       }
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
@@ -294,16 +301,23 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
   };
 
   const handleAddHall = useCallback(async (name: string) => {
-    const tempId = `temp-hall-${Date.now()}`;
+    const tempHallId = `temp-hall-${Date.now()}`;
+    const tempBedId = `temp-bed-${Date.now()}`;
     handleOptimisticUpdate(currentIcu => {
-      currentIcu.halls?.push({ id: tempId, name, beds: [] });
-      return currentIcu;
+        if (!currentIcu) return null;
+        currentIcu.halls?.push({ 
+            id: tempHallId, 
+            name, 
+            beds: [{ id: tempBedId, name: '1', status: null }] 
+        });
+        return currentIcu;
     });
     return handleAction('add-hall', { name });
   }, [handleOptimisticUpdate, icuId]);
   
   const handleRenameHall = useCallback(async (hallId: string, newName: string) => {
      handleOptimisticUpdate(currentIcu => {
+      if (!currentIcu) return null;
       const hall = currentIcu.halls?.find(h => h.id === hallId);
       if (hall) hall.name = newName;
       return currentIcu;
@@ -314,6 +328,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
   const handleRenameBed = useCallback(async (hallId: string, bedId: string, newName: string) => {
     if (newName.trim()) {
       handleOptimisticUpdate(currentIcu => {
+        if (!currentIcu) return null;
         const hall = currentIcu.halls?.find(h => h.id === hallId);
         const bed = hall?.beds.find(b => b.id === bedId);
         if (bed) bed.name = newName.trim();
@@ -325,6 +340,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
 
   const handleUpdateBedStatus = useCallback((hallId: string, bedId: string, status: Bed['status']) => {
     handleOptimisticUpdate(currentIcu => {
+        if (!currentIcu) return null;
         const hall = currentIcu.halls?.find(h => h.id === hallId);
         const bed = hall?.beds.find(b => b.id === bedId);
         if (bed) bed.status = status;
@@ -349,6 +365,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     const hallIds = reorderedHalls.map(h => h.id);
     
     handleOptimisticUpdate(currentIcu => {
+        if (!currentIcu) return null;
         currentIcu.halls = reorderedHalls;
         return currentIcu;
     });
@@ -384,6 +401,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
   
     const onDischargeAll = useCallback((hall: Hall) => {
         handleOptimisticUpdate(currentIcu => {
+            if (!currentIcu) return null;
             const hallToUpdate = currentIcu.halls?.find(h => h.id === hall.id);
             if(hallToUpdate) {
                 hallToUpdate.beds.forEach(b => b.patient = undefined);
@@ -395,6 +413,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     
     const onDeleteHall = useCallback((hall: Hall) => {
         handleOptimisticUpdate(currentIcu => {
+          if (!currentIcu) return null;
           currentIcu.halls = currentIcu.halls?.filter(h => h.id !== hall.id);
           return currentIcu;
         });
@@ -404,6 +423,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     const onAddBed = useCallback((hallId: string) => {
         const tempBedId = `temp-bed-${Date.now()}`;
         handleOptimisticUpdate(currentIcu => {
+            if (!currentIcu) return null;
             const hallToUpdate = currentIcu.halls?.find(h => h.id === hallId);
             if(hallToUpdate) hallToUpdate.beds.push({ id: tempBedId, name: `${hallToUpdate.beds.length + 1}`, status: null });
             return currentIcu;
@@ -413,6 +433,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
 
     const onDeleteBed = useCallback((hallId: string, bedId: string) => {
         handleOptimisticUpdate(currentIcu => {
+          if (!currentIcu) return null;
           const hallToUpdate = currentIcu.halls?.find(h => h.id === hallId);
           if (hallToUpdate) {
             hallToUpdate.beds = hallToUpdate.beds.filter(b => b.id !== bedId);
@@ -654,5 +675,3 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
-
-    

@@ -326,16 +326,13 @@ export async function manageHallsAndBeds(
             const newHall: Hall = { 
                 id: `h${data.nextHallId++}`, 
                 name: payload.name, 
-                beds: [] 
+                beds: [{ id: `b${data.nextBedId++}`, name: '1', status: null }] 
             };
-            if (payload.withBeds) {
-                newHall.beds.push({ id: `b${data.nextBedId++}`, name: '1', status: null });
-                newHall.beds.push({ id: `b${data.nextBedId++}`, name: '2', status: null });
-            }
             icu.halls.push(newHall);
             await writeData(data);
+            const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
             revalidatePath(`/icus/${icuId}`);
-            return { success: true, hallId: newHall.id };
+            return { success: true, icu: JSON.parse(JSON.stringify(secureIcu)) };
         }
 
         case 'delete-hall':
@@ -361,7 +358,8 @@ export async function manageHallsAndBeds(
                 hallForNewBed.beds.push(newBed);
                 await writeData(data);
                 revalidatePath(`/icus/${icuId}`);
-                return { success: true };
+                const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
+                return { success: true, icu: JSON.parse(JSON.stringify(secureIcu)) };
             }
             return { error: 'Hall not found.' };
             
