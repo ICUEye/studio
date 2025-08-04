@@ -305,7 +305,7 @@ function PageContent() {
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  const [hallFilter, setHallFilter] = useState<string[]>([]);
+  const [hallFilter, setHallFilter] = useState<string[]>(() => icu?.halls?.map(h => h.id) || []);
   
   const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
   const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
@@ -345,13 +345,6 @@ function PageContent() {
   }, [icu]);
 
   const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
-  
-  useEffect(() => {
-      if (icu?.halls && hallFilter.length === 0 && icu.halls.length > 0) {
-        setHallFilter(icu.halls.map(h => h.id));
-      }
-  }, [icu, hallFilter]);
-
 
   const handleBedClick = (bed: Bed) => {
     if (bed.isBooked || bed.isUnavailable) {
@@ -944,3 +937,5 @@ function PageContent() {
     </div>
   );
 }
+
+    
