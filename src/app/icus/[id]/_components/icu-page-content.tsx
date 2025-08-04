@@ -305,20 +305,13 @@ function PageContent() {
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  const [hallFilter, setHallFilter] = useState<string[]>([]);
+  const [hallFilter, setHallFilter] = useState<string[]>(icu?.halls?.map(h => h.id) || []);
   
   const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
   const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
 
 
   const handleOpenManagement = useCallback(() => setIsManagementOpen(true), []);
-
-  useEffect(() => {
-    if (icu?.halls) {
-        setHallFilter(icu.halls.map(h => h.id));
-    }
-  }, [icu]);
-
 
   useEffect(() => {
     try {
@@ -666,7 +659,12 @@ function PageContent() {
                                             <TooltipTrigger asChild>
                                                 <div
                                                     className={cn("cursor-default", accessLevel === 'edit' && "cursor-pointer")}
-                                                    onClick={() => accessLevel === 'edit' && handleBedStatusChange('hall.id' , 'bed.id' , { isUnavailable: false })}
+                                                    onClick={(e) => {
+                                                      if(accessLevel === 'edit') {
+                                                          e.stopPropagation();
+                                                          handleBedStatusChange('hall.id' , 'bed.id' , { isUnavailable: false });
+                                                      }
+                                                    }}
                                                 >
                                                     <Wrench className="h-4 w-4 text-red-500"/>
                                                 </div>
@@ -682,7 +680,12 @@ function PageContent() {
                                             <TooltipTrigger asChild>
                                                  <div
                                                     className={cn("cursor-default", accessLevel === 'edit' && "cursor-pointer")}
-                                                    onClick={() => accessLevel === 'edit' && handleBedStatusChange('hall.id' , 'bed.id' , { isBooked: false })}
+                                                    onClick={(e) => {
+                                                      if(accessLevel === 'edit') {
+                                                          e.stopPropagation();
+                                                          handleBedStatusChange('hall.id' , 'bed.id' , { isBooked: false });
+                                                      }
+                                                  }}
                                                 >
                                                     <Bookmark className="h-4 w-4 text-blue-500"/>
                                                 </div>
@@ -763,7 +766,7 @@ function PageContent() {
                             {hall.beds.map((bed: Bed) => {
                              const criticalValuesArray = bed.patient?.criticalValues?.split(',').map(v => v.trim()).filter(Boolean) || [];
                              const hasMultipleCriticals = criticalValuesArray.length > 1;
-                             const isBedClickable = accessLevel === 'edit' || !!bed.patient;
+                             const isBedClickable = !!bed.patient || (accessLevel === 'edit' && !bed.isBooked && !bed.isUnavailable);
                             return (
                             <Card 
                                 key={bed.id} 

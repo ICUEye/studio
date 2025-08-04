@@ -403,19 +403,23 @@ export async function manageHallsAndBeds(
         
         case 'update-bed-extra-status': {
             const { hallId, bedId, isBooked, isUnavailable } = payload;
-            const hall = icu.halls.find((h: Hall) => h.id === hallId);
-            if (hall) {
-                const bed = hall.beds.find((b: Bed) => b.id === bedId);
-                if (bed) {
-                    if(isBooked !== undefined) bed.isBooked = isBooked;
-                    if(isUnavailable !== undefined) bed.isUnavailable = isUnavailable;
-                    await writeData(data);
-                    revalidatePath(`/icus/${icuId}`);
-                    return { success: true };
-                }
-                return { error: 'Bed not found.' };
+            
+            // This is a special case to find bed across all halls since hallId may not be correct
+            let bed: Bed | undefined;
+            for(const hall of icu.halls) {
+                bed = hall.beds.find((b: Bed) => b.id === bedId);
+                if(bed) break;
             }
-            return { error: 'Hall not found.' };
+
+            if (bed) {
+                if(isBooked !== undefined) bed.isBooked = isBooked;
+                if(isUnavailable !== undefined) bed.isUnavailable = isUnavailable;
+                await writeData(data);
+                revalidatePath(`/icus/${icuId}`);
+                return { success: true };
+            }
+
+            return { error: 'Bed not found.' };
         }
 
         case 'discharge-all-beds-in-hall': {
