@@ -1,15 +1,14 @@
 
 'use client';
 
-import { Suspense, useCallback } from 'react';
+import { Suspense, useCallback, useState, useEffect } from 'react';
 import type { ICU } from '@/lib/types';
 import { getICUs } from '@/lib/actions';
 import { AddICUForm } from './add-icu-form';
 import { ChangePasswordForm } from './change-password-form';
 import { ICUList } from './icu-list';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useEffect, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 function ICUMasterList() {
@@ -29,7 +28,13 @@ function ICUMasterList() {
     }, [fetchIcus]);
     
     if (loading) {
-        return <div className="space-y-2"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>
+        return (
+          <div className="space-y-2">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        );
     }
 
     return <ICUList icus={icus} onIcuChange={fetchIcus} />
@@ -37,6 +42,7 @@ function ICUMasterList() {
 
 
 export function ICUEditDialog({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
+  const [key, setKey] = useState(Date.now()); // Add state for re-rendering
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -53,11 +59,11 @@ export function ICUEditDialog({ open, onOpenChange }: { open: boolean, onOpenCha
                     </TabsList>
                     <TabsContent value="existing" className="mt-4">
                         <Suspense fallback={<div className="space-y-2"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div>}>
-                            <ICUMasterList />
+                            <ICUMasterList key={key} />
                         </Suspense>
                     </TabsContent>
                     <TabsContent value="add" className="mt-4">
-                         <AddICUForm />
+                         <AddICUForm onIcuAdded={() => setKey(Date.now())}/>
                     </TabsContent>
                     <TabsContent value="settings" className="mt-4">
                         <ChangePasswordForm />

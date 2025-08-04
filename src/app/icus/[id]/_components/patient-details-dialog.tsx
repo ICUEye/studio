@@ -232,12 +232,13 @@ export function PatientDetailsDialog({
         }
         
         const justSelectedVentilator = !currentValues.includes('Ventilator') && newValues.includes('Ventilator');
+        const justDeselectedVentilator = currentValues.includes('Ventilator') && !newValues.includes('Ventilator');
 
         if (justSelectedVentilator) {
              handleChange('intubationDate', undefined);
         }
 
-        if (optionValue === 'Ventilator' && !newValues.includes('Ventilator')) {
+        if (justDeselectedVentilator) {
             handleChange('intubationDate', undefined);
         }
 

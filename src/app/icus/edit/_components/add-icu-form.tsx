@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -17,7 +18,7 @@ function SubmitButton() {
   );
 }
 
-export function AddICUForm() {
+export function AddICUForm({ onIcuAdded }: { onIcuAdded: () => void }) {
   const [state, setState] = useState<{success?: boolean, error?: string} | null>(null);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
@@ -30,6 +31,7 @@ export function AddICUForm() {
           description: "ICU added successfully.",
       });
       formRef.current?.reset();
+      onIcuAdded();
     }
     if (state.error) {
       toast({
@@ -38,7 +40,7 @@ export function AddICUForm() {
         variant: "destructive",
       });
     }
-  }, [state, toast]);
+  }, [state, toast, onIcuAdded]);
 
   const formAction = async (formData: FormData) => {
     const result = await addICU(formData);

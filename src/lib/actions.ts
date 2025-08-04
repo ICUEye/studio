@@ -189,7 +189,7 @@ export async function addICU(formData: FormData) {
 
   data.icus.push(newICU);
   await writeData(data);
-  revalidatePath('/icus');
+  revalidatePath('/icus', 'layout');
   return { success: true };
 }
 
@@ -215,7 +215,7 @@ export async function updateICU(formData: FormData) {
   if (units) data.icus[icuIndex].units = units;
   
   await writeData(data);
-  revalidatePath('/icus');
+  revalidatePath('/icus', 'layout');
   revalidatePath(`/icus/${id}`);
   return { success: true };
 }
@@ -230,7 +230,7 @@ export async function deleteICU(id: string) {
 
   data.icus.splice(icuIndex, 1);
   await writeData(data);
-  revalidatePath('/icus');
+  revalidatePath('/icus', 'layout');
   return { success: true };
 }
 

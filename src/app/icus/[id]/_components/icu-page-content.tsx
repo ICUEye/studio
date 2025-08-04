@@ -371,10 +371,8 @@ function PageContent() {
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
     if (!result.success) {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      fetchICU(); // Revert on error
-    } else {
-      fetchICU();
     }
+    fetchICU();
   };
 
 
@@ -886,9 +884,9 @@ function PageContent() {
                                                 <p className="font-semibold text-xs">Unavailable</p>
                                             </div>
                                         ) : (
-                                            <div className="flex flex-col items-center space-y-2">
+                                            <div className="flex flex-col items-center space-y-2" onClick={(e) => e.stopPropagation()}>
                                                 <p className="text-muted-foreground font-semibold text-sm">Empty</p>
-                                                <div onClick={(e) => e.stopPropagation()}>
+                                                <div>
                                                     <div className="flex items-center space-x-2">
                                                         <Checkbox 
                                                             id={`booked-${bed.id}`} 
