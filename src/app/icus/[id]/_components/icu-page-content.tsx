@@ -310,6 +310,9 @@ function PageContent() {
   const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
   const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
 
+
+  const handleOpenManagement = useCallback(() => setIsManagementOpen(true), []);
+
   useEffect(() => {
     if (icu?.halls && hallFilter.length === 0) {
         setHallFilter(icu.halls.map(h => h.id));
@@ -348,10 +351,7 @@ function PageContent() {
   const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
 
   const handleBedClick = (bed: Bed) => {
-    if (accessLevel === 'view' && !bed.patient && !bed.isBooked && !bed.isUnavailable) {
-        return;
-    }
-     if (accessLevel === 'view' && !bed.patient) {
+    if (accessLevel === 'view' && !bed.patient) {
         return;
     }
     setSelectedBed(bed);
@@ -611,7 +611,7 @@ function PageContent() {
        <div className="h-8 w-8">
           <HelpDialog />
        </div>
-       {accessLevel === 'edit' && <SupervisorAuthDialog onAuthenticated={() => setIsManagementOpen(true)} /> }
+       {accessLevel === 'edit' && <SupervisorAuthDialog onAuthenticated={handleOpenManagement} /> }
       <TooltipProvider>
           <Tooltip>
               <TooltipTrigger asChild>
@@ -667,7 +667,12 @@ function PageContent() {
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <div className="cursor-default"><Wrench className="h-4 w-4 text-red-500"/></div>
+                                                <div
+                                                    className={cn("cursor-default", accessLevel === 'edit' && "cursor-pointer")}
+                                                    onClick={() => accessLevel === 'edit' && handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })}
+                                                >
+                                                    <Wrench className="h-4 w-4 text-red-500"/>
+                                                </div>
                                             </TooltipTrigger>
                                             <TooltipContent>Unavailable</TooltipContent>
                                         </Tooltip>
@@ -678,7 +683,12 @@ function PageContent() {
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <div className="cursor-default"><Bookmark className="h-4 w-4 text-blue-500"/></div>
+                                                 <div
+                                                    className={cn("cursor-default", accessLevel === 'edit' && "cursor-pointer")}
+                                                    onClick={() => accessLevel === 'edit' && handleBedStatusChange(hall.id, bed.id, { isBooked: false })}
+                                                >
+                                                    <Bookmark className="h-4 w-4 text-blue-500"/>
+                                                </div>
                                             </TooltipTrigger>
                                             <TooltipContent>Booked</TooltipContent>
                                         </Tooltip>
@@ -763,7 +773,6 @@ function PageContent() {
                                 className={cn(
                                     'transition-shadow relative overflow-hidden flex flex-col',
                                     isBedClickable && 'cursor-pointer hover:shadow-lg',
-                                    bed.isBooked || bed.isUnavailable ? 'cursor-default' : '',
                                     !bed.patient && !bed.isBooked && 'bg-muted/50',
                                     bed.isBooked && 'bg-blue-200',
                                     bed.isUnavailable && 'bg-gray-200 opacity-70',
