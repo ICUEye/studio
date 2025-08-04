@@ -298,12 +298,12 @@ export function PatientDetailsDialog({
             </DialogHeader>
             <form onSubmit={handleSubmit}>
                 <div className="space-y-4">
-                    <div className="flex flex-wrap gap-4 items-end">
-                        <div className="space-y-2 flex-grow min-w-[200px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
+                        <div className="space-y-2 sm:col-span-2 md:col-span-1">
                             <Label htmlFor="patient-name">Patient Name</Label>
                             <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required disabled={!isEditing} />
                         </div>
-                        <div className="space-y-2 w-full sm:w-32">
+                        <div className="space-y-2">
                             <Label htmlFor="patient-id">Patient ID</Label>
                             <Input 
                                 id="patient-id" 
@@ -319,7 +319,7 @@ export function PatientDetailsDialog({
                                 disabled={!isEditing}
                             />
                         </div>
-                        <div className="space-y-2 w-full sm:w-28">
+                        <div className="space-y-2">
                             <Label htmlFor="gender">Gender</Label>
                             <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required disabled={!isEditing}>
                                 <SelectTrigger id="gender">
@@ -331,12 +331,12 @@ export function PatientDetailsDialog({
                                 </SelectContent>
                             </Select>
                         </div>
-                        <div className="space-y-2 w-full sm:w-20">
+                        <div className="space-y-2">
                             <Label htmlFor="age">Age</Label>
                             <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required disabled={!isEditing} />
                         </div>
                     </div>
-                    <div className="flex flex-wrap gap-4 items-end">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                         <div className="space-y-2">
                             <Label htmlFor="admission-date">Admission Date</Label>
                             <Popover open={isAdmissionDateOpen} onOpenChange={setIsAdmissionDateOpen}>
@@ -344,7 +344,7 @@ export function PatientDetailsDialog({
                                     <Button
                                     variant={"outline"}
                                     className={cn(
-                                        "w-[200px] justify-start text-left font-normal",
+                                        "w-full justify-start text-left font-normal",
                                         !admissionDate && "text-muted-foreground"
                                     )}
                                     disabled={!isEditing}
@@ -358,14 +358,14 @@ export function PatientDetailsDialog({
                                 </PopoverContent>
                             </Popover>
                         </div>
-                        <div className="space-y-2 flex-1 min-w-[150px]">
+                        <div className="space-y-2">
                             <Label htmlFor="sofa-score">SOFA Score</Label>
                             <div className="flex items-center gap-2">
                                 <Input id="sofa-score" type="number" value={patient.sofaScore ?? ''} onChange={(e) => handleChange('sofaScore', e.target.value)} disabled={!isEditing}/>
                                 <Button type="button" variant="outline" size="icon" onClick={() => setCalculatorType('sofa')} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
                             </div>
                         </div>
-                        <div className="space-y-2 flex-1 min-w-[150px]">
+                        <div className="space-y-2">
                             <Label htmlFor="apache-score">APACHE II Score</Label>
                             <div className="flex items-center gap-2">
                                 <Input id="apache-score" type="number" value={patient.apacheScore ?? ''} onChange={(e) => handleChange('apacheScore', e.target.value)} disabled={!isEditing}/>
@@ -584,5 +584,7 @@ export function PatientDetailsDialog({
     </>
   );
 }
+
+    
 
     
