@@ -314,7 +314,7 @@ function PageContent() {
     if (icu?.halls && hallFilter.length === 0) {
         setHallFilter(icu.halls.map(h => h.id));
     }
-  }, [icu?.halls, hallFilter.length]);
+  }, [icu?.halls]);
 
 
   useEffect(() => {
@@ -865,12 +865,28 @@ function PageContent() {
                                 ) : (
                                     <div className="flex flex-col items-center justify-center h-full p-2" onClick={(e) => e.stopPropagation()}>
                                         {bed.isBooked ? (
-                                            <div className={cn("flex flex-col items-center gap-1 text-blue-800")}>
+                                            <div
+                                                className={cn("flex flex-col items-center gap-1 text-blue-800", accessLevel === 'edit' && "cursor-pointer")}
+                                                onClick={(e) => {
+                                                    if (accessLevel === 'edit') {
+                                                        e.stopPropagation();
+                                                        handleBedStatusChange(hall.id, bed.id, { isBooked: false })
+                                                    }
+                                                }}
+                                            >
                                                 <Bookmark className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Booked</p>
                                             </div>
                                         ) : bed.isUnavailable ? (
-                                            <div className={cn("flex flex-col items-center gap-1 text-gray-800")}>
+                                            <div
+                                                className={cn("flex flex-col items-center gap-1 text-gray-800", accessLevel === 'edit' && "cursor-pointer")}
+                                                onClick={(e) => {
+                                                    if (accessLevel === 'edit') {
+                                                        e.stopPropagation();
+                                                        handleBedStatusChange(hall.id, bed.id, { isUnavailable: false })
+                                                    }
+                                                }}
+                                            >
                                                 <Wrench className="h-6 w-6" />
                                                 <p className="font-semibold text-xs">Unavailable</p>
                                             </div>
