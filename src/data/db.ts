@@ -1,5 +1,4 @@
 
-
 export const initialDbData = {
   "icus": [
     {
@@ -654,3 +653,5 @@ export const initialDbData = {
   "nextHallId": 10,
   "nextBedId": 63
 };
+
+    

@@ -154,8 +154,14 @@ const ManagementContent = memo(({
             const currentIndex = currentHalls.findIndex(h => h.id === hallId);
             if (currentHalls.length > 1) {
                 const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+                // If we're deleting the hall that would be selected next, move to the one after it
                 const newHallToSelect = currentHalls[newIndex].id === hallId ? currentHalls[newIndex + 1] : currentHalls[newIndex];
-                if (newHallToSelect) setActiveTab(newHallToSelect.id);
+                if (newHallToSelect) {
+                    setActiveTab(newHallToSelect.id);
+                } else {
+                    // Fallback if logic fails, e.g., only one hall left after deletion attempt which is also current
+                    setActiveTab(currentHalls.filter(h => h.id !== hallId)[0]?.id || 'settings');
+                }
             } else {
                 setActiveTab('settings');
             }
@@ -628,3 +634,5 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
+
+    

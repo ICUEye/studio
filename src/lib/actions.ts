@@ -26,6 +26,7 @@ let db: Db | null = null;
 
 async function writeDb(data: Db): Promise<void> {
   await fs.writeFile(dbPath, JSON.stringify(data, null, 2), 'utf-8');
+  db = data; // Keep the in-memory instance in sync
 }
 
 /**
@@ -42,14 +43,16 @@ async function initializeDb(): Promise<Db> {
       const initialData = JSON.parse(JSON.stringify(initialDbData));
 
       // Hash all passwords
-      initialData.adminPassword = await bcrypt.hash(initialData.adminPassword, 10);
+      if(initialData.adminPassword) {
+        initialData.adminPassword = await bcrypt.hash(initialData.adminPassword, 10);
+      }
       for (const icu of initialData.icus) {
         if(icu.peekPassword) icu.peekPassword = await bcrypt.hash(icu.peekPassword, 10);
         if(icu.editPassword) icu.editPassword = await bcrypt.hash(icu.editPassword, 10);
         if(icu.supervisorPassword) icu.supervisorPassword = await bcrypt.hash(icu.supervisorPassword, 10);
       }
       
-      await writeDb(initialData);
+      await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
       return initialData;
     }
     throw error;
@@ -267,10 +270,12 @@ export async function manageHallsAndBeds(
   payload: any
 ): Promise<{ success: boolean, icu?: ICU, error?: string}> {
     const currentDb = await getDb();
-    const icu = currentDb.icus.find((i: ICU) => i.id === icuId);
-    if (!icu) {
+    const icuIndex = currentDb.icus.findIndex((i: ICU) => i.id === icuId);
+    if (icuIndex === -1) {
         return { success: false, error: 'ICU not found.'};
     };
+    
+    const icu = currentDb.icus[icuIndex];
     if (!icu.halls) icu.halls = [];
 
     try {
@@ -458,3 +463,5 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
+
+    
