@@ -3,7 +3,7 @@
 
 import type { ICU, ManagePasswordState, Patient, Hall, Bed } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
-import fs from 'fs';
+import fs from 'fs/promises';
 import path from 'path';
 
 // This is a simple in-memory store.
@@ -16,54 +16,43 @@ type Db = {
   nextBedId: number;
 };
 
-// --- Singleton In-Memory DB Setup ---
-let db: Db | null = null;
-let dbInitializationPromise: Promise<Db> | null = null;
+// --- DB Handling Functions ---
 
-function initializeDb(): Promise<Db> {
-  if (db) {
-    return Promise.resolve(db);
-  }
-  if (dbInitializationPromise) {
-    return dbInitializationPromise;
-  }
-  
-  dbInitializationPromise = new Promise((resolve, reject) => {
-    // Path to db.json from the CWD
-    const dbPath = path.join(process.cwd(), 'data', 'db.json');
-    fs.readFile(dbPath, 'utf8', (err, data) => {
-      if (err) {
-        console.error('Failed to read initial DB data:', err);
-        return reject(err);
-      }
-      try {
-        const initialDbData: Db = JSON.parse(data);
-        db = JSON.parse(JSON.stringify(initialDbData));
-        console.log('In-memory database initialized successfully.');
-        resolve(db!);
-      } catch (parseErr) {
-        console.error('Failed to parse initial DB data:', parseErr);
-        reject(parseErr);
-      }
-    });
-  });
+// The path to the JSON file that acts as the database.
+const dbPath = path.join(process.cwd(), 'data', 'db.json');
 
-  return dbInitializationPromise;
+/**
+ * Reads the entire database from the JSON file.
+ * This ensures every operation starts with a fresh copy of the data.
+ */
+async function readDb(): Promise<Db> {
+  try {
+    const data = await fs.readFile(dbPath, 'utf8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.error('Error reading database file:', error);
+    throw new Error('Could not read from the database.');
+  }
 }
 
-async function getDb(): Promise<Db> {
-  if (!db) {
-    return initializeDb();
+/**
+ * Writes the entire database state back to the JSON file.
+ * This persists any changes made during an operation.
+ */
+async function writeDb(db: Db): Promise<void> {
+  try {
+    await fs.writeFile(dbPath, JSON.stringify(db, null, 2), 'utf8');
+  } catch (error) {
+    console.error('Error writing to database file:', error);
+    throw new Error('Could not write to the database.');
   }
-  return db;
 }
-
 
 // --- Server Actions ---
 
 export async function checkAdminPassword(formData: FormData): Promise<{success: boolean, error?: string}> {
     const password = formData.get('password') as string;
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     if (password === currentDb.adminPassword) {
         return { success: true };
     }
@@ -78,7 +67,7 @@ export async function authenticateICU(formData: FormData): Promise<{ success: bo
         return { success: false, error: 'ICU ID and password are required.' };
     }
     
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     const icu = currentDb.icus.find((i: ICU) => i.id === icuId);
 
     if (!icu) {
@@ -96,7 +85,7 @@ export async function authenticateICU(formData: FormData): Promise<{ success: bo
 }
 
 export async function authenticateSupervisor(icuId: string, password: string): Promise<{ success: boolean; error?: string; }> {
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     const icu = currentDb.icus.find((i: ICU) => i.id === icuId);
     if (!icu) {
         return { success: false, error: 'ICU not found.' };
@@ -114,15 +103,16 @@ export async function updateAdminPassword(formData: FormData): Promise<ManagePas
         return { error: 'New password cannot be empty.' };
     }
     
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     currentDb.adminPassword = newPassword;
+    await writeDb(currentDb);
 
     revalidatePath('/icus', 'layout');
     return { success: 'Password updated successfully' };
 }
 
 export async function getICUs(): Promise<Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>[]> {
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     const icus = currentDb.icus;
     // Return a deep copy to prevent mutation of sensitive fields on the client
     const safeIcus = JSON.parse(JSON.stringify(icus));
@@ -130,7 +120,7 @@ export async function getICUs(): Promise<Omit<ICU, 'halls' | 'peekPassword' | 'e
 }
 
 export async function getICUById(id: string): Promise<{ icu?: ICU, error?: string }> {
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     const icu = currentDb.icus.find((icu: ICU) => icu.id === id);
     if (!icu) {
         return { error: 'ICU not found.' };
@@ -149,7 +139,7 @@ export async function addICU(formData: FormData) {
     if (!name || !peekPassword || !editPassword || !supervisorPassword) {
         return { error: 'All fields are required.' };
     }
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     const newICU: ICU = {
         id: String(currentDb.nextId++),
         name,
@@ -160,6 +150,7 @@ export async function addICU(formData: FormData) {
         halls: [],
     };
     currentDb.icus.push(newICU);
+    await writeDb(currentDb);
     
     revalidatePath('/icus', 'layout');
     return { success: true };
@@ -173,7 +164,7 @@ export async function updateICU(formData: FormData) {
     const supervisorPassword = formData.get('supervisorPassword') as string;
     const units = formData.get('units') as 'mg/dL' | 'µmol/L' | undefined;
     
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     const icuIndex = currentDb.icus.findIndex((icu: ICU) => icu.id === id);
     if (icuIndex === -1) {
         return { error: 'ICU not found.' };
@@ -185,25 +176,28 @@ export async function updateICU(formData: FormData) {
     if (supervisorPassword) icuToUpdate.supervisorPassword = supervisorPassword;
     if (units) icuToUpdate.units = units;
 
+    await writeDb(currentDb);
+
     revalidatePath('/icus');
     revalidatePath(`/icus/${id}`);
     return { success: true };
 }
 
 export async function deleteICU(id: string) {
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     const icuIndex = currentDb.icus.findIndex((icu: ICU) => icu.id === id);
     if (icuIndex === -1) {
         return { error: 'ICU not found.' };
     }
     currentDb.icus.splice(icuIndex, 1);
+    await writeDb(currentDb);
     
     revalidatePath('/icus', 'layout');
     return { success: true };
 }
 
 export async function updatePatientDetails(icuId: string, bedId: string, patientData: Patient) {
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     const icu = currentDb.icus.find((i: ICU) => i.id === icuId);
     if (!icu) return { error: 'ICU not found.' };
 
@@ -217,12 +211,14 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
     bed.isBooked = false;
     bed.isUnavailable = false;
 
+    await writeDb(currentDb);
+
     revalidatePath(`/icus/${icuId}`);
     return { success: true };
 }
 
 export async function dischargePatient(icuId: string, bedId: string) {
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     const icu = currentDb.icus.find((i: ICU) => i.id === icuId);
     if (!icu) return { error: 'ICU not found.' };
 
@@ -234,6 +230,8 @@ export async function dischargePatient(icuId: string, bedId: string) {
 
     bed.patient = undefined;
     
+    await writeDb(currentDb);
+    
     revalidatePath(`/icus/${icuId}`);
     return { success: true };
 }
@@ -243,7 +241,7 @@ export async function manageHallsAndBeds(
   action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'update-bed-extra-status' | 'discharge-all-beds-in-hall' | 'reorder-halls', 
   payload: any
 ): Promise<{ success: boolean, icu?: ICU, error?: string}> {
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     const icu = currentDb.icus.find((i: ICU) => i.id === icuId);
     if (!icu) {
         return { success: false, error: 'ICU not found.'};
@@ -389,6 +387,8 @@ export async function manageHallsAndBeds(
         return { success: false, error: e.message };
     }
     
+    await writeDb(currentDb);
+    
     revalidatePath(`/icus/${icuId}`, 'layout');
     
     const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = JSON.parse(JSON.stringify(icu));
@@ -397,7 +397,7 @@ export async function manageHallsAndBeds(
 
 
 export async function getSummary(icuId: string) {
-    const currentDb = await getDb();
+    const currentDb = await readDb();
     const icu = currentDb.icus.find((i: ICU) => i.id === icuId);
     if (!icu) {
         return null;
