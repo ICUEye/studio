@@ -3,8 +3,6 @@
 
 import type { ICU, ManagePasswordState, Patient, Hall, Bed } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
-import fs from 'fs/promises';
-import path from 'path';
 import initialDbData from '@/data/db.json';
 
 // This is a simple in-memory store.
@@ -19,9 +17,6 @@ type Db = {
 
 
 // --- DB Handling Functions ---
-
-// The path to the JSON file that acts as the database.
-const dbPath = path.join(process.cwd(), 'data', 'db.json');
 
 // In-memory database instance (singleton)
 let db: Db | null = null;
@@ -422,4 +417,3 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
-
