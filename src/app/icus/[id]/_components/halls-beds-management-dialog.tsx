@@ -5,7 +5,6 @@ import React, { useState, useEffect, useRef, memo, useCallback } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
-import { DialogTrigger } from '@radix-ui/react-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Plus, Trash2, Edit, Save, X, Bed as BedIcon, GripVertical } from 'lucide-react';
@@ -26,9 +25,11 @@ const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hall
     const [isSaving, setIsSaving] = useState(false);
     const dragItem = useRef<number | null>(null);
     const dragOverItem = useRef<number | null>(null);
+    const originalOrder = useRef<Hall[]>(halls);
 
     useEffect(() => {
         setOrderedHalls(halls);
+        originalOrder.current = halls;
     }, [halls]);
 
     const handleDragStart = (index: number) => {
@@ -39,22 +40,20 @@ const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hall
         dragOverItem.current = index;
     };
 
-    const handleDragEnd = () => {
-        if (dragItem.current !== null && dragOverItem.current !== null) {
+    const handleDrop = async () => {
+        if (dragItem.current !== null && dragOverItem.current !== null && dragItem.current !== dragOverItem.current) {
             const newOrderedHalls = [...orderedHalls];
             const draggedItemContent = newOrderedHalls.splice(dragItem.current, 1)[0];
             newOrderedHalls.splice(dragOverItem.current, 0, draggedItemContent);
+            
             setOrderedHalls(newOrderedHalls);
+            setIsSaving(true);
+            const hallIds = newOrderedHalls.map(h => h.id);
+            await onReorder(hallIds);
+            setIsSaving(false);
         }
         dragItem.current = null;
         dragOverItem.current = null;
-    };
-    
-    const handleSaveOrder = async () => {
-        setIsSaving(true);
-        const hallIds = orderedHalls.map(h => h.id);
-        await onReorder(hallIds);
-        setIsSaving(false);
     };
 
     return (
@@ -63,7 +62,7 @@ const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hall
                 <CardTitle>Reorder Halls</CardTitle>
             </CardHeader>
             <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">Drag and drop the halls to change their display order.</p>
+                <p className="text-sm text-muted-foreground mb-4">Drag and drop the halls to change their display order. Changes are saved automatically.</p>
                 <div className="space-y-2">
                     {orderedHalls.map((hall, index) => (
                         <div
@@ -71,19 +70,17 @@ const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hall
                             draggable
                             onDragStart={() => handleDragStart(index)}
                             onDragEnter={() => handleDragEnter(index)}
-                            onDragEnd={handleDragEnd}
+                            onDragEnd={handleDrop}
                             onDragOver={(e) => e.preventDefault()}
-                            className="flex items-center p-2 border rounded-md bg-background cursor-grab active:cursor-grabbing"
+                            className={cn(
+                                "flex items-center p-2 border rounded-md bg-background cursor-grab active:cursor-grabbing transition-opacity",
+                                isSaving && "opacity-50"
+                            )}
                         >
                             <GripVertical className="h-5 w-5 mr-2 text-muted-foreground" />
                             <span>{hall.name}</span>
                         </div>
                     ))}
-                </div>
-                <div className="flex justify-end mt-6">
-                    <Button onClick={handleSaveOrder} disabled={isSaving}>
-                        {isSaving ? 'Saving...' : 'Save Order'}
-                    </Button>
                 </div>
             </CardContent>
         </Card>
@@ -106,16 +103,15 @@ const ManagementContent = memo(({
     const { toast } = useToast();
 
     useEffect(() => {
-        if (icu && icu.halls && icu.halls.length > 0) {
-            const currentTabExists = icu.halls.some(h => h.id === activeTab);
-            if (!currentTabExists) {
-                const newHallId = icu.halls[0]?.id;
-                setActiveTab(newHallId || 'settings');
+        if (icu?.halls?.length) {
+            const currentTabIsValid = icu.halls.some(h => h.id === activeTab) || activeTab === 'settings' || activeTab === 'reorder';
+            if (!currentTabIsValid) {
+                setActiveTab(icu.halls[0].id);
             }
-        } else if (!icu || !icu.halls || icu.halls.length === 0) {
-            setActiveTab('settings');
+        } else {
+             setActiveTab('settings');
         }
-    }, [icu, activeTab]);
+    }, [icu?.halls, activeTab]);
 
     const handleManagementAction = useCallback(async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
         if (!icu) return { success: false, error: 'ICU not found.' };
@@ -632,5 +628,3 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
-
-    

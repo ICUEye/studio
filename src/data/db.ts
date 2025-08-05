@@ -131,7 +131,7 @@ export const initialDbData = {
     {
       "id": "2",
       "name": "Cardiac ICU",
-      "peekPassword": "Pp",
+      "peekPassword": "P",
       "editPassword": "E",
       "supervisorPassword": "S",
       "units": "mg/dL",
@@ -213,8 +213,8 @@ export const initialDbData = {
     {
       "id": "4",
       "name": "BICU",
-      "peekPassword": "Peek",
-      "editPassword": "ICU Fellow",
+      "peekPassword": "P",
+      "editPassword": "E",
       "supervisorPassword": "S",
       "units": "µmol/L",
       "halls": [
@@ -649,7 +649,7 @@ export const initialDbData = {
       ]
     }
   ],
-  "adminPassword": "Saja",
+  "adminPassword": "S",
   "nextId": 5,
   "nextHallId": 10,
   "nextBedId": 63

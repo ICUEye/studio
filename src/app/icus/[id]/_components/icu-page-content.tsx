@@ -329,11 +329,13 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     }
   }
 
-  const handleBedStatusChange = useCallback(async (hallId: string, bedId: string, status: Partial<Bed>) => {
+  const handleBedExtraStatusChange = useCallback(async (hallId: string, bedId: string, status: Partial<Bed>) => {
     if (!icu) return;
     
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
-    if (result.success) {
+    if (result.success && result.icu) {
+       setIcu(result.icu); // Use the returned ICU state to avoid a full refetch
+    } else if (result.success) {
        fetchICU();
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
@@ -643,7 +645,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                                           const bedToUpdate = allBeds.find(b => b.isUnavailable);
                                                           if(bedToUpdate) {
                                                               const hall = icu.halls?.find(h => h.beds.some(b => b.id === bedToUpdate.id));
-                                                              if(hall) handleBedStatusChange(hall.id, bedToUpdate.id, { isUnavailable: false });
+                                                              if(hall) handleBedExtraStatusChange(hall.id, bedToUpdate.id, { isUnavailable: false });
                                                           }
                                                       }
                                                     }}
@@ -668,7 +670,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                                           const bedToUpdate = allBeds.find(b => b.isBooked);
                                                           if(bedToUpdate) {
                                                               const hall = icu.halls?.find(h => h.beds.some(b => b.id === bedToUpdate.id));
-                                                              if(hall) handleBedStatusChange(hall.id, bedToUpdate.id, { isBooked: false });
+                                                              if(hall) handleBedExtraStatusChange(hall.id, bedToUpdate.id, { isBooked: false });
                                                           }
                                                       }
                                                   }}
@@ -869,7 +871,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                                 onClick={(e) => {
                                                     if(accessLevel === 'edit') {
                                                         e.stopPropagation();
-                                                        handleBedStatusChange(hall.id, bed.id, { isBooked: false });
+                                                        handleBedExtraStatusChange(hall.id, bed.id, { isBooked: false });
                                                     }
                                                 }}
                                             >
@@ -882,7 +884,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                                 onClick={(e) => {
                                                     if(accessLevel === 'edit') {
                                                         e.stopPropagation();
-                                                        handleBedStatusChange(hall.id, bed.id, { isUnavailable: false });
+                                                        handleBedExtraStatusChange(hall.id, bed.id, { isUnavailable: false });
                                                     }
                                                 }}
                                             >
@@ -898,7 +900,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                                             <Checkbox 
                                                                 id={`booked-${bed.id}`} 
                                                                 checked={!!bed.isBooked}
-                                                                onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
+                                                                onCheckedChange={(checked) => handleBedExtraStatusChange(hall.id, bed.id, { isBooked: !!checked })}
                                                             />
                                                             <Label htmlFor={`booked-${bed.id}`} className="text-xs">Book</Label>
                                                         </div>
@@ -906,7 +908,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                                             <Checkbox 
                                                                 id={`unavailable-${bed.id}`}
                                                                 checked={!!bed.isUnavailable}
-                                                                onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
+                                                                onCheckedChange={(checked) => handleBedExtraStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
                                                             />
                                                             <Label htmlFor={`unavailable-${bed.id}`} className="text-xs">Block</Label>
                                                         </div>
