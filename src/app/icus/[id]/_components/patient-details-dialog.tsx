@@ -24,7 +24,8 @@ import { format } from 'date-fns';
 import { useState, useEffect, Dispatch, SetStateAction } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { updatePatientDetails, dischargePatient } from '@/lib/actions';
-import { ScoreCalculatorDialog, SofaState, ApacheState } from './score-calculator-dialog';
+import { ScoreCalculatorDialog } from './score-calculator-dialog';
+import type { SofaState, ApacheState } from '@/lib/state';
 import { HistoryDialog } from './history-dialog';
 import { LabsDialog } from './labs-dialog';
 

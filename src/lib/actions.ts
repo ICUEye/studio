@@ -26,13 +26,13 @@ let db: Db | null = null;
  * This is called only once when the module is first loaded.
  */
 function initializeDb(): Db {
-  // Use a deep copy of the imported JSON data to avoid mutating the original object across hot reloads in development.
+  // Use a deep copy of the imported data to avoid mutating the original object across hot reloads in development.
   return JSON.parse(JSON.stringify(initialDbData));
 }
 
 /**
  * Returns a singleton instance of the database.
- * If it doesn't exist, it's initialized from the JSON file.
+ * If it doesn't exist, it's initialized from the data file.
  */
 function getDb(): Db {
   if (!db) {

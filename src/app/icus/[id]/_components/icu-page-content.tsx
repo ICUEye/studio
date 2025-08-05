@@ -24,8 +24,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import Header from '@/components/header';
-import type { SofaState, ApacheState } from './score-calculator-dialog';
-import { initialSofaState, initialApacheState } from './score-calculator-dialog';
+import type { SofaState, ApacheState } from '@/lib/state';
+import { initialSofaState, initialApacheState } from '@/lib/state';
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
     const [needsUpdate, setNeedsUpdate] = useState(false);
@@ -323,12 +323,12 @@ function PageContent() {
   useEffect(() => {
     try {
       const savedSofa = localStorage.getItem('sofaState');
-      if (savedSofa && savedSofa !== 'undefined' && savedSofa.trim() !== '') {
+      if (savedSofa && savedSofa.trim() !== '') {
           setSofaState(JSON.parse(savedSofa));
       }
 
       const savedApache = localStorage.getItem('apacheState');
-      if (savedApache && savedApache !== 'undefined' && savedApache.trim() !== '') {
+      if (savedApache && savedApache.trim() !== '') {
           setApacheState(JSON.parse(savedApache));
       }
     } catch (error) {
@@ -987,4 +987,3 @@ function PageContent() {
     </div>
   );
 }
-
