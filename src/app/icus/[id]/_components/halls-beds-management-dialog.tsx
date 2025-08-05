@@ -1,15 +1,13 @@
 
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef, memo } from 'react';
+import React, { useState, useEffect, useRef, memo } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
-import { getICUById, manageHallsAndBeds, updateICU } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Plus, Trash2, Edit, Save, X, Bed as BedIcon, GripVertical } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -107,10 +105,10 @@ const ManagementContent = memo(({
     icu: ICU,
     onAddHall: (name: string) => Promise<any>,
     onRenameHall: (hallId: string, newName: string) => Promise<any>,
-    onDischargeAll: (hall: Hall) => void,
-    onDeleteHall: (hall: Hall) => void,
+    onDischargeAll: (hallId: string) => void,
+    onDeleteHall: (hallId: string) => void,
     onAddBed: (hallId: string) => void,
-    onRenameBed: (hallId: string, bedId: string, newName: string) => void,
+    onRenameBed: (hallId: string, bedId: string, newName: string) => Promise<any>,
     onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
     onDeleteBed: (hallId: string, bedId: string) => void,
     onSettingsUpdate: (formData: FormData) => Promise<void>,
@@ -169,7 +167,7 @@ const ManagementContent = memo(({
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => onDischargeAll(hall)}>
+                                        <AlertDialogAction onClick={() => onDischargeAll(hall.id)}>
                                             Discharge All
                                         </AlertDialogAction>
                                         </AlertDialogFooter>
@@ -197,7 +195,7 @@ const ManagementContent = memo(({
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => onDeleteHall(hall)}>Delete</AlertDialogAction>
+                                        <AlertDialogAction onClick={() => onDeleteHall(hall.id)}>Delete</AlertDialogAction>
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
@@ -215,7 +213,9 @@ const ManagementContent = memo(({
                                         editingBedName={editingBedName}
                                         setEditingBedName={setEditingBedName}
                                         onRenameBed={async () => {
-                                            await onRenameBed(hall.id, bed.id, editingBedName);
+                                            if (editingBedName.trim()) {
+                                                await onRenameBed(hall.id, bed.id, editingBedName);
+                                            }
                                             setEditingBedId(null);
                                             setEditingBedName('');
                                         }}
@@ -295,122 +295,41 @@ const ManagementContent = memo(({
 ManagementContent.displayName = 'ManagementContent';
 
 
-export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagementClose }: { icuId: string, open: boolean, onOpenChange: (open: boolean) => void, onManagementClose: () => void }) {
-  const [icu, setIcu] = useState<ICU | null>(null);
-  const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState('');
-
-  const fetchICU = useCallback(async () => {
-    try {
-      const { icu: fetchedIcu, error } = await getICUById(icuId);
-      if (error) {
-          toast({ title: 'Error', description: error, variant: 'destructive' });
-          setIcu(null);
-      } else {
-        setIcu(fetchedIcu || null);
-        if (fetchedIcu?.halls?.length) {
-            // Check if activeTab is valid, if not, set to first hall.
-            // This avoids errors if a hall is deleted.
-            if(!activeTab || !fetchedIcu.halls.find(h => h.id === activeTab)) {
-                setActiveTab(fetchedIcu.halls[0].id);
-            }
-        } else {
-            // If no halls, default to settings tab
-            setActiveTab('settings');
-        }
-      }
-    } catch (e) {
-      toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
-    }
-  }, [icuId, toast, activeTab]);
-
-  useEffect(() => {
-    if (open) {
-      fetchICU();
-    }
-  }, [open, fetchICU]);
-
-  const handleAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
-    const result = await manageHallsAndBeds(icuId, action, payload);
-    
-    if (result.success) {
-      if (result.icu) {
-          setIcu(result.icu); // Always update with the authoritative state from server
-          if (action === 'add-hall') {
-            const newHall = result.icu.halls[result.icu.halls.length - 1];
-            if (newHall) setActiveTab(newHall.id);
-          }
-      } else {
-          // If no specific ICU object is returned, just refetch. This is a fallback.
-          await fetchICU();
-      }
-      toast({ title: 'Success', description: 'Action completed successfully.' });
-    } else {
-      toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      await fetchICU(); // Refetch to revert optimistic changes and get latest state.
-    }
-    return result;
-  };
-
-  const handleAddHall = (name: string) => handleAction('add-hall', { name });
-  
-  const handleRenameHall = (hallId: string, newName: string) => handleAction('rename-hall', { hallId, newName });
-
-  const handleRenameBed = (hallId: string, bedId: string, newName: string) => {
-    if (newName.trim()) {
-      return handleAction('rename-bed', { hallId, bedId, newName: newName.trim() });
-    }
-    return Promise.resolve({ success: false, error: 'Bed name cannot be empty.' });
-  };
-  
-  const handleUpdateBedStatus = (hallId: string, bedId: string, status: Bed['status']) => handleAction('update-bed-status', { hallId, bedId, status });
-  
-  const handleSettingsUpdate = async (formData: FormData) => {
-    const result = await updateICU(formData);
-    if (result.success) {
-        toast({ title: "Success", description: "Settings updated successfully." });
-        await fetchICU();
-    } else {
-        toast({ title: "Error", description: result.error, variant: "destructive" });
-    }
-  };
-  
-  const onDischargeAll = (hall: Hall) => handleAction('discharge-all-beds-in-hall', { hallId: hall.id });
-    
-  const onDeleteHall = (hallToDelete: Hall) => {
-    if (activeTab === hallToDelete.id) {
-        const currentIndex = icu?.halls?.findIndex(h => h.id === hallToDelete.id) ?? 0;
-        if (icu?.halls && icu.halls.length > 1) {
-            const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
-            // Ensure the new index is valid before setting tab
-            if (icu.halls[newIndex] && icu.halls[newIndex].id !== hallToDelete.id) {
-                 setActiveTab(icu.halls[newIndex].id);
-            } else if (icu.halls.length > 1) {
-                 // Fallback to the first hall if the logic above fails
-                 const firstValidHall = icu.halls.find(h => h.id !== hallToDelete.id);
-                 setActiveTab(firstValidHall ? firstValidHall.id : 'settings');
-            } else {
-                 setActiveTab('settings');
-            }
-        } else {
-            setActiveTab('settings');
-        }
-    }
-    return handleAction('delete-hall', { hallId: hallToDelete.id });
-  };
-
-  const onAddBed = (hallId: string) => handleAction('add-bed', { hallId });
-
-  const onDeleteBed = (hallId: string, bedId: string) => handleAction('delete-bed', { hallId, bedId });
-  
-  const onReorderHalls = (hallIds: string[]) => handleAction('reorder-halls', { hallIds });
-  
-
+export function HallsBedsManagementDialog({
+    icu,
+    activeTab,
+    setActiveTab,
+    open,
+    onOpenChange,
+    onAddHall,
+    onRenameHall,
+    onDischargeAll,
+    onDeleteHall,
+    onAddBed,
+    onRenameBed,
+    onUpdateBedStatus,
+    onDeleteBed,
+    onSettingsUpdate,
+    onReorderHalls
+}: {
+    icu: ICU | null,
+    activeTab: string,
+    setActiveTab: (tab: string) => void,
+    open: boolean,
+    onOpenChange: (open: boolean) => void,
+    onAddHall: (name: string) => Promise<any>,
+    onRenameHall: (hallId: string, newName: string) => Promise<any>,
+    onDischargeAll: (hallId: string) => void,
+    onDeleteHall: (hallId: string) => void,
+    onAddBed: (hallId: string) => void,
+    onRenameBed: (hallId: string, bedId: string, newName: string) => Promise<any>,
+    onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
+    onDeleteBed: (hallId: string, bedId: string) => void,
+    onSettingsUpdate: (formData: FormData) => Promise<void>,
+    onReorderHalls: (hallIds: string[]) => Promise<any>,
+}) {
   return (
-      <Dialog open={open} onOpenChange={(isOpen) => {
-          onOpenChange(isOpen);
-          if (!isOpen) onManagementClose();
-      }}>
+      <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-4xl w-full max-h-[90vh] flex flex-col">
             <DialogHeader>
                 <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
@@ -419,15 +338,15 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
               {icu ? (
                 <ManagementContent
                   icu={icu}
-                  onAddHall={handleAddHall}
-                  onRenameHall={handleRenameHall}
+                  onAddHall={onAddHall}
+                  onRenameHall={onRenameHall}
                   onDischargeAll={onDischargeAll}
                   onDeleteHall={onDeleteHall}
                   onAddBed={onAddBed}
-                  onRenameBed={handleRenameBed}
-                  onUpdateBedStatus={handleUpdateBedStatus}
+                  onRenameBed={onRenameBed}
+                  onUpdateBedStatus={onUpdateBedStatus}
                   onDeleteBed={onDeleteBed}
-                  onSettingsUpdate={handleSettingsUpdate}
+                  onSettingsUpdate={onSettingsUpdate}
                   onReorderHalls={onReorderHalls}
                   activeTab={activeTab}
                   setActiveTab={setActiveTab}
@@ -574,9 +493,9 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
     setEditingBedId: (id: string | null) => void,
     editingBedName: string,
     setEditingBedName: (name: string) => void,
-    onRenameBed: () => void,
+    onRenameBed: () => Promise<any>,
     onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
-    onDeleteBed: (event: React.MouseEvent, bedId: string) => void
+    onDeleteBed: (event: React.MouseEvent) => void
 }) => {
     const handleSaveRename = (e: React.MouseEvent<HTMLButtonElement> | React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -622,7 +541,7 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                             <AlertDialogCancel onClick={(e) => e.stopPropagation()}>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={(e) => onDeleteBed(e, bed.id)}>
+                            <AlertDialogAction onClick={onDeleteBed}>
                                 Delete
                             </AlertDialogAction>
                         </AlertDialogFooter>
