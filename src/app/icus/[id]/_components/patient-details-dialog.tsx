@@ -133,8 +133,6 @@ export function PatientDetailsDialog({
     }
   }, [bed.patient, isNewPatient, open, accessLevel, isHistoryDialogOpen, isLabsDialogOpen]);
 
-  if (!patient) return null;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isEditing) return;
@@ -211,11 +209,11 @@ export function PatientDetailsDialog({
   };
 
   const handleChange = (field: keyof Patient, value: any) => {
-    setPatient((prev) => (prev ? { ...prev, [field]: value } : undefined!));
+    setPatient((prev) => (prev ? { ...prev, [field]: value } : null!));
   };
   
   const handleCheckboxChange = (field: keyof Patient, checked: boolean) => {
-    setPatient((prev) => (prev ? { ...prev, [field]: checked } : undefined!));
+    setPatient((prev) => (prev ? { ...prev, [field]: checked } : null!));
   };
 
     const handleOxygenationChange = (optionValue: string) => {
@@ -250,7 +248,7 @@ export function PatientDetailsDialog({
         setPatient(prev => prev ? {
             ...prev,
             oxygenationType: newValues,
-        } : undefined!);
+        } : null!);
     };
 
   const handleScoreCalculated = (scoreType: 'sofa' | 'apache', score: number) => {
@@ -280,6 +278,8 @@ export function PatientDetailsDialog({
     setPatient(updatedPatient);
     onPatientUpdate();
   }
+
+  if (!patient) return null;
 
   const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
   const isVentilatorSelected = oxygenationTypeValue.includes('Ventilator');

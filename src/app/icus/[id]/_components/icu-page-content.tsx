@@ -177,7 +177,6 @@ const SupervisorAuthDialog = ({ onAuthenticated }: { onAuthenticated: () => void
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [isOpen, setIsOpen] = useState(false);
-    const { toast } = useToast();
     const { icu } = useICUContext();
     
     const handleAuth = async (e: React.FormEvent) => {
