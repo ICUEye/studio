@@ -5,31 +5,11 @@ import { useEffect, useState } from 'react';
 import { getSummary } from '@/lib/actions';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-
-type SummaryData = {
-    icuName: string;
-    halls: {
-        hallName: string;
-        beds: {
-            bedName?: string;
-            status: string;
-            patientName?: string;
-            patientId?: string;
-            age?: number;
-            gender?: "Male" | "Female";
-            admissionDate?: string;
-            diagnosis?: string;
-            sofaScore?: number | string;
-            apacheScore?: number | string;
-            plan?: string;
-            oxygenation?: string;
-        }[];
-    }[];
-} | null;
+import { SummaryData } from '@/lib/types';
 
 
 export default function SummaryPage({ params }: { params: { id: string } }) {
-    const [summary, setSummary] = useState<SummaryData>(null);
+    const [summary, setSummary] = useState<SummaryData | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {

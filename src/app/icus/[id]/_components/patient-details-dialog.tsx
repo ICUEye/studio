@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useState, useEffect, Dispatch, SetStateAction } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { updatePatientDetails, dischargePatient } from '@/lib/actions';
+import { updatePatientDetails, dischargePatient, admitPatient } from '@/lib/actions';
 import { ScoreCalculatorDialog } from './score-calculator-dialog';
 import type { SofaState, ApacheState } from '@/lib/state';
 import { HistoryDialog } from './history-dialog';
@@ -186,14 +186,19 @@ export function PatientDetailsDialog({
         return;
     }
 
-    const result = await updatePatientDetails(icu.id, bed.id, {
-        ...patient,
-        admissionDate: admissionDate?.toISOString(),
-        intubationDate: isVentilatorSelected ? patient.intubationDate : undefined,
-        sofaScore: sofaScore,
-        apacheScore: apacheScore,
-        oxygenationType: (oxygenationTypeValue.length === 0) ? ['Room Air'] : oxygenationTypeValue,
-    });
+    const patientDataToSave: Patient = {
+      ...patient,
+      admissionDate: admissionDate?.toISOString(),
+      intubationDate: isVentilatorSelected ? patient.intubationDate : undefined,
+      sofaScore: sofaScore,
+      apacheScore: apacheScore,
+      oxygenationType: (oxygenationTypeValue.length === 0) ? ['Room Air'] : oxygenationTypeValue,
+    };
+
+    const result = isNewPatient 
+        ? await admitPatient(icu.id, bed.id, patientDataToSave)
+        : await updatePatientDetails(patientDataToSave);
+
 
     if (result.error) {
         toast({
@@ -275,7 +280,7 @@ export function PatientDetailsDialog({
     }
   };
 
-  const handlePatientSubUpdate = (updatedPatient: Patient) => {
+  const handlePatientSubUpdate = (patientId: string, updatedPatient: Patient) => {
     setPatient(updatedPatient);
     onPatientUpdate();
   }
@@ -329,7 +334,7 @@ export function PatientDetailsDialog({
                                 }}
                                 maxLength={10}
                                 required
-                                disabled={!isEditing}
+                                disabled={!isEditing || !isNewPatient}
                             />
                         </div>
                         <div className="space-y-2">
@@ -581,8 +586,6 @@ export function PatientDetailsDialog({
                 onOpenChange={setIsHistoryDialogOpen}
                 patient={patient}
                 onPatientUpdate={handlePatientSubUpdate}
-                icuId={icu.id}
-                bedId={bed.id}
                 isParentEditing={isEditing}
              />
         )}
@@ -592,8 +595,6 @@ export function PatientDetailsDialog({
                 onOpenChange={setIsLabsDialogOpen}
                 patient={patient}
                 onPatientUpdate={handlePatientSubUpdate}
-                icuId={icu.id}
-                bedId={bed.id}
                 units={icu.units || 'mg/dL'}
                 isParentEditing={isEditing}
             />

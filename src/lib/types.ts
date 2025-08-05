@@ -1,5 +1,4 @@
 
-
 export interface Patient {
     id: string;
     name: string;
@@ -46,7 +45,8 @@ export interface Patient {
 export interface Bed {
   id: string;
   name?: string;
-  patient?: Patient;
+  patientId?: string | null;
+  patient?: Patient; // This is populated at runtime, not stored in DB
   status?: 'Isolation' | 'CPR' | null;
   isBooked?: boolean;
   isUnavailable?: boolean;
@@ -68,7 +68,38 @@ export interface ICU {
   halls?: Hall[];
 }
 
+export interface Db {
+  icus: ICU[];
+  patients: Patient[];
+  adminPassword?: string;
+  nextIcuId: number;
+  nextHallId: number;
+  nextBedId: number;
+}
+
+
 export interface ManagePasswordState {
     success?: string | null;
     error?: string | null;
 }
+
+export type SummaryData = {
+    icuName: string;
+    halls: {
+        hallName: string;
+        beds: {
+            bedName?: string;
+            status: string;
+            patientName?: string;
+            patientId?: string;
+            age?: number;
+            gender?: "Male" | "Female";
+            admissionDate?: string;
+            diagnosis?: string;
+            sofaScore?: number | string;
+            apacheScore?: number | string;
+            plan?: string;
+            oxygenation?: string;
+        }[];
+    }[];
+};

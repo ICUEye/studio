@@ -14,13 +14,11 @@ interface HistoryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   patient: Patient;
-  onPatientUpdate: (patient: Patient) => void;
-  icuId: string;
-  bedId: string;
+  onPatientUpdate: (patientId: string, updatedPatient: Patient) => void;
   isParentEditing: boolean;
 }
 
-export function HistoryDialog({ open, onOpenChange, patient, onPatientUpdate, icuId, bedId, isParentEditing }: HistoryDialogProps) {
+export function HistoryDialog({ open, onOpenChange, patient, onPatientUpdate, isParentEditing }: HistoryDialogProps) {
   const [history, setHistory] = useState(patient.history || '');
   const [isEditing, setIsEditing] = useState(false);
   const { toast } = useToast();
@@ -33,10 +31,10 @@ export function HistoryDialog({ open, onOpenChange, patient, onPatientUpdate, ic
 
   const handleSave = async () => {
     const updatedPatient = { ...patient, history };
-    const result = await updatePatientDetails(icuId, bedId, updatedPatient);
+    const result = await updatePatientDetails(updatedPatient);
 
     if (result.success) {
-      onPatientUpdate(updatedPatient);
+      onPatientUpdate(patient.id, updatedPatient);
       setIsEditing(false);
       onOpenChange(false);
     } else {

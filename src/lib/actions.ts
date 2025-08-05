@@ -1,22 +1,12 @@
 
 'use server';
 
-import type { ICU, ManagePasswordState, Patient, Hall, Bed } from '@/lib/types';
+import type { ICU, ManagePasswordState, Patient, Hall, Bed, SummaryData, Db } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 import { initialDbData } from '@/data/db';
 import fs from 'fs/promises';
 import path from 'path';
 import bcrypt from 'bcryptjs';
-
-// --- DB Handling Functions ---
-
-type Db = {
-  icus: ICU[];
-  adminPassword?: string;
-  nextId: number;
-  nextHallId: number;
-  nextBedId: number;
-};
 
 // Path to the JSON file that will act as the database
 const dbPath = path.join(process.cwd(), 'src', 'data', 'db.json');
@@ -40,7 +30,7 @@ async function initializeDb(): Promise<Db> {
   } catch (error: any) {
     if (error.code === 'ENOENT') {
       console.log('db.json not found. Initializing from initialDbData.ts');
-      const initialData = JSON.parse(JSON.stringify(initialDbData));
+      const initialData: Db = JSON.parse(JSON.stringify(initialDbData));
 
       // Hash all passwords
       if(initialData.adminPassword) {
@@ -52,7 +42,7 @@ async function initializeDb(): Promise<Db> {
         if(icu.supervisorPassword) icu.supervisorPassword = await bcrypt.hash(icu.supervisorPassword, 10);
       }
       
-      await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2), 'utf-8');
+      await writeDb(initialData);
       return initialData;
     }
     throw error;
@@ -152,12 +142,29 @@ export async function getICUs(): Promise<Omit<ICU, 'halls' | 'peekPassword' | 'e
 
 export async function getICUById(id: string): Promise<{ icu?: ICU, error?: string }> {
     const currentDb = await getDb();
-    const icu = currentDb.icus.find((icu: ICU) => icu.id === id);
+    const icu = currentDb.icus.find((i: ICU) => i.id === id);
     if (!icu) {
         return { error: 'ICU not found.' };
     }
-    // Return a deep copy to prevent mutation of sensitive fields on the client
-    const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = JSON.parse(JSON.stringify(icu));
+    
+    // Deep copy to avoid mutating the cached db object
+    const icuCopy: ICU = JSON.parse(JSON.stringify(icu));
+
+    // "Join" patient data into the bed objects
+    if (icuCopy.halls) {
+        for (const hall of icuCopy.halls) {
+            for (const bed of hall.beds) {
+                if (bed.patientId) {
+                    const patient = currentDb.patients.find(p => p.id === bed.patientId);
+                    if (patient) {
+                        bed.patient = patient;
+                    }
+                }
+            }
+        }
+    }
+    
+    const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icuCopy;
     return { icu: secureIcu };
 }
 
@@ -172,7 +179,7 @@ export async function addICU(formData: FormData) {
     }
     const currentDb = await getDb();
     const newICU: ICU = {
-        id: String(currentDb.nextId++),
+        id: String(currentDb.nextIcuId++),
         name,
         peekPassword: await bcrypt.hash(peekPassword, 10),
         editPassword: await bcrypt.hash(editPassword, 10),
@@ -226,18 +233,37 @@ export async function deleteICU(id: string) {
     return { success: true };
 }
 
-export async function updatePatientDetails(icuId: string, bedId: string, patientData: Patient) {
+export async function updatePatientDetails(patientData: Patient): Promise<{success: boolean, error?: string, patient?: Patient}> {
+    const currentDb = await getDb();
+    
+    const patientIndex = currentDb.patients.findIndex(p => p.id === patientData.id);
+    if (patientIndex === -1) {
+        return { error: "Patient not found." };
+    }
+
+    currentDb.patients[patientIndex] = { ...currentDb.patients[patientIndex], ...patientData, lastUpdated: new Date().toISOString() };
+    
+    await writeDb(currentDb);
+    revalidatePath('/icus/*');
+    return { success: true, patient: currentDb.patients[patientIndex] };
+}
+
+export async function admitPatient(icuId: string, bedId: string, patientData: Patient): Promise<{success: boolean, error?: string}> {
     const currentDb = await getDb();
     const icu = currentDb.icus.find((i: ICU) => i.id === icuId);
     if (!icu) return { error: 'ICU not found.' };
 
-    const hall = icu.halls?.find((h: Hall) => h.beds.some(b => b.id === bedId));
-    if (!hall) return { error: 'Hall not found.' };
-
-    const bed = hall.beds.find((b: Bed) => b.id === bedId);
+    const bed = icu.halls?.flatMap(h => h.beds).find(b => b.id === bedId);
     if (!bed) return { error: 'Bed not found.' };
 
-    bed.patient = { ...bed.patient, ...patientData, lastUpdated: new Date().toISOString() };
+    if (currentDb.patients.some(p => p.id === patientData.id)) {
+        return { error: 'A patient with this ID already exists.' };
+    }
+    
+    const newPatient: Patient = { ...patientData, lastUpdated: new Date().toISOString() };
+    currentDb.patients.push(newPatient);
+
+    bed.patientId = newPatient.id;
     bed.isBooked = false;
     bed.isUnavailable = false;
 
@@ -246,18 +272,16 @@ export async function updatePatientDetails(icuId: string, bedId: string, patient
     return { success: true };
 }
 
+
 export async function dischargePatient(icuId: string, bedId: string) {
     const currentDb = await getDb();
     const icu = currentDb.icus.find((i: ICU) => i.id === icuId);
     if (!icu) return { error: 'ICU not found.' };
 
-    const hall = icu.halls?.find((h: Hall) => h.beds.some(b => b.id === bedId));
-    if (!hall) return { error: 'Hall not found.' };
-
-    const bed = hall.beds.find((b: Bed) => b.id === bedId);
+    const bed = icu.halls?.flatMap((h: Hall) => h.beds).find((b: Bed) => b.id === bedId);
     if (!bed) return { error: 'Bed not found.' };
 
-    bed.patient = undefined;
+    bed.patientId = null;
     
     await writeDb(currentDb);
     revalidatePath(`/icus/${icuId}`);
@@ -387,7 +411,7 @@ export async function manageHallsAndBeds(
                 const { hallId } = payload;
                 const hall = icu.halls.find((h: Hall) => h.id === hallId);
                 if (hall) {
-                    hall.beds.forEach((bed: Bed) => bed.patient = undefined);
+                    hall.beds.forEach((bed: Bed) => bed.patientId = null);
                 } else {
                     throw new Error('Hall not found.');
                 }
@@ -420,30 +444,37 @@ export async function manageHallsAndBeds(
     await writeDb(currentDb);
     revalidatePath(`/icus/${icuId}`, 'layout');
     
-    const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = JSON.parse(JSON.stringify(icu));
-    return { success: true, icu: secureIcu };
+    // We can't return the joined icu object here easily, so we just return success
+    // The client will refetch the full data.
+    return { success: true };
 }
 
 
-export async function getSummary(icuId: string) {
+export async function getSummary(icuId: string): Promise<SummaryData | null> {
     const currentDb = await getDb();
     const icu = currentDb.icus.find((i: ICU) => i.id === icuId);
     if (!icu) {
         return null;
     }
-    const summary = {
+    const summary: SummaryData = {
         icuName: icu.name,
         halls: icu.halls?.map((hall: Hall) => ({
             hallName: hall.name,
             beds: hall.beds.map((bed: Bed) => {
-                if (!bed.patient) {
+                 if (!bed.patientId) {
                     const status = bed.isBooked ? 'Booked' : bed.isUnavailable ? 'Unavailable' : 'Empty';
                     return {
                         bedName: bed.name,
                         status: status
                     };
                 }
-                const p = bed.patient;
+                const p = currentDb.patients.find(p => p.id === bed.patientId);
+                if (!p) {
+                     return {
+                        bedName: bed.name,
+                        status: 'Occupied (Patient data not found)'
+                    };
+                }
                 return {
                     bedName: bed.name,
                     status: 'Occupied',
@@ -459,9 +490,7 @@ export async function getSummary(icuId: string) {
                     oxygenation: Array.isArray(p.oxygenationType) ? p.oxygenationType.join(', ') : p.oxygenationType,
                 }
             })
-        }))
+        })) || []
     }
     return summary;
 }
-
-    
