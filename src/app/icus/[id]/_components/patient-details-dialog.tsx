@@ -32,13 +32,13 @@ const oxygenationOptions = [
     { label: 'Room Air', value: 'Room Air' },
     { label: 'Nasal Canula', value: 'Nasal Canula' },
     { label: 'SFM', value: 'SFM' },
-    { label: 'Venturi', value: 'venturi' },
+    { label: 'Venturi', value: 'Venturi' },
     { label: 'NRM', value: 'NRM' },
     { label: 'HFNC', value: 'HFNC' },
     { label: 'CPAP', value: 'CPAP' },
     { label: 'BiPAP', value: 'BiPAP' },
     { label: 'Ventilator', value: 'Ventilator' },
-    { label: 'Tracheostomy', value: 'tracheostomy' },
+    { label: 'Tracheostomy', value: 'Tracheostomy' },
 ];
 
 const getInitialPatientState = (patient?: Patient): Patient => {

@@ -294,7 +294,7 @@ export const initialDbData = {
                 "canBeTransferred": true,
                 "vasopressors": "",
                 "oxygenationType": [
-                  "tracheostomy"
+                  "Tracheostomy"
                 ],
                 "diagnosis": "Dfhjbcc_n",
                 "feeding": "",

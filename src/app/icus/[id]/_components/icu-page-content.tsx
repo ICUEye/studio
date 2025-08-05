@@ -323,10 +323,14 @@ function PageContent() {
   useEffect(() => {
     try {
       const savedSofa = localStorage.getItem('sofaState');
-      if (savedSofa) setSofaState(JSON.parse(savedSofa));
+      if (savedSofa && savedSofa !== 'undefined' && savedSofa.trim() !== '') {
+          setSofaState(JSON.parse(savedSofa));
+      }
 
       const savedApache = localStorage.getItem('apacheState');
-      if (savedApache) setApacheState(JSON.parse(savedApache));
+      if (savedApache && savedApache !== 'undefined' && savedApache.trim() !== '') {
+          setApacheState(JSON.parse(savedApache));
+      }
     } catch (error) {
       console.error("Failed to parse calculator state from localStorage", error);
     }
@@ -983,3 +987,4 @@ function PageContent() {
     </div>
   );
 }
+
