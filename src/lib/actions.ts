@@ -3,7 +3,7 @@
 
 import type { ICU, ManagePasswordState, Patient, Hall, Bed } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
-import initialDbData from '@/data/db.json';
+import { initialDbData } from '@/data/db';
 
 // This is a simple in-memory store.
 // A real app would use a database.

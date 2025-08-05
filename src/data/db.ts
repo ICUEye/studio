@@ -1,5 +1,5 @@
 
-{
+export const initialDbData = {
   "icus": [
     {
       "id": "1",
@@ -244,7 +244,7 @@
                 "oxygenationType": [
                   "tracheostomy"
                 ],
-                "diagnosis": "Dfhjbcc\n",
+                "diagnosis": "Dfhjbcc_n",
                 "feeding": "",
                 "anticoagulant": "",
                 "icuFellow": "Obaidah",
@@ -523,4 +523,4 @@
   "nextId": 5,
   "nextHallId": 10,
   "nextBedId": 63
-}
+};
