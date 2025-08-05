@@ -3,90 +3,565 @@
 
 import type { ICU, ManagePasswordState, Patient, Hall, Bed } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
-import fs from 'fs/promises';
-import path from 'path';
 
-const dataDir = '/data';
-const dbPath = path.join(dataDir, 'db.json');
-
-const initialData = {
-  icus: [],
-  adminPassword: 'Saja',
-  nextId: 1,
-  nextHallId: 1,
-  nextBedId: 1,
+// In-memory database
+let db: {
+  icus: ICU[];
+  adminPassword: string;
+  nextId: number;
+  nextHallId: number;
+  nextBedId: number;
+} = {
+  icus: [
+    {
+      "id": "1",
+      "name": "General ICU",
+      "peekPassword": "P",
+      "editPassword": "E",
+      "supervisorPassword": "S",
+      "halls": [
+        {
+          "id": "h1",
+          "name": "Hall A",
+          "beds": [
+            {
+              "id": "b1",
+              "name": "1",
+              "patient": {
+                "id": "1234567890",
+                "name": "John Doe",
+                "age": 65,
+                "admissionDate": "2024-07-20T10:00:00Z",
+                "lastUpdated": "2024-07-20T10:00:00Z",
+                "gender": "Male",
+                "vasopressors": "Norepinephrine",
+                "anticoagulant": "",
+                "isolationRequired": true,
+                "canBeTransferred": false,
+                "feeding": "NG Tube",
+                "sofaScore": 12,
+                "apacheScore": 28,
+                "diagnosis": "Pneumonia"
+              },
+              "status": "Isolation"
+            },
+            {
+              "id": "b2",
+              "name": "2",
+              "patient": {
+                "id": "2345678901",
+                "name": "Jane Smith",
+                "age": 48,
+                "admissionDate": "2024-07-10T15:30:00Z",
+                "lastUpdated": "2024-07-24T10:00:00Z",
+                "gender": "Female",
+                "oxygenationType": [
+                  "Ventilator"
+                ],
+                "canBeTransferred": true,
+                "feeding": "IV",
+                "sofaScore": 8,
+                "apacheScore": 22,
+                "diagnosis": "Sepsis",
+                "intubationDate": "2024-07-11T00:00:00Z"
+              },
+              "status": "CPR"
+            },
+            {
+              "id": "b3",
+              "name": "3",
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
+            }
+          ]
+        },
+        {
+          "id": "h2",
+          "name": "Hall B",
+          "beds": [
+            {
+              "id": "b4",
+              "name": "1",
+              "patient": {
+                "id": "3456789012",
+                "name": "Peter Jones",
+                "age": 72,
+                "admissionDate": "2024-07-21T08:00:00Z",
+                "lastUpdated": "2024-07-21T08:00:00Z",
+                "gender": "Male",
+                "feeding": "Oral",
+                "sofaScore": 5,
+                "apacheScore": 18,
+                "diagnosis": "Myocardial Infarction"
+              },
+              "status": null
+            },
+            {
+              "id": "b5",
+              "name": "2",
+              "status": null,
+              "isBooked": true,
+              "isUnavailable": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Cardiac ICU",
+      "peekPassword": "Pp",
+      "editPassword": "E",
+      "supervisorPassword": "S",
+      "halls": [
+        {
+          "id": "h3",
+          "name": "Heart Hall",
+          "beds": [
+            {
+              "id": "b6",
+              "name": "1",
+              "patient": {
+                "id": "4567890123",
+                "name": "Emily White",
+                "age": 55,
+                "admissionDate": "2024-07-23T12:00:00Z",
+                "lastUpdated": "2024-07-23T12:00:00Z",
+                "gender": "Female",
+                "feeding": "",
+                "sofaScore": 9,
+                "apacheScore": 25,
+                "diagnosis": "Heart Failure"
+              },
+              "status": null
+            },
+            {
+              "id": "b7",
+              "name": "2",
+              "status": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Neurological ICU",
+      "peekPassword": "P",
+      "editPassword": "E",
+      "supervisorPassword": "S",
+      "halls": [
+        {
+          "id": "h9",
+          "name": "A",
+          "beds": [
+            {
+              "id": "b49",
+              "name": "1",
+              "status": null
+            },
+            {
+              "id": "b50",
+              "name": "2",
+              "status": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "name": "BICU",
+      "peekPassword": "Peek",
+      "editPassword": "ICU Fellow",
+      "supervisorPassword": "S",
+      "halls": [
+        {
+          "id": "h5",
+          "name": "A",
+          "beds": [
+            {
+              "id": "b15",
+              "name": "A1",
+              "status": null,
+              "isUnavailable": false,
+              "isBooked": false,
+              "patient": {
+                "id": "1234567890",
+                "name": "عبدالسميع عبدالمعين عبدالسلام عبدالهادي",
+                "age": 90,
+                "admissionDate": "2025-05-31T21:00:00.000Z",
+                "gender": "Male",
+                "criticalValues": "High PCO2, Low Hgb, High WBC, Low Platelets, Low Na",
+                "sofaScore": 2,
+                "apacheScore": 10,
+                "isolationRequired": true,
+                "canBeTransferred": true,
+                "vasopressors": "Dopamin",
+                "oxygenationType": [
+                  "Ventilator"
+                ],
+                "diagnosis": "Sepsis",
+                "feeding": "",
+                "anticoagulant": "",
+                "icuFellow": "obaidah",
+                "plan": "DNR",
+                "intubationDate": "2025-06-30T21:00:00.000Z",
+                "lastUpdated": "2025-08-04T16:53:34.828Z",
+                "history": "",
+                "labs": {
+                  "ph": "7.40",
+                  "pco2": "80",
+                  "hco3": "10",
+                  "po2": "100",
+                  "hgb": "5",
+                  "wbc": "90",
+                  "platelets": "10",
+                  "na": "100",
+                  "k": "3",
+                  "cl": "50",
+                  "bun": "20",
+                  "cr": "500",
+                  "glucose": "100",
+                  "ca": "1.2"
+                }
+              }
+            },
+            {
+              "id": "b18",
+              "name": "A2",
+              "status": null,
+              "isBooked": true,
+              "isUnavailable": false
+            },
+            {
+              "id": "b21",
+              "name": "A3",
+              "status": null,
+              "isUnavailable": false,
+              "isBooked": false,
+              "patient": {
+                "id": "1235677897",
+                "name": "Sara",
+                "age": 6,
+                "admissionDate": "2025-08-03T22:23:24.094Z",
+                "gender": "Female",
+                "criticalValues": "",
+                "sofaScore": 4,
+                "apacheScore": 6,
+                "isolationRequired": true,
+                "canBeTransferred": true,
+                "vasopressors": "",
+                "oxygenationType": [
+                  "tracheostomy"
+                ],
+                "diagnosis": "Dfhjbcc\n",
+                "feeding": "",
+                "anticoagulant": "",
+                "icuFellow": "Obaidah",
+                "plan": "",
+                "history": "",
+                "labs": {},
+                "lastUpdated": "2025-08-03T22:24:08.925Z"
+              }
+            },
+            {
+              "id": "b22",
+              "name": "A4",
+              "status": null,
+              "isBooked": false,
+              "patient": {
+                "id": "1234567890",
+                "name": "محمد سعيد مصطفى عليان",
+                "age": 50,
+                "admissionDate": "2025-08-03T18:30:40.472Z",
+                "gender": "Male",
+                "criticalValues": "",
+                "sofaScore": 20,
+                "apacheScore": 30,
+                "isolationRequired": true,
+                "canBeTransferred": true,
+                "vasopressors": "Noradrenaline",
+                "oxygenationType": [
+                  "BiPAP"
+                ],
+                "diagnosis": "Sepsis",
+                "feeding": "",
+                "anticoagulant": "",
+                "icuFellow": "Obaidah ",
+                "plan": "",
+                "lastUpdated": "2025-08-04T13:46:15.620Z"
+              },
+              "isUnavailable": false
+            },
+            {
+              "id": "b23",
+              "name": "A5",
+              "status": null,
+              "isUnavailable": true
+            },
+            {
+              "id": "b24",
+              "name": "A6",
+              "status": null,
+              "isBooked": false
+            },
+            {
+              "id": "b25",
+              "name": "A7",
+              "status": null
+            },
+            {
+              "id": "b26",
+              "name": "A8",
+              "status": null
+            },
+            {
+              "id": "b27",
+              "name": "A9",
+              "status": null
+            },
+            {
+              "id": "b28",
+              "name": "A10",
+              "status": null
+            },
+            {
+              "id": "b29",
+              "name": "A11",
+              "status": null
+            },
+            {
+              "id": "b30",
+              "name": "A12",
+              "status": null
+            },
+            {
+              "id": "b31",
+              "name": "A13",
+              "status": null
+            },
+            {
+              "id": "b32",
+              "name": "A38",
+              "status": "Isolation"
+            }
+          ]
+        },
+        {
+          "id": "h6",
+          "name": "B",
+          "beds": [
+            {
+              "id": "b10",
+              "name": "B1",
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
+            },
+            {
+              "id": "b11",
+              "name": "B2",
+              "status": null,
+              "isUnavailable": false,
+              "isBooked": false
+            },
+            {
+              "id": "b12",
+              "name": "B3",
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
+            },
+            {
+              "id": "b13",
+              "name": "B4",
+              "status": null
+            },
+            {
+              "id": "b14",
+              "name": "B5",
+              "status": null
+            },
+            {
+              "id": "b19",
+              "name": "B6",
+              "status": null
+            },
+            {
+              "id": "b33",
+              "name": "B7",
+              "status": null
+            },
+            {
+              "id": "b34",
+              "name": "B8",
+              "status": null
+            },
+            {
+              "id": "b35",
+              "name": "B9",
+              "status": null
+            },
+            {
+              "id": "b36",
+              "name": "B10",
+              "status": null
+            },
+            {
+              "id": "b37",
+              "name": "B11",
+              "status": null
+            },
+            {
+              "id": "b38",
+              "name": "B12",
+              "status": null
+            },
+            {
+              "id": "b39",
+              "name": "B13",
+              "status": null
+            },
+            {
+              "id": "b40",
+              "name": "B54",
+              "status": "Isolation"
+            },
+            {
+              "id": "b41",
+              "name": "B55",
+              "status": "Isolation"
+            },
+            {
+              "id": "b42",
+              "name": "Iso1",
+              "status": "Isolation"
+            },
+            {
+              "id": "b43",
+              "name": "Iso2",
+              "status": "Isolation"
+            },
+            {
+              "id": "b44",
+              "name": "Iso3",
+              "status": "Isolation"
+            },
+            {
+              "id": "b45",
+              "name": "Iso4",
+              "status": "Isolation"
+            }
+          ]
+        },
+        {
+          "id": "h7",
+          "name": "D",
+          "beds": [
+            {
+              "id": "b16",
+              "name": "D1",
+              "status": null
+            },
+            {
+              "id": "b17",
+              "name": "D2",
+              "status": null
+            },
+            {
+              "id": "b20",
+              "name": "D3",
+              "status": null
+            },
+            {
+              "id": "b46",
+              "name": "D4",
+              "status": null
+            },
+            {
+              "id": "b47",
+              "name": "D5",
+              "status": null
+            },
+            {
+              "id": "b48",
+              "name": "D6",
+              "status": null
+            },
+            {
+              "id": "b51",
+              "name": "D7",
+              "status": null
+            },
+            {
+              "id": "b52",
+              "name": "D8",
+              "status": null
+            },
+            {
+              "id": "b53",
+              "name": "D9",
+              "status": null
+            },
+            {
+              "id": "b54",
+              "name": "D10",
+              "status": null
+            },
+            {
+              "id": "b55",
+              "name": "D11",
+              "status": null
+            },
+            {
+              "id": "b56",
+              "name": "D12",
+              "status": null
+            },
+            {
+              "id": "b57",
+              "name": "D13",
+              "status": "CPR"
+            }
+          ]
+        }
+      ],
+      "units": "µmol/L"
+    }
+  ],
+  "adminPassword": "Saja",
+  "nextId": 5,
+  "nextHallId": 10,
+  "nextBedId": 63
 };
 
+
+// The database is now in-memory, so it will reset on each server restart.
+// This is suitable for a prototype/demo environment and resolves deployment issues.
+
 async function readData() {
-    try {
-        await fs.access(dataDir);
-    } catch (error) {
-        await fs.mkdir(dataDir, { recursive: true });
-    }
-
-    try {
-        const data = await fs.readFile(dbPath, 'utf-8');
-        return data.trim() ? JSON.parse(data) : initialData;
-    } catch (error) {
-        // If db.json doesn't exist, check for backups
-        try {
-            const backups = (await fs.readdir(dataDir))
-                .filter(file => file.startsWith('db.json') && file.endsWith('.bak'))
-                .sort()
-                .reverse();
-            if (backups.length > 0) {
-                console.log(`Restoring from backup: ${backups[0]}`);
-                const backupData = await fs.readFile(path.join(dataDir, backups[0]), 'utf-8');
-                const parsedBackup = JSON.parse(backupData);
-                await fs.writeFile(dbPath, JSON.stringify(parsedBackup, null, 2));
-                return parsedBackup;
-            }
-        } catch (backupError) {
-            console.error("Failed to restore from backup", backupError);
-        }
-        // If no file and no backups, create a new one
-        await fs.writeFile(dbPath, JSON.stringify(initialData, null, 2));
-        return initialData;
-    }
+    // Return a deep copy to prevent direct mutation of the in-memory db
+    return JSON.parse(JSON.stringify(db));
 }
-
 
 async function writeData(data: any) {
-    try {
-        await fs.access(dbPath);
-        const timestamp = new Date().toISOString().replace(/:/g, '-');
-        const backupPath = path.join(dataDir, `db.json.${timestamp}.bak`);
-        await fs.copyFile(dbPath, backupPath);
-
-        // Keep only the last 5 backups
-        const allBackups = (await fs.readdir(dataDir))
-            .filter(file => file.startsWith('db.json') && file.endsWith('.bak'))
-            .sort()
-            .reverse();
-        
-        if (allBackups.length > 5) {
-            for (let i = 5; i < allBackups.length; i++) {
-                await fs.unlink(path.join(dataDir, allBackups[i]));
-            }
-        }
-
-    } catch (error) {
-        // No existing db file to back up, which is fine.
-    }
-    await fs.writeFile(dbPath, JSON.stringify(data, null, 2));
+    // Update the in-memory db object
+    db = data;
+    return;
 }
 
-// Wrapper to ensure atomic read-modify-write operations
-async function performAtomicUpdate(updateFn: (data: any) => any | Promise<any>) {
+// Wrapper to ensure atomic-like operations on the in-memory object
+async function performAtomicUpdate<T>(updateFn: (data: any) => T | Promise<T>): Promise<T> {
   const data = await readData();
   const result = await updateFn(data);
   // Only write if the update function did not explicitly return a 'doNotWrite' flag
-  if (result !== 'doNotWrite') {
+  if ((result as any) !== 'doNotWrite') {
     await writeData(data);
   }
   return result;
 }
-
 
 export async function checkAdminPassword(formData: FormData): Promise<{success: boolean, error?: string}> {
     const password = formData.get('password') as string;
@@ -122,7 +597,6 @@ export async function authenticateICU(formData: FormData): Promise<{ success: bo
     return { success: false, error: 'Incorrect password.' };
 }
 
-
 export async function authenticateSupervisor(icuId: string, password: string): Promise<{ success: boolean; error?: string; }> {
     const data = await readData();
     const icu = data.icus.find((i: ICU) => i.id === icuId);
@@ -152,7 +626,7 @@ export async function updateAdminPassword(formData: FormData): Promise<ManagePas
 
 export async function getICUs(): Promise<Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>[]> {
   const data = await readData();
-  return JSON.parse(JSON.stringify(data.icus.map(({halls, peekPassword, editPassword, supervisorPassword, ...rest}: ICU) => rest)));
+  return data.icus.map(({halls, peekPassword, editPassword, supervisorPassword, ...rest}: ICU) => rest);
 }
 
 export async function getICUById(id: string): Promise<{ icu?: ICU, error?: string }> {
@@ -163,7 +637,7 @@ export async function getICUById(id: string): Promise<{ icu?: ICU, error?: strin
     }
 
     const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
-    return { icu: JSON.parse(JSON.stringify(secureIcu)) };
+    return { icu: secureIcu };
 }
 
 export async function addICU(formData: FormData) {
@@ -313,12 +787,18 @@ export async function manageHallsAndBeds(
                 icu.halls = icu.halls.filter((h: Hall) => h.id !== payload.hallId);
                 break;
 
-            case 'rename-hall':
+            case 'rename-hall': {
                 const hallToRename = icu.halls.find((h: Hall) => h.id === payload.hallId);
-                if (hallToRename) hallToRename.name = payload.newName;
+                if (hallToRename) {
+                    if (payload.newName.trim() === '') {
+                        finalResult = { error: 'Hall name cannot be empty.', success: false };
+                        return; // doNotWrite
+                    }
+                    hallToRename.name = payload.newName;
+                }
                 else finalResult = { error: 'Hall not found.', success: false };
                 break;
-
+            }
             case 'add-bed':
                 const hallForNewBed = icu.halls.find((h: Hall) => h.id === payload.hallId);
                 if (hallForNewBed) {
@@ -348,11 +828,15 @@ export async function manageHallsAndBeds(
                 const hallToFind = icu.halls.find((h: Hall) => h.id === payload.hallId);
                 if (hallToFind) {
                     const bedToRename = hallToFind.beds.find((b: Bed) => b.id === payload.bedId);
+                    if (payload.newName.trim() === '') {
+                        finalResult = { error: 'Bed name cannot be empty.', success: false };
+                        return; // doNotWrite
+                    }
                     const isNameTaken = hallToFind.beds.some(b => b.name === payload.newName && b.id !== payload.bedId);
 
                     if (isNameTaken) {
                         finalResult = { error: `Bed name "${payload.newName}" is already in use in this hall.`, success: false };
-                        return; // Prevent write
+                        return; // doNotWrite
                     }
                     if (bedToRename) bedToRename.name = payload.newName;
                     else finalResult = { error: 'Bed not found.', success: false };
@@ -401,6 +885,7 @@ export async function manageHallsAndBeds(
                 break;
             }
             default:
+                finalResult = { error: 'Invalid action specified.', success: false };
                 return; // Do nothing if action is not matched
         }
         
@@ -419,7 +904,7 @@ export async function manageHallsAndBeds(
 }
 
 export async function getSummary(icuId: string) {
-    const data = await performAtomicUpdate(data => data); // Read data atomically
+    const data = await readData(); // No write operation, so atomic wrapper not strictly needed but good for consistency
     const icu = data.icus.find((i: ICU) => i.id === icuId);
     if (!icu) {
         return null;
@@ -456,4 +941,3 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
-
