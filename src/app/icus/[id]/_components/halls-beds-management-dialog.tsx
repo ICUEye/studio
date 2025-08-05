@@ -212,9 +212,9 @@ const ManagementContent = memo(({
                                         setEditingBedId={setEditingBedId}
                                         editingBedName={editingBedName}
                                         setEditingBedName={setEditingBedName}
-                                        onRenameBed={async () => {
-                                            if (editingBedName.trim()) {
-                                                await onRenameBed(hall.id, bed.id, editingBedName);
+                                        onRenameBed={async (bedId, newName) => {
+                                            if (newName.trim()) {
+                                                await onRenameBed(hall.id, bedId, newName);
                                             }
                                             setEditingBedId(null);
                                             setEditingBedName('');
@@ -493,14 +493,14 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
     setEditingBedId: (id: string | null) => void,
     editingBedName: string,
     setEditingBedName: (name: string) => void,
-    onRenameBed: () => Promise<any>,
+    onRenameBed: (bedId: string, newName: string) => Promise<any>,
     onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
     onDeleteBed: (event: React.MouseEvent) => void
 }) => {
-    const handleSaveRename = (e: React.MouseEvent<HTMLButtonElement> | React.FormEvent<HTMLFormElement>) => {
+    const handleSaveRename = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         e.stopPropagation();
-        onRenameBed();
+        onRenameBed(bed.id, editingBedName);
     };
 
     const handleCancelRename = (e: React.MouseEvent<HTMLButtonElement>) => {
