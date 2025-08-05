@@ -309,17 +309,20 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
       } else {
         setIcu(fetchedIcu || null);
         if (fetchedIcu?.halls?.length) {
+            // Check if activeTab is valid, if not, set to first hall.
+            // This avoids errors if a hall is deleted.
             if(!activeTab || !fetchedIcu.halls.find(h => h.id === activeTab)) {
                 setActiveTab(fetchedIcu.halls[0].id);
             }
         } else {
+            // If no halls, default to settings tab
             setActiveTab('settings');
         }
       }
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
     }
-  }, [icuId, toast, activeTab]);
+  }, [icuId, toast]);
 
   useEffect(() => {
     if (open) {
@@ -380,8 +383,12 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
         if (icu?.halls && icu.halls.length > 1) {
             const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
             // Ensure the new index is valid before setting tab
-            if (icu.halls[newIndex]) {
+            if (icu.halls[newIndex] && icu.halls[newIndex].id !== hallToDelete.id) {
                  setActiveTab(icu.halls[newIndex].id);
+            } else if (icu.halls.length > 1) {
+                 // Fallback to the first hall if the logic above fails
+                 const firstValidHall = icu.halls.find(h => h.id !== hallToDelete.id);
+                 setActiveTab(firstValidHall ? firstValidHall.id : 'settings');
             } else {
                  setActiveTab('settings');
             }
