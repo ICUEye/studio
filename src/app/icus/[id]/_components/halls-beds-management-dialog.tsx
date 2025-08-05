@@ -4,7 +4,8 @@
 import React, { useState, useEffect, useRef, memo, useCallback } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { DialogTrigger } from '@radix-ui/react-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Plus, Trash2, Edit, Save, X, Bed as BedIcon, GripVertical } from 'lucide-react';
@@ -101,13 +102,15 @@ const ManagementContent = memo(({
     const [editingBedName, setEditingBedName] = useState('');
     const formRef = useRef<HTMLFormElement>(null);
     const [activeTab, setActiveTab] = useState(icu?.halls?.[0]?.id || 'settings');
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const { toast } = useToast();
 
     useEffect(() => {
         if (icu && icu.halls && icu.halls.length > 0) {
             const currentTabExists = icu.halls.some(h => h.id === activeTab);
             if (!currentTabExists) {
-                setActiveTab(icu.halls[0].id);
+                const newHallId = icu.halls[0]?.id;
+                setActiveTab(newHallId || 'settings');
             }
         } else if (!icu || !icu.halls || icu.halls.length === 0) {
             setActiveTab('settings');
@@ -116,8 +119,9 @@ const ManagementContent = memo(({
 
     const handleManagementAction = useCallback(async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
         if (!icu) return { success: false, error: 'ICU not found.' };
-
+        setIsSubmitting(true);
         const result = await manageHallsAndBeds(icu.id, action, payload);
+        setIsSubmitting(false);
 
         if (result.success) {
             toast({ title: 'Success', description: 'Action completed successfully.' });
@@ -126,7 +130,7 @@ const ManagementContent = memo(({
                     const newHall = result.icu.halls[result.icu.halls.length - 1];
                     if (newHall) setActiveTab(newHall.id);
                 }
-                onIcuUpdate(result.icu); // Pass back the updated ICU data
+                onIcuUpdate(result.icu); 
             } else {
                  onIcuUpdate();
             }
@@ -137,7 +141,9 @@ const ManagementContent = memo(({
     }, [icu, onIcuUpdate, toast]);
 
     const handleSettingsUpdate = useCallback(async (formData: FormData) => {
+        setIsSubmitting(true);
         const result = await updateICU(formData);
+        setIsSubmitting(false);
         if (result.success) {
             toast({ title: "Success", description: "Settings updated successfully." });
             onIcuUpdate();
@@ -191,7 +197,7 @@ const ManagementContent = memo(({
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <AlertDialogTrigger asChild>
-                                                    <Button size="icon" variant="ghost" className="h-8 w-8">
+                                                    <Button size="icon" variant="ghost" className="h-8 w-8" disabled={isSubmitting}>
                                                         <BedIcon className="h-4 w-4" />
                                                     </Button>
                                                 </AlertDialogTrigger>
@@ -219,7 +225,7 @@ const ManagementContent = memo(({
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <AlertDialogTrigger asChild>
-                                                    <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive">
+                                                    <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive" disabled={isSubmitting}>
                                                         <Trash2 className="h-4 w-4" />
                                                     </Button>
                                                 </AlertDialogTrigger>
@@ -253,6 +259,7 @@ const ManagementContent = memo(({
                                         setEditingBedId={setEditingBedId}
                                         editingBedName={editingBedName}
                                         setEditingBedName={setEditingBedName}
+                                        isSubmitting={isSubmitting}
                                         onRenameBed={async (bedId, newName) => {
                                             if (newName.trim()) {
                                                 await handleManagementAction('rename-bed', { hallId, bedId, newName });
@@ -268,7 +275,7 @@ const ManagementContent = memo(({
                                         }}
                                     />
                                 ))}
-                                <Button variant="outline" className="w-full h-full min-h-[120px] bg-background" onClick={(e) => {
+                                <Button variant="outline" className="w-full h-full min-h-[120px] bg-background" disabled={isSubmitting} onClick={(e) => {
                                     e.preventDefault();
                                     handleManagementAction('add-bed', { hallId });
                                     }}>
@@ -317,13 +324,14 @@ const ManagementContent = memo(({
                                                 formData.set('units', checked ? 'µmol/L' : 'mg/dL');
                                                 handleSettingsUpdate(formData);
                                             }}
+                                            disabled={isSubmitting}
                                         />
                                         <span>µmol/L</span>
                                     </div>
                                 </div>
                             </div>
                             <div className="flex justify-end col-span-full pt-4">
-                                <Button type="submit">Save Settings</Button>
+                                <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Saving...' : 'Save Settings'}</Button>
                             </div>
                         </form>
                     </CardContent>
@@ -379,14 +387,14 @@ export function HallsBedsManagementDialog({
     }
   }, [open, fetchICUData]);
 
-  const handleIcuUpdate = (newIcuState?: ICU) => {
+  const handleIcuUpdate = useCallback((newIcuState?: ICU) => {
       onDataChanged(); // Notify parent to refetch its own data
       if (newIcuState) {
           setIcu(newIcuState); // Use the more recent state if available
       } else {
           fetchICUData(); // Otherwise, refetch data for the dialog
       }
-  };
+  }, [onDataChanged, fetchICUData]);
 
 
   return (
@@ -541,7 +549,7 @@ const RenameHallDialog = ({ hall, onRenameHall }: { hall: Hall, onRenameHall: (h
     )
 }
 
-const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, setEditingBedName, onRenameBed, onUpdateBedStatus, onDeleteBed }: {
+const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, setEditingBedName, onRenameBed, onUpdateBedStatus, onDeleteBed, isSubmitting }: {
     bed: Bed,
     hallId: string,
     editingBedId: string | null,
@@ -550,7 +558,8 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
     setEditingBedName: (name: string) => void,
     onRenameBed: (bedId: string, newName: string) => Promise<any>,
     onUpdateBedStatus: (bedId: string, status: Bed['status']) => void,
-    onDeleteBed: (event: React.MouseEvent) => void
+    onDeleteBed: (event: React.MouseEvent) => void,
+    isSubmitting: boolean;
 }) => {
     const handleSaveRename = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -576,14 +585,14 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
                 ) : (
                     <div className="flex items-center gap-1">
                         <p className="font-semibold text-sm">{bed.name || `Bed ${bed.id}`}</p>
-                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}}>
+                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}} disabled={isSubmitting}>
                             <Edit className="h-4 w-4" />
                         </Button>
                     </div>
                 )}
                 <AlertDialog>
                     <AlertDialogTrigger asChild onClick={(e) => e.stopPropagation()}>
-                        <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive">
+                        <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive" disabled={isSubmitting}>
                             <Trash2 className="h-4 w-4" />
                         </Button>
                     </AlertDialogTrigger>
@@ -608,6 +617,7 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
                 <Select
                 value={bed.status || 'None'}
                 onValueChange={(value) => onUpdateBedStatus(bed.id, value === 'None' ? null : value as Bed['status'])}
+                disabled={isSubmitting}
                 >
                     <SelectTrigger id={`status-${bed.id}`} className="h-8">
                         <SelectValue placeholder="Select status" />
