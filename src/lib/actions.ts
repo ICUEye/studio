@@ -80,7 +80,10 @@ async function writeData(data: any) {
 async function performAtomicUpdate(updateFn: (data: any) => any | Promise<any>) {
   const data = await readData();
   const result = await updateFn(data);
-  await writeData(data);
+  // Only write if the update function did not explicitly return a 'doNotWrite' flag
+  if (result !== 'doNotWrite') {
+    await writeData(data);
+  }
   return result;
 }
 
@@ -341,14 +344,21 @@ export async function manageHallsAndBeds(
                 } else finalResult = { error: 'Hall not found.', success: false };
                 break;
             
-            case 'rename-bed':
+            case 'rename-bed': {
                 const hallToFind = icu.halls.find((h: Hall) => h.id === payload.hallId);
                 if (hallToFind) {
                     const bedToRename = hallToFind.beds.find((b: Bed) => b.id === payload.bedId);
+                    const isNameTaken = hallToFind.beds.some(b => b.name === payload.newName && b.id !== payload.bedId);
+
+                    if (isNameTaken) {
+                        finalResult = { error: `Bed name "${payload.newName}" is already in use in this hall.`, success: false };
+                        return; // Prevent write
+                    }
                     if (bedToRename) bedToRename.name = payload.newName;
                     else finalResult = { error: 'Bed not found.', success: false };
                 } else finalResult = { error: 'Hall not found.', success: false };
                 break;
+            }
             
             case 'update-bed-extra-status': {
                 const { hallId, bedId, isBooked, isUnavailable } = payload;
@@ -446,3 +456,4 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
+
