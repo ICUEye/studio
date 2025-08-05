@@ -941,3 +941,6 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
+
+
+    
