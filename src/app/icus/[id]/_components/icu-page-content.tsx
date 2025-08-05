@@ -418,13 +418,6 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     return handleManagementAction('delete-hall', { hallId });
   };
   
-  const handleRenameBed = (hallId: string, bedId: string, newName: string) => {
-    if (newName.trim()) {
-      return handleManagementAction('rename-bed', { hallId, bedId, newName: newName.trim() });
-    }
-    return Promise.resolve({ success: false, error: 'Bed name cannot be empty.' });
-  };
-  
   const renderHeaderFilters = () => {
     if (!icu) return null;
     return (
@@ -1017,7 +1010,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                 open={isManagementOpen}
                 onOpenChange={setIsManagementOpen}
                 onAddHall={(name) => handleManagementAction('add-hall', { name })}
-                onRenameHall={handleRenameBed}
+                onRenameHall={(hallId, newName) => handleManagementAction('rename-hall', { hallId, newName })}
                 onDischargeAll={(hallId) => handleManagementAction('discharge-all-beds-in-hall', { hallId })}
                 onDeleteHall={handleDeleteHall}
                 onAddBed={(hallId) => handleManagementAction('add-bed', { hallId })}
