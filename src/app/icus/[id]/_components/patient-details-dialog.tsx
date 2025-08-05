@@ -566,7 +566,8 @@ export function PatientDetailsDialog({
             <ScoreCalculatorDialog
                 scoreType={calculatorType}
                 units={icu.units || 'mg/dL'}
-                patient={patient}
+                age={patient.age}
+                gender={patient.gender}
                 open={!!calculatorType}
                 onOpenChange={(open) => !open && setCalculatorType(null)}
                 onScoreCalculated={handleScoreCalculated}

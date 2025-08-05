@@ -13,7 +13,8 @@ import type { SofaState, ApacheState } from '@/lib/state';
 interface ScoreCalculatorDialogProps {
   scoreType: 'sofa' | 'apache';
   units: 'mg/dL' | 'µmol/L';
-  patient: Patient;
+  age?: number;
+  gender?: 'Male' | 'Female';
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onScoreCalculated: (scoreType: 'sofa' | 'apache', score: number) => void;
@@ -41,8 +42,9 @@ export function ScoreCalculatorDialog({
     units, 
     open, 
     onOpenChange, 
-    onScoreCalculated, 
-    patient,
+    onScoreCalculated,
+    age,
+    gender,
     sofaState,
     setSofaState,
     apacheState,
@@ -50,16 +52,16 @@ export function ScoreCalculatorDialog({
 }: ScoreCalculatorDialogProps) {
 
   useEffect(() => {
-    if (open && scoreType === 'apache' && patient.age && apacheState.age === '0') {
+    if (open && scoreType === 'apache' && age && apacheState.age === '0') {
         const newApacheState = { ...apacheState };
-        if (patient.age >= 75) newApacheState.age = '6';
-        else if (patient.age >= 65) newApacheState.age = '5';
-        else if (patient.age >= 55) newApacheState.age = '3';
-        else if (patient.age >= 45) newApacheState.age = '2';
+        if (age >= 75) newApacheState.age = '6';
+        else if (age >= 65) newApacheState.age = '5';
+        else if (age >= 55) newApacheState.age = '3';
+        else if (age >= 45) newApacheState.age = '2';
         else newApacheState.age = '0';
         setApacheState(newApacheState);
     }
-  }, [open, scoreType, patient.age, apacheState, setApacheState]); 
+  }, [open, scoreType, age, apacheState, setApacheState]); 
 
   const calculateSofaScore = () => {
     return Object.values(sofaState).reduce((sum, value) => sum + Number(value), 0);
