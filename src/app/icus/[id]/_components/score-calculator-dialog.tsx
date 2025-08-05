@@ -2,7 +2,6 @@
 'use client';
 
 import { useState, useEffect, Dispatch, SetStateAction } from 'react';
-import type { Patient } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
