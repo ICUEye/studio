@@ -366,14 +366,14 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     }
   };
 
-  const handleManagementAction = async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
+  const handleManagementAction = useCallback(async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
     if (!icu) return { success: false, error: 'ICU not found.'};
 
     const result = await manageHallsAndBeds(icu.id, action, payload);
     
     if (result.success) {
       if (result.icu) {
-          setIcu(result.icu); // Always update with the authoritative state from server
+          setIcu(result.icu);
           if (action === 'add-hall') {
             const newHall = result.icu.halls[result.icu.halls.length - 1];
             if (newHall) setManagementActiveTab(newHall.id);
@@ -384,12 +384,12 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
       toast({ title: 'Success', description: 'Action completed successfully.' });
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      await fetchICU(); // Refetch to revert optimistic changes and get latest state.
+      await fetchICU();
     }
     return result;
-  };
+  }, [icu, fetchICU, toast]);
   
-  const handleSettingsUpdate = async (formData: FormData) => {
+  const handleSettingsUpdate = useCallback(async (formData: FormData) => {
     const result = await updateICU(formData);
     if (result.success) {
         toast({ title: "Success", description: "Settings updated successfully." });
@@ -397,9 +397,9 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     } else {
         toast({ title: "Error", description: result.error, variant: "destructive" });
     }
-  };
+  }, [fetchICU, toast]);
 
-  const handleDeleteHall = (hallId: string) => {
+  const handleDeleteHall = useCallback((hallId: string) => {
     if (managementActiveTab === hallId) {
         const currentIndex = icu?.halls?.findIndex(h => h.id === hallId) ?? 0;
         if (icu?.halls && icu.halls.length > 1) {
@@ -416,7 +416,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
         }
     }
     return handleManagementAction('delete-hall', { hallId });
-  };
+  }, [icu?.halls, managementActiveTab, handleManagementAction]);
   
   const renderHeaderFilters = () => {
     if (!icu) return null;
