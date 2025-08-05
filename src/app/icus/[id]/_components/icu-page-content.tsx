@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
-import { getICUById, manageHallsAndBeds, authenticateSupervisor, updateICU, updatePatientDetails } from '@/lib/actions';
+import { getICUById, manageHallsAndBeds } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from '@/app/icus/[id]/_components/patient-details-dialog';
@@ -245,7 +245,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  const [hallFilter, setHallFilter] = useState<string[]>([]);
+  const [hallFilter, setHallFilter] = useState<string[]>(initialIcu.halls?.map(h => h.id) || []);
   
   const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
   const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
@@ -280,7 +280,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     }
   }, [initialIcu.id, toast]);
 
-  // Initial fetch and setup
+  // Initial setup
   useEffect(() => {
     setIcu(initialIcu);
     setHallFilter(initialIcu.halls?.map(h => h.id) || []);

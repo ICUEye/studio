@@ -91,11 +91,11 @@ const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hall
 
 
 const ManagementContent = memo(({
-    icu, 
-    onDataChanged
+    icu,
+    onIcuUpdate,
 }: {
     icu: ICU,
-    onDataChanged: (newIcu?: ICU) => void
+    onIcuUpdate: (newIcu?: ICU) => void
 }) => {
     const [editingBedId, setEditingBedId] = useState<string | null>(null);
     const [editingBedName, setEditingBedName] = useState('');
@@ -126,25 +126,25 @@ const ManagementContent = memo(({
                     const newHall = result.icu.halls[result.icu.halls.length - 1];
                     if (newHall) setActiveTab(newHall.id);
                 }
-                onDataChanged(result.icu); // Pass back the updated ICU data
+                onIcuUpdate(result.icu); // Pass back the updated ICU data
             } else {
-                 onDataChanged();
+                 onIcuUpdate();
             }
         } else {
             toast({ title: 'Error', description: result.error, variant: 'destructive' });
         }
         return result;
-    }, [icu, onDataChanged, toast]);
+    }, [icu, onIcuUpdate, toast]);
 
     const handleSettingsUpdate = useCallback(async (formData: FormData) => {
         const result = await updateICU(formData);
         if (result.success) {
             toast({ title: "Success", description: "Settings updated successfully." });
-            onDataChanged();
+            onIcuUpdate();
         } else {
             toast({ title: "Error", description: result.error, variant: "destructive" });
         }
-    }, [onDataChanged, toast]);
+    }, [onIcuUpdate, toast]);
 
     const handleDeleteHall = useCallback(async (hallId: string) => {
         if (activeTab === hallId) {
@@ -153,7 +153,7 @@ const ManagementContent = memo(({
             if (currentHalls.length > 1) {
                 const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
                 const newHallToSelect = currentHalls[newIndex].id === hallId ? currentHalls[newIndex + 1] : currentHalls[newIndex];
-                setActiveTab(newHallToSelect.id);
+                if (newHallToSelect) setActiveTab(newHallToSelect.id);
             } else {
                 setActiveTab('settings');
             }
@@ -290,7 +290,7 @@ const ManagementContent = memo(({
                         <CardTitle>System Settings</CardTitle>
                     </CardHeader>
                      <CardContent>
-                         <form ref={formRef} onSubmit={(e) => { e.preventDefault(); onDataChanged(); handleSettingsUpdate(new FormData(e.currentTarget)); }} className="space-y-4">
+                         <form ref={formRef} onSubmit={(e) => { e.preventDefault(); handleSettingsUpdate(new FormData(e.currentTarget)); }} className="space-y-4">
                             <input type="hidden" name="id" value={icu.id} />
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
                                 <div className="space-y-2">
@@ -379,7 +379,7 @@ export function HallsBedsManagementDialog({
     }
   }, [open, fetchICUData]);
 
-  const handleDataChanged = (newIcuState?: ICU) => {
+  const handleIcuUpdate = (newIcuState?: ICU) => {
       onDataChanged(); // Notify parent to refetch its own data
       if (newIcuState) {
           setIcu(newIcuState); // Use the more recent state if available
@@ -404,7 +404,7 @@ export function HallsBedsManagementDialog({
               ) : icu ? (
                 <ManagementContent
                   icu={icu}
-                  onDataChanged={handleDataChanged}
+                  onIcuUpdate={handleIcuUpdate}
                 />
               ) : (
                 <div className="flex justify-center items-center h-full"><p>Could not load ICU data.</p></div>
