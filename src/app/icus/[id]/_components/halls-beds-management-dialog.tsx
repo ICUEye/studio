@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useRef, memo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, memo, useCallback, useMemo } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
@@ -102,16 +102,29 @@ const ManagementContent = memo(({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { toast } = useToast();
 
-    useEffect(() => {
-        if (icu?.halls?.length) {
-            const currentTabIsValid = icu.halls.some(h => h.id === activeTab) || activeTab === 'settings' || activeTab === 'reorder';
-            if (!currentTabIsValid) {
-                setActiveTab(icu.halls[0].id);
-            }
-        } else {
-             setActiveTab('settings');
+    const currentTabValue = useMemo(() => {
+        const halls = icu?.halls || [];
+        const currentTabIsValid =
+            halls.some(h => h.id === activeTab) ||
+            activeTab === 'settings' ||
+            activeTab === 'reorder';
+
+        if (currentTabIsValid) {
+            return activeTab;
         }
-    }, [icu?.halls, activeTab]);
+        
+        if (halls.length > 0) {
+            return halls[0].id;
+        }
+
+        return 'settings';
+    }, [activeTab, icu?.halls]);
+    
+    useEffect(() => {
+        if (activeTab !== currentTabValue) {
+            setActiveTab(currentTabValue);
+        }
+    }, [currentTabValue, activeTab]);
 
     const handleManagementAction = useCallback(async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
         if (!icu) return { success: false, error: 'ICU not found.' };
@@ -175,7 +188,7 @@ const ManagementContent = memo(({
     
     return (
      <div className="space-y-4">
-       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+       <Tabs value={currentTabValue} onValueChange={setActiveTab} className="w-full">
             <div className="flex items-center gap-4 mb-4">
                 <TabsList className="flex-wrap h-auto">
                     {icu.halls?.map((hall) => (
