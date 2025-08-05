@@ -173,17 +173,16 @@ function SearchDialog({ searchTerm, onSearchTermChange }: { searchTerm: string, 
     )
 }
 
-const SupervisorAuthDialog = ({ onAuthenticated }: { onAuthenticated: () => void }) => {
+const SupervisorAuthDialog = ({ icuId, onAuthenticated }: { icuId: string, onAuthenticated: () => void }) => {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [isOpen, setIsOpen] = useState(false);
-    const { icu } = useICUContext();
     
     const handleAuth = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!icu) return;
+        if (!icuId) return;
         
-        const result = await authenticateSupervisor(icu.id, password);
+        const result = await authenticateSupervisor(icuId, password);
         if(result.success) {
             setIsOpen(false);
             onAuthenticated();
@@ -234,67 +233,9 @@ const SupervisorAuthDialog = ({ onAuthenticated }: { onAuthenticated: () => void
     );
 };
 
-interface ICUContextType {
-    icu: ICU | null;
-    fetchICU: () => void;
-    loading: boolean;
-    accessLevel: 'view' | 'edit';
-}
-
-const ICUContext = React.createContext<ICUContextType | null>(null);
-
-const useICUContext = () => {
-    const context = React.useContext(ICUContext);
-    if (!context) {
-        throw new Error('useICUContext must be used within a ICUProvider');
-    }
-    return context;
-};
-
-const ICUProvider = ({ initialIcu, initialAccessLevel, children }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit', children: React.ReactNode }) => {
-    const [icu, setIcu] = useState<ICU | null>(initialIcu);
-    const [accessLevel] = useState<'view' | 'edit'>(initialAccessLevel);
-    const { toast } = useToast();
-    const [loading, setLoading] = useState(false);
-
-    const fetchICU = useCallback(async () => {
-        if (!initialIcu?.id) return;
-        setLoading(true);
-        try {
-            const { icu: fetchedIcu, error } = await getICUById(initialIcu.id);
-            if (error) {
-                toast({ title: 'Error', description: error, variant: 'destructive' });
-                setIcu(null);
-            } else if (fetchedIcu) {
-                setIcu(fetchedIcu);
-            }
-        } catch (e) {
-            console.error("Failed to refetch ICU data", e);
-            toast({ title: 'Error', description: 'Failed to refetch ICU data.', variant: 'destructive' });
-        } finally {
-            setLoading(false);
-        }
-    }, [initialIcu.id, toast]);
-
-    useEffect(() => {
-        setIcu(initialIcu);
-    }, [initialIcu]);
-
-    const value = { icu, fetchICU, loading, accessLevel };
-
-    return <ICUContext.Provider value={value}>{children}</ICUContext.Provider>;
-}
-
-export function ICUPageContent({ initialIcu, initialAccessLevel }: { initialIcu: ICU, initialAccessLevel: 'view' | 'edit' }) {
-    return (
-        <ICUProvider initialIcu={initialIcu} initialAccessLevel={initialAccessLevel}>
-            <PageContent />
-        </ICUProvider>
-    );
-}
-
-function PageContent() {
-  const { icu, fetchICU, loading, accessLevel } = useICUContext();
+export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, accessLevel: 'view' | 'edit' }) {
+  const [icu, setIcu] = useState(initialIcu);
+  const [loading, setLoading] = useState(false);
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
   const { toast } = useToast();
   
@@ -310,6 +251,29 @@ function PageContent() {
   const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
 
   const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
+
+  const fetchICU = useCallback(async () => {
+    if (!icu?.id) return;
+    setLoading(true);
+    try {
+        const { icu: fetchedIcu, error } = await getICUById(icu.id);
+        if (error) {
+            toast({ title: 'Error', description: error, variant: 'destructive' });
+            // Potentially handle error state, e.g. show an error message
+        } else if (fetchedIcu) {
+            setIcu(fetchedIcu);
+        }
+    } catch (e) {
+        console.error("Failed to refetch ICU data", e);
+        toast({ title: 'Error', description: 'Failed to refetch ICU data.', variant: 'destructive' });
+    } finally {
+        setLoading(false);
+    }
+  }, [icu?.id, toast]);
+
+  useEffect(() => {
+    setIcu(initialIcu);
+  }, [initialIcu]);
 
   useEffect(() => {
     if (icu?.halls) {
@@ -367,10 +331,11 @@ function PageContent() {
     if (!icu) return;
     
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
-    if (result.success) {
-        fetchICU();
+    if (result.success && result.icu) {
+        setIcu(result.icu); // Update state from server response
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
+      fetchICU(); // Refetch on error to ensure consistency
     }
   };
 
@@ -452,10 +417,10 @@ function PageContent() {
     );
 };
   
-  if (loading || !icu) {
+  if (loading && !icu) { // Show full page skeleton only on initial load
       return (
         <div className="flex flex-col h-full">
-            <Header icuName={icu?.name}>
+            <Header icuName={initialIcu.name}>
                  <div className="flex items-center gap-2 animate-pulse">
                     <Skeleton className="h-8 w-8" />
                     <Skeleton className="h-8 w-24" />
@@ -475,6 +440,8 @@ function PageContent() {
         </div>
       )
   }
+  
+  if (!icu) return <div>ICU data not found.</div>; // Or a more graceful error component
 
   const filteredHalls = icu.halls?.filter(hall => hallFilter.includes(hall.id)) || [];
 
@@ -611,7 +578,7 @@ function PageContent() {
        <div className="h-8 w-8">
           <HelpDialog />
        </div>
-       {accessLevel === 'edit' && <SupervisorAuthDialog onAuthenticated={handleOpenManagement} /> }
+       {accessLevel === 'edit' && <SupervisorAuthDialog icuId={icu.id} onAuthenticated={handleOpenManagement} /> }
       <TooltipProvider>
           <Tooltip>
               <TooltipTrigger asChild>
