@@ -6,21 +6,17 @@ import { revalidatePath } from 'next/cache';
 import initialDb from '../../data/db.json';
 
 // --- Singleton In-Memory DB Setup ---
-// Using a simple in-memory object for the database.
-// This is a common pattern for prototypes or apps where data persistence
-// between deployments is not required.
 let db: {
   icus: ICU[];
   adminPassword: string;
   nextId: number;
   nextHallId: number;
   nextBedId: number;
-};
+} | null = null;
 
 // Function to initialize or reset the database from the imported JSON
 function getDb() {
   if (!db) {
-    // Deep copy to prevent modifying the original imported object
     db = JSON.parse(JSON.stringify(initialDb));
     console.log('In-memory database initialized from db.json');
   }
