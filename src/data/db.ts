@@ -7,6 +7,7 @@ export const initialDbData = {
       "peekPassword": "P",
       "editPassword": "E",
       "supervisorPassword": "S",
+      "units": "mg/dL",
       "halls": [
         {
           "id": "h1",
@@ -15,6 +16,9 @@ export const initialDbData = {
             {
               "id": "b1",
               "name": "1",
+              "status": "Isolation",
+              "isBooked": false,
+              "isUnavailable": false,
               "patient": {
                 "id": "1234567890",
                 "name": "John Doe",
@@ -29,13 +33,21 @@ export const initialDbData = {
                 "feeding": "NG Tube",
                 "sofaScore": 12,
                 "apacheScore": 28,
-                "diagnosis": "Pneumonia"
-              },
-              "status": "Isolation"
+                "diagnosis": "Pneumonia",
+                "criticalValues": "",
+                "icuFellow": "",
+                "oxygenationType": [],
+                "plan": "",
+                "history": "",
+                "labs": {}
+              }
             },
             {
               "id": "b2",
               "name": "2",
+              "status": "CPR",
+              "isBooked": false,
+              "isUnavailable": false,
               "patient": {
                 "id": "2345678901",
                 "name": "Jane Smith",
@@ -51,9 +63,16 @@ export const initialDbData = {
                 "sofaScore": 8,
                 "apacheScore": 22,
                 "diagnosis": "Sepsis",
-                "intubationDate": "2024-07-11T00:00:00Z"
-              },
-              "status": "CPR"
+                "intubationDate": "2024-07-11T00:00:00Z",
+                "vasopressors": "",
+                "anticoagulant": "",
+                "isolationRequired": false,
+                "criticalValues": "",
+                "icuFellow": "",
+                "plan": "",
+                "history": "",
+                "labs": {}
+              }
             },
             {
               "id": "b3",
@@ -71,6 +90,9 @@ export const initialDbData = {
             {
               "id": "b4",
               "name": "1",
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false,
               "patient": {
                 "id": "3456789012",
                 "name": "Peter Jones",
@@ -81,9 +103,18 @@ export const initialDbData = {
                 "feeding": "Oral",
                 "sofaScore": 5,
                 "apacheScore": 18,
-                "diagnosis": "Myocardial Infarction"
-              },
-              "status": null
+                "diagnosis": "Myocardial Infarction",
+                "vasopressors": "",
+                "anticoagulant": "",
+                "isolationRequired": false,
+                "canBeTransferred": false,
+                "oxygenationType": [],
+                "criticalValues": "",
+                "icuFellow": "",
+                "plan": "",
+                "history": "",
+                "labs": {}
+              }
             },
             {
               "id": "b5",
@@ -102,6 +133,7 @@ export const initialDbData = {
       "peekPassword": "Pp",
       "editPassword": "E",
       "supervisorPassword": "S",
+      "units": "mg/dL",
       "halls": [
         {
           "id": "h3",
@@ -110,6 +142,9 @@ export const initialDbData = {
             {
               "id": "b6",
               "name": "1",
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false,
               "patient": {
                 "id": "4567890123",
                 "name": "Emily White",
@@ -120,14 +155,25 @@ export const initialDbData = {
                 "feeding": "",
                 "sofaScore": 9,
                 "apacheScore": 25,
-                "diagnosis": "Heart Failure"
-              },
-              "status": null
+                "diagnosis": "Heart Failure",
+                "vasopressors": "",
+                "anticoagulant": "",
+                "isolationRequired": false,
+                "canBeTransferred": false,
+                "oxygenationType": [],
+                "criticalValues": "",
+                "icuFellow": "",
+                "plan": "",
+                "history": "",
+                "labs": {}
+              }
             },
             {
               "id": "b7",
               "name": "2",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             }
           ]
         }
@@ -139,6 +185,7 @@ export const initialDbData = {
       "peekPassword": "P",
       "editPassword": "E",
       "supervisorPassword": "S",
+      "units": "mg/dL",
       "halls": [
         {
           "id": "h9",
@@ -147,12 +194,16 @@ export const initialDbData = {
             {
               "id": "b49",
               "name": "1",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b50",
               "name": "2",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             }
           ]
         }
@@ -164,6 +215,7 @@ export const initialDbData = {
       "peekPassword": "Peek",
       "editPassword": "ICU Fellow",
       "supervisorPassword": "S",
+      "units": "µmol/L",
       "halls": [
         {
           "id": "h5",
@@ -259,6 +311,7 @@ export const initialDbData = {
               "name": "A4",
               "status": null,
               "isBooked": false,
+              "isUnavailable": false,
               "patient": {
                 "id": "1234567890",
                 "name": "محمد سعيد مصطفى عليان",
@@ -279,61 +332,80 @@ export const initialDbData = {
                 "anticoagulant": "",
                 "icuFellow": "Obaidah ",
                 "plan": "",
-                "lastUpdated": "2025-08-04T13:46:15.620Z"
-              },
-              "isUnavailable": false
+                "lastUpdated": "2025-08-04T13:46:15.620Z",
+                "history": "",
+                "labs": {}
+              }
             },
             {
               "id": "b23",
               "name": "A5",
               "status": null,
-              "isUnavailable": true
+              "isUnavailable": true,
+              "isBooked": false
             },
             {
               "id": "b24",
               "name": "A6",
               "status": null,
-              "isBooked": false
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b25",
               "name": "A7",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b26",
               "name": "A8",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b27",
               "name": "A9",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b28",
               "name": "A10",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b29",
               "name": "A11",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b30",
               "name": "A12",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b31",
               "name": "A13",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b32",
               "name": "A38",
-              "status": "Isolation"
+              "status": "Isolation",
+              "isBooked": false,
+              "isUnavailable": false
             }
           ]
         },
@@ -365,82 +437,114 @@ export const initialDbData = {
             {
               "id": "b13",
               "name": "B4",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b14",
               "name": "B5",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b19",
               "name": "B6",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b33",
               "name": "B7",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b34",
               "name": "B8",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b35",
               "name": "B9",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b36",
               "name": "B10",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b37",
               "name": "B11",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b38",
               "name": "B12",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b39",
               "name": "B13",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b40",
               "name": "B54",
-              "status": "Isolation"
+              "status": "Isolation",
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b41",
               "name": "B55",
-              "status": "Isolation"
+              "status": "Isolation",
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b42",
               "name": "Iso1",
-              "status": "Isolation"
+              "status": "Isolation",
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b43",
               "name": "Iso2",
-              "status": "Isolation"
+              "status": "Isolation",
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b44",
               "name": "Iso3",
-              "status": "Isolation"
+              "status": "Isolation",
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b45",
               "name": "Iso4",
-              "status": "Isolation"
+              "status": "Isolation",
+              "isBooked": false,
+              "isUnavailable": false
             }
           ]
         },
@@ -451,72 +555,97 @@ export const initialDbData = {
             {
               "id": "b16",
               "name": "D1",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b17",
               "name": "D2",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b20",
               "name": "D3",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b46",
               "name": "D4",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b47",
               "name": "D5",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b48",
               "name": "D6",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b51",
               "name": "D7",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b52",
               "name": "D8",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b53",
               "name": "D9",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b54",
               "name": "D10",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b55",
               "name": "D11",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b56",
               "name": "D12",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": false
             },
             {
               "id": "b57",
               "name": "D13",
-              "status": "CPR"
+              "status": "CPR",
+              "isBooked": false,
+              "isUnavailable": false
             }
           ]
         }
-      ],
-      "units": "µmol/L"
+      ]
     }
   ],
   "adminPassword": "Saja",

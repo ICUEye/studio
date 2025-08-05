@@ -42,7 +42,7 @@ const oxygenationOptions = [
 ];
 
 const getInitialPatientState = (patient?: Patient): Patient => {
-    const initialState = patient || {
+    const initialState = patient ? { ...patient } : {
         id: '',
         name: '',
         age: 0,
