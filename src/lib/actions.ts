@@ -4,14 +4,11 @@
 import type { ICU, ManagePasswordState, Patient, Hall, Bed } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 
-// In-memory database
-let db: {
-  icus: ICU[];
-  adminPassword: string;
-  nextId: number;
-  nextHallId: number;
-  nextBedId: number;
-} = {
+// In-memory database singleton pattern
+// This ensures that the database is initialized only once and persists across requests in a serverless environment.
+const globalForDb = globalThis as unknown as { db: any };
+
+const initialDb = {
   icus: [
     {
       "id": "1",
@@ -531,14 +528,15 @@ let db: {
       "units": "µmol/L"
     }
   ],
-  "adminPassword": "Saja",
-  "nextId": 5,
-  "nextHallId": 10,
-  "nextBedId": 63
+  adminPassword: "Saja",
+  nextId: 5,
+  nextHallId: 10,
+  nextBedId: 63
 };
 
+const db = globalForDb.db || (globalForDb.db = initialDb);
+
 // Functions to read data. They return a deep copy to prevent direct mutation of the in-memory db.
-const getDb = () => JSON.parse(JSON.stringify(db));
 const getIcus = () => JSON.parse(JSON.stringify(db.icus));
 const getAdminPassword = () => db.adminPassword;
 
