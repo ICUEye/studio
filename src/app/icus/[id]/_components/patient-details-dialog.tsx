@@ -43,7 +43,7 @@ const oxygenationOptions = [
 ];
 
 const getInitialPatientState = (patient?: Patient): Patient => {
-    const initialState = patient ? { ...patient } : {
+    const initialState: Patient = patient ? { ...patient } : {
         id: '',
         name: '',
         age: 0,
@@ -100,7 +100,7 @@ export function PatientDetailsDialog({
   setApacheState: Dispatch<SetStateAction<ApacheState>>;
   accessLevel: 'view' | 'edit';
 }) {
-  const [patient, setPatient] = useState<Patient>(() => getInitialPatientState(bed.patient));
+  const [patient, setPatient] = useState<Patient>(getInitialPatientState(bed.patient));
   const isNewPatient = !bed.patient?.id;
 
   const [isEditing, setIsEditing] = useState(isNewPatient || false);
@@ -279,8 +279,6 @@ export function PatientDetailsDialog({
     setPatient(updatedPatient);
     onPatientUpdate();
   }
-
-  if (!patient) return null;
 
   const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
   const isVentilatorSelected = oxygenationTypeValue.includes('Ventilator');

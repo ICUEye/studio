@@ -1,14 +1,14 @@
 
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import type { ICU, Hall, Bed, Patient } from '@/lib/types';
 import { getICUById, manageHallsAndBeds, authenticateSupervisor, updateICU, updatePatientDetails } from '@/lib/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PatientDetailsDialog } from '@/app/icus/[id]/_components/patient-details-dialog';
 import { cn } from '@/lib/utils';
-import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Users, Bed as BedIcon, AlertTriangle, Search, Expand, Shrink, FileText, X, LogOut, HelpCircle, Syringe } from 'lucide-react';
+import { Biohazard, Heart, Wrench, Clock, ArrowRightLeft, AirVent, UtensilsCrossed, Bookmark, Users, Bed as BedIcon, AlertTriangle, Search, Expand, Shrink, FileText, X, LogOut, Info } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
@@ -56,7 +56,7 @@ const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMini
     }, [patient.lastUpdated, patient.oxygenationType, patient.intubationDate]);
     
     const icons = [
-        { condition: !!patient.vasopressors, icon: Syringe, tooltip: `On Vasopressors: ${patient.vasopressors}`, color: 'text-orange-500' },
+        { condition: !!patient.vasopressors, icon: Wrench, tooltip: `On Vasopressors: ${patient.vasopressors}`, color: 'text-orange-500' },
         { condition: !patient.anticoagulant, icon: NoAnticoagulantIcon, tooltip: 'Not on Anticoagulant', color: 'text-blue-500' },
         { condition: !patient.feeding, icon: UtensilsCrossed, tooltip: 'Not on Feeding', color: 'text-indigo-500' },
         { condition: patient.isolationRequired, icon: Biohazard, tooltip: 'Isolation Required', color: 'text-yellow-500' },
@@ -245,23 +245,34 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  const [hallFilter, setHallFilter] = useState<string[]>([]);
+  const [hallFilter, setHallFilter] = useState<string[]>(() => initialIcu.halls?.map(h => h.id) || []);
   const [managementActiveTab, setManagementActiveTab] = useState('');
 
   const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
   const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
 
-  const hallOptions = icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [];
+  const hallOptions = useMemo(() => icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [], [icu?.halls]);
 
   const fetchICU = useCallback(async () => {
-    if (!icu?.id) return;
+    if (!initialIcu.id) return;
     setLoading(true);
     try {
-        const { icu: fetchedIcu, error } = await getICUById(icu.id);
+        const { icu: fetchedIcu, error } = await getICUById(initialIcu.id);
         if (error) {
             toast({ title: 'Error', description: error, variant: 'destructive' });
         } else if (fetchedIcu) {
             setIcu(fetchedIcu);
+
+            // Preserve filter selection
+            setHallFilter(prevFilter => {
+                const currentHallIds = new Set(fetchedIcu.halls?.map(h => h.id) || []);
+                const newFilter = prevFilter.filter(id => currentHallIds.has(id));
+                // If all were deselected because they were deleted, select all new ones.
+                if (newFilter.length === 0 && fetchedIcu.halls && fetchedIcu.halls.length > 0) {
+                    return fetchedIcu.halls.map(h => h.id);
+                }
+                return newFilter;
+            });
         }
     } catch (e) {
         console.error("Failed to refetch ICU data", e);
@@ -269,23 +280,19 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     } finally {
         setLoading(false);
     }
-  }, [icu?.id, toast]);
+  }, [initialIcu.id, toast]);
 
   useEffect(() => {
     setIcu(initialIcu);
+    setHallFilter(initialIcu.halls?.map(h => h.id) || []);
   }, [initialIcu]);
 
-  useEffect(() => {
-    if (icu?.halls) {
-        setHallFilter(icu.halls.map(h => h.id));
-    }
-  }, [icu?.halls]);
-
-
   const handleOpenManagement = useCallback(() => {
-      if (icu?.halls?.length) {
-          if (!icu.halls.find(h => h.id === managementActiveTab)) {
-              setManagementActiveTab(icu.halls[0].id);
+      const currentHalls = icu?.halls || [];
+      if (currentHalls.length > 0) {
+          const tabExists = currentHalls.some(h => h.id === managementActiveTab);
+          if (!tabExists) {
+              setManagementActiveTab(currentHalls[0].id);
           }
       } else {
           setManagementActiveTab('settings');
@@ -336,7 +343,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     }
   }
 
-  const handleBedStatusChange = async (hallId: string, bedId: string, status: Partial<Bed>) => {
+  const handleBedStatusChange = useCallback(async (hallId: string, bedId: string, status: Partial<Bed>) => {
     if (!icu) return;
     
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
@@ -346,7 +353,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
       fetchICU(); // Refetch on error to ensure consistency
     }
-  };
+  }, [icu, fetchICU, toast]);
 
 
   const handleHallFilterToggle = (hallId: string) => {
@@ -377,6 +384,11 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
           if (action === 'add-hall') {
             const newHall = result.icu.halls[result.icu.halls.length - 1];
             if (newHall) setManagementActiveTab(newHall.id);
+          } else {
+              setHallFilter(prevFilter => {
+                const currentHallIds = new Set(result.icu.halls.map(h => h.id));
+                return prevFilter.filter(id => currentHallIds.has(id));
+              });
           }
       } else {
           await fetchICU();
@@ -401,16 +413,12 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
 
   const handleDeleteHall = useCallback((hallId: string) => {
     if (managementActiveTab === hallId) {
-        const currentIndex = icu?.halls?.findIndex(h => h.id === hallId) ?? 0;
-        if (icu?.halls && icu.halls.length > 1) {
+        const currentHalls = icu?.halls || [];
+        const currentIndex = currentHalls.findIndex(h => h.id === hallId);
+        if (currentHalls.length > 1) {
             const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
-            const previousHall = icu.halls[newIndex];
-            if (previousHall && previousHall.id !== hallId) {
-                 setManagementActiveTab(previousHall.id);
-            } else {
-                 const firstValidHall = icu.halls.find(h => h.id !== hallId);
-                 setManagementActiveTab(firstValidHall ? firstValidHall.id : 'settings');
-            }
+            const newHallToSelect = currentHalls[newIndex].id === hallId ? currentHalls[newIndex + 1] : currentHalls[newIndex];
+            setManagementActiveTab(newHallToSelect.id);
         } else {
             setManagementActiveTab('settings');
         }
@@ -423,7 +431,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     return (
         <div className="flex flex-wrap items-center gap-2 justify-end w-full">
             <SearchDialog searchTerm={searchTerm} onSearchTermChange={setSearchTerm} />
-            {icu && icu.halls && icu.halls.length > 1 && (
+            {icu.halls && icu.halls.length > 1 && (
                 <div className="flex items-center gap-1 rounded-md border bg-muted p-0.5">
                     {hallOptions.map(hall => (
                         <Button
@@ -957,7 +965,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                                         <div className="flex items-center space-x-2">
                                                             <Checkbox 
                                                                 id={`booked-${bed.id}`} 
-                                                                checked={bed.isBooked}
+                                                                checked={!!bed.isBooked}
                                                                 onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isBooked: !!checked })}
                                                             />
                                                             <Label htmlFor={`booked-${bed.id}`} className="text-xs">Book</Label>
@@ -965,7 +973,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                                         <div className="flex items-center space-x-2">
                                                             <Checkbox 
                                                                 id={`unavailable-${bed.id}`}
-                                                                checked={bed.isUnavailable}
+                                                                checked={!!bed.isUnavailable}
                                                                 onCheckedChange={(checked) => handleBedStatusChange(hall.id, bed.id, { isUnavailable: !!checked })}
                                                             />
                                                             <Label htmlFor={`unavailable-${bed.id}`} className="text-xs">Block</Label>
@@ -1024,3 +1032,4 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
+
