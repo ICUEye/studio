@@ -25,11 +25,10 @@ import { useState, useEffect, Dispatch, SetStateAction } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { updatePatientDetails, dischargePatient } from '@/lib/actions';
 import { ScoreCalculatorDialog, SofaState, ApacheState } from './score-calculator-dialog';
-import { Option } from '@/components/ui/multi-select';
 import { HistoryDialog } from './history-dialog';
 import { LabsDialog } from './labs-dialog';
 
-const oxygenationOptions: Option[] = [
+const oxygenationOptions = [
     { label: 'Room Air', value: 'Room Air' },
     { label: 'Nasal Canula', value: 'Nasal Canula' },
     { label: 'SFM', value: 'SFM' },

@@ -322,7 +322,7 @@ export function HallsBedsManagementDialog({ icuId, open, onOpenChange, onManagem
     } catch (e) {
       toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
     }
-  }, [icuId, toast]);
+  }, [icuId, toast, activeTab]);
 
   useEffect(() => {
     if (open) {
@@ -648,6 +648,3 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
-
-
-    
