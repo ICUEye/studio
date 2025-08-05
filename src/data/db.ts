@@ -1,4 +1,5 @@
 
+
 export const initialDbData = {
   "icus": [
     {
@@ -36,7 +37,7 @@ export const initialDbData = {
                 "diagnosis": "Pneumonia",
                 "criticalValues": "",
                 "icuFellow": "",
-                "oxygenationType": [],
+                "oxygenationType": ["Nasal Canula"],
                 "plan": "",
                 "history": "",
                 "labs": {}
@@ -108,7 +109,7 @@ export const initialDbData = {
                 "anticoagulant": "",
                 "isolationRequired": false,
                 "canBeTransferred": false,
-                "oxygenationType": [],
+                "oxygenationType": ["Room Air"],
                 "criticalValues": "",
                 "icuFellow": "",
                 "plan": "",
@@ -160,7 +161,7 @@ export const initialDbData = {
                 "anticoagulant": "",
                 "isolationRequired": false,
                 "canBeTransferred": false,
-                "oxygenationType": [],
+                "oxygenationType": ["Room Air"],
                 "criticalValues": "",
                 "icuFellow": "",
                 "plan": "",

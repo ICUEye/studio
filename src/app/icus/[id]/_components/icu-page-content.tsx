@@ -367,10 +367,11 @@ function PageContent() {
     if (!icu) return;
     
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
-    if (!result.success) {
+    if (result.success) {
+        fetchICU();
+    } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
     }
-    fetchICU();
   };
 
 
@@ -671,8 +672,6 @@ function PageContent() {
                                                     onClick={(e) => {
                                                       if(accessLevel === 'edit') {
                                                           e.stopPropagation();
-                                                          // This should find the first unavailable bed and make it available. 
-                                                          // It's not a great UX, but it's what the old code did. A better approach would be specific to a bed.
                                                           const bedToUpdate = allBeds.find(b => b.isUnavailable);
                                                           if(bedToUpdate) {
                                                               const hall = icu.halls?.find(h => h.beds.some(b => b.id === bedToUpdate.id));
@@ -698,7 +697,6 @@ function PageContent() {
                                                     onClick={(e) => {
                                                       if(accessLevel === 'edit') {
                                                           e.stopPropagation();
-                                                          // Similar to above, find the first booked bed.
                                                           const bedToUpdate = allBeds.find(b => b.isBooked);
                                                           if(bedToUpdate) {
                                                               const hall = icu.halls?.find(h => h.beds.some(b => b.id === bedToUpdate.id));
