@@ -3,70 +3,48 @@
 
 import type { ICU, ManagePasswordState, Patient, Hall, Bed } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
-import fs from 'fs/promises';
+import fs from 'fs';
 import path from 'path';
 
 // --- Singleton In-Memory DB Setup ---
+let db: any;
 
-// This structure holds our in-memory database and a promise for its initialization.
-const globalForDb = globalThis as unknown as {
-  db: any;
-  dbPromise: Promise<any> | null;
-};
-
-// This function ensures the database is loaded from db.json only once.
-const getDb = () => {
-  if (!globalForDb.dbPromise) {
-    globalForDb.dbPromise = (async () => {
-      try {
-        const dbPath = path.join(process.cwd(), 'data', 'db.json');
-        const dbJson = await fs.readFile(dbPath, 'utf-8');
-        globalForDb.db = JSON.parse(dbJson);
-        return globalForDb.db;
-      } catch (error) {
-        console.error("Failed to read or parse db.json, returning empty DB:", error);
-        // Fallback to an empty structure if file doesn't exist or is corrupt
-        return { icus: [], adminPassword: 'admin', nextId: 1, nextHallId: 1, nextBedId: 1 };
-      }
-    })();
+function getDb() {
+  if (!db) {
+    try {
+      const dbPath = path.join(process.cwd(), 'data', 'db.json');
+      const dbJson = fs.readFileSync(dbPath, 'utf-8');
+      db = JSON.parse(dbJson);
+      console.log('Database loaded successfully.');
+    } catch (error) {
+      console.error("Failed to read or parse db.json, this is a critical error:", error);
+      // In a real production environment, you might want to throw an error
+      // or have a more robust fallback mechanism. For this prototype,
+      // we will initialize with a default empty structure.
+      db = { icus: [], adminPassword: 'Saja', nextId: 1, nextHallId: 1, nextBedId: 1 };
+    }
   }
-  return globalForDb.dbPromise;
-};
+  return db;
+}
 
+// Initialize the database on first load
+getDb();
 
-// --- Atomic Update Wrapper ---
+// --- Data Access Functions ---
 
-// A queue to serialize database operations, preventing race conditions.
-let taskQueue = Promise.resolve();
+const getIcusRaw = () => {
+    return getDb().icus;
+}
 
-/**
- * Ensures that any function that modifies the database does so in a serialized, atomic manner.
- * This prevents race conditions by chaining promises.
- * @param operation A function that receives the database object and performs modifications.
- * @returns The result of the operation.
- */
-const performAtomicUpdate = async <T>(operation: (db: any) => Promise<T> | T): Promise<T> => {
-  const task = async () => {
-    // Wait for the DB to be fully initialized before proceeding.
-    const db = await getDb();
-    // Execute the operation and return its result.
-    return await operation(db);
-  };
-  
-  // Chain the new task to the queue and update the queue tail.
-  taskQueue = taskQueue.then(task, task);
-  return taskQueue;
-};
-
-// Functions to read data. They return a deep copy to prevent direct mutation of the in-memory db.
-const getIcus = async () => performAtomicUpdate(db => JSON.parse(JSON.stringify(db.icus)));
-const getAdminPassword = async () => performAtomicUpdate(db => db.adminPassword);
+const getAdminPassword = () => {
+    return getDb().adminPassword;
+}
 
 // --- Server Actions ---
 
 export async function checkAdminPassword(formData: FormData): Promise<{success: boolean, error?: string}> {
     const password = formData.get('password') as string;
-    if (password === await getAdminPassword()) {
+    if (password === getAdminPassword()) {
         return { success: true };
     }
     return { success: false, error: 'Incorrect password. Please try again.' };
@@ -80,8 +58,7 @@ export async function authenticateICU(formData: FormData): Promise<{ success: bo
         return { success: false, error: 'ICU ID and password are required.' };
     }
 
-    const icus = await getIcus();
-    const icu = icus.find((i: ICU) => i.id === icuId);
+    const icu = getIcusRaw().find((i: ICU) => i.id === icuId);
 
     if (!icu) {
         return { success: false, error: 'ICU not found.' };
@@ -98,8 +75,7 @@ export async function authenticateICU(formData: FormData): Promise<{ success: bo
 }
 
 export async function authenticateSupervisor(icuId: string, password: string): Promise<{ success: boolean; error?: string; }> {
-    const icus = await getIcus();
-    const icu = icus.find((i: ICU) => i.id === icuId);
+    const icu = getIcusRaw().find((i: ICU) => i.id === icuId);
     if (!icu) {
         return { success: false, error: 'ICU not found.' };
     }
@@ -116,27 +92,26 @@ export async function updateAdminPassword(formData: FormData): Promise<ManagePas
     return { error: 'New password cannot be empty.' };
   }
   
-  await performAtomicUpdate(db => {
-    db.adminPassword = newPassword;
-  });
+  getDb().adminPassword = newPassword;
 
   revalidatePath('/icus', 'layout');
   return { success: 'Password updated successfully' };
 }
 
 export async function getICUs(): Promise<Omit<ICU, 'halls' | 'peekPassword' | 'editPassword' | 'supervisorPassword'>[]> {
-  const icus = await getIcus();
-  return icus.map(({halls, peekPassword, editPassword, supervisorPassword, ...rest}: ICU) => rest);
+  const icus = getIcusRaw();
+  // Return a deep copy to prevent mutation of sensitive fields on the client
+  const safeIcus = JSON.parse(JSON.stringify(icus));
+  return safeIcus.map(({halls, peekPassword, editPassword, supervisorPassword, ...rest}: ICU) => rest);
 }
 
 export async function getICUById(id: string): Promise<{ icu?: ICU, error?: string }> {
-    const icus = await getIcus();
-    const icu = icus.find((icu: ICU) => icu.id === id);
+    const icu = getIcusRaw().find((icu: ICU) => icu.id === id);
     if (!icu) {
         return { error: 'ICU not found.' };
     }
-
-    const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
+    // Return a deep copy to prevent mutation of sensitive fields on the client
+    const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = JSON.parse(JSON.stringify(icu));
     return { icu: secureIcu };
 }
 
@@ -149,18 +124,17 @@ export async function addICU(formData: FormData) {
   if (!name || !peekPassword || !editPassword || !supervisorPassword) {
     return { error: 'All fields are required.' };
   }
-  await performAtomicUpdate(db => {
-    const newICU: ICU = {
-      id: String(db.nextId++),
-      name,
-      peekPassword,
-      editPassword,
-      supervisorPassword,
-      units: 'mg/dL', // Default units
-      halls: [],
-    };
-    db.icus.push(newICU);
-  });
+  const currentDb = getDb();
+  const newICU: ICU = {
+    id: String(currentDb.nextId++),
+    name,
+    peekPassword,
+    editPassword,
+    supervisorPassword,
+    units: 'mg/dL', // Default units
+    halls: [],
+  };
+  currentDb.icus.push(newICU);
   
   revalidatePath('/icus', 'layout');
   return { success: true };
@@ -174,17 +148,16 @@ export async function updateICU(formData: FormData) {
   const supervisorPassword = formData.get('supervisorPassword') as string;
   const units = formData.get('units') as 'mg/dL' | 'µmol/L' | undefined;
 
-  await performAtomicUpdate(db => {
-      const icuIndex = db.icus.findIndex((icu: ICU) => icu.id === id);
-      if (icuIndex === -1) {
-        throw new Error('ICU not found.');
-      }
-      if (name) db.icus[icuIndex].name = name;
-      if (peekPassword) db.icus[icuIndex].peekPassword = peekPassword;
-      if (editPassword) db.icus[icuIndex].editPassword = editPassword;
-      if (supervisorPassword) db.icus[icuIndex].supervisorPassword = supervisorPassword;
-      if (units) db.icus[icuIndex].units = units;
-  });
+  const icuIndex = getIcusRaw().findIndex((icu: ICU) => icu.id === id);
+  if (icuIndex === -1) {
+    return { error: 'ICU not found.' };
+  }
+  const icuToUpdate = getIcusRaw()[icuIndex];
+  if (name) icuToUpdate.name = name;
+  if (peekPassword) icuToUpdate.peekPassword = peekPassword;
+  if (editPassword) icuToUpdate.editPassword = editPassword;
+  if (supervisorPassword) icuToUpdate.supervisorPassword = supervisorPassword;
+  if (units) icuToUpdate.units = units;
 
   revalidatePath('/icus');
   revalidatePath(`/icus/${id}`);
@@ -192,50 +165,46 @@ export async function updateICU(formData: FormData) {
 }
 
 export async function deleteICU(id: string) {
-    await performAtomicUpdate(db => {
-        const icuIndex = db.icus.findIndex((icu: ICU) => icu.id === id);
-        if (icuIndex === -1) {
-            throw new Error('ICU not found.');
-        }
-        db.icus.splice(icuIndex, 1);
-    });
+    const db = getDb();
+    const icuIndex = db.icus.findIndex((icu: ICU) => icu.id === id);
+    if (icuIndex === -1) {
+        return { error: 'ICU not found.' };
+    }
+    db.icus.splice(icuIndex, 1);
+    
     revalidatePath('/icus', 'layout');
     return { success: true };
 }
 
 export async function updatePatientDetails(icuId: string, bedId: string, patientData: Patient) {
-    await performAtomicUpdate(db => {
-        const icu = db.icus.find((i: ICU) => i.id === icuId);
-        if (!icu) throw new Error('ICU not found.');
+    const icu = getIcusRaw().find((i: ICU) => i.id === icuId);
+    if (!icu) return { error: 'ICU not found.' };
 
-        const hall = icu.halls?.find((h: Hall) => h.beds.some(b => b.id === bedId));
-        if (!hall) throw new Error('Hall not found.');
+    const hall = icu.halls?.find((h: Hall) => h.beds.some(b => b.id === bedId));
+    if (!hall) return { error: 'Hall not found.' };
 
-        const bed = hall.beds.find((b: Bed) => b.id === bedId);
-        if (!bed) throw new Error('Bed not found.');
+    const bed = hall.beds.find((b: Bed) => b.id === bedId);
+    if (!bed) return { error: 'Bed not found.' };
 
-        bed.patient = { ...bed.patient, ...patientData, lastUpdated: new Date().toISOString() };
-        bed.isBooked = false;
-        bed.isUnavailable = false;
-    });
+    bed.patient = { ...bed.patient, ...patientData, lastUpdated: new Date().toISOString() };
+    bed.isBooked = false;
+    bed.isUnavailable = false;
 
     revalidatePath(`/icus/${icuId}`);
     return { success: true };
 }
 
 export async function dischargePatient(icuId: string, bedId: string) {
-    await performAtomicUpdate(db => {
-        const icu = db.icus.find((i: ICU) => i.id === icuId);
-        if (!icu) throw new Error('ICU not found.');
+    const icu = getIcusRaw().find((i: ICU) => i.id === icuId);
+    if (!icu) return { error: 'ICU not found.' };
 
-        const hall = icu.halls?.find((h: Hall) => h.beds.some(b => b.id === bedId));
-        if (!hall) throw new Error('Hall not found.');
+    const hall = icu.halls?.find((h: Hall) => h.beds.some(b => b.id === bedId));
+    if (!hall) return { error: 'Hall not found.' };
 
-        const bed = hall.beds.find((b: Bed) => b.id === bedId);
-        if (!bed) throw new Error('Bed not found.');
+    const bed = hall.beds.find((b: Bed) => b.id === bedId);
+    if (!bed) return { error: 'Bed not found.' };
 
-        bed.patient = undefined;
-    });
+    bed.patient = undefined;
     
     revalidatePath(`/icus/${icuId}`);
     return { success: true };
@@ -245,20 +214,21 @@ export async function manageHallsAndBeds(
   icuId: string, 
   action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'update-bed-extra-status' | 'discharge-all-beds-in-hall' | 'reorder-halls', 
   payload: any
-) {
-    const result = await performAtomicUpdate(db => {
-        const icu = db.icus.find((i: ICU) => i.id === icuId);
-        if (!icu) {
-            throw new Error('ICU not found.');
-        };
-        if (!icu.halls) icu.halls = [];
+): Promise<{ success: boolean, icu?: ICU, error?: string}> {
+    const icu = getIcusRaw().find((i: ICU) => i.id === icuId);
+    if (!icu) {
+        return { success: false, error: 'ICU not found.'};
+    };
+    if (!icu.halls) icu.halls = [];
+    const currentDb = getDb();
 
+    try {
         switch(action) {
             case 'add-hall': {
                 const newHall: Hall = { 
-                    id: `h${db.nextHallId++}`, 
+                    id: `h${currentDb.nextHallId++}`, 
                     name: payload.name, 
-                    beds: [{ id: `b${db.nextBedId++}`, name: '1', status: null }] 
+                    beds: [{ id: `b${currentDb.nextBedId++}`, name: '1', status: null }] 
                 };
                 icu.halls.push(newHall);
                 break;
@@ -283,9 +253,9 @@ export async function manageHallsAndBeds(
             case 'add-bed': {
                 const hallForNewBed = icu.halls.find((h: Hall) => h.id === payload.hallId);
                 if (hallForNewBed) {
-                    const bedNumbers = hallForNewBed.beds.map(b => parseInt(b.name || '0')).filter(n => !isNaN(n));
+                    const bedNumbers = hallForNewBed.beds.map(b => parseInt(b.name || '0')).filter(n => !isNaN(n) && n > 0);
                     const nextBedNumber = bedNumbers.length > 0 ? Math.max(...bedNumbers) + 1 : 1;
-                    const newBed: Bed = { id: `b${db.nextBedId++}`, name: `${nextBedNumber}`, status: null };
+                    const newBed: Bed = { id: `b${currentDb.nextBedId++}`, name: `${nextBedNumber}`, status: null };
                     hallForNewBed.beds.push(newBed);
                 } else {
                     throw new Error('Hall not found.');
@@ -387,19 +357,19 @@ export async function manageHallsAndBeds(
             default:
                 throw new Error('Invalid action specified.');
         }
-        
-        revalidatePath(`/icus/${icuId}`, 'layout');
-        
-        const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = icu;
-        return { success: true, icu: JSON.parse(JSON.stringify(secureIcu)) };
-    });
-
-    return result;
+    } catch(e: any) {
+        return { success: false, error: e.message };
+    }
+    
+    revalidatePath(`/icus/${icuId}`, 'layout');
+    
+    const { peekPassword, editPassword, supervisorPassword, ...secureIcu } = JSON.parse(JSON.stringify(icu));
+    return { success: true, icu: secureIcu };
 }
 
+
 export async function getSummary(icuId: string) {
-    const icus = await getIcus();
-    const icu = icus.find((i: ICU) => i.id === icuId);
+    const icu = getIcusRaw().find((i: ICU) => i.id === icuId);
     if (!icu) {
         return null;
     }
@@ -435,3 +405,5 @@ export async function getSummary(icuId: string) {
     }
     return summary;
 }
+
+    
