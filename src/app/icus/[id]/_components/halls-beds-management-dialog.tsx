@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect, useRef, memo } from 'react';
+import React, { useState, useEffect, useRef, memo, useCallback } from 'react';
 import type { ICU, Hall, Bed } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
@@ -15,6 +15,9 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { getICUById, manageHallsAndBeds, updateICU } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hallIds: string[]) => Promise<any> }) => {
@@ -89,36 +92,74 @@ const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hall
 
 const ManagementContent = memo(({
     icu, 
-    onAddHall, 
-    onRenameHall, 
-    onDischargeAll,
-    onDeleteHall,
-    onAddBed,
-    onRenameBed,
-    onUpdateBedStatus,
-    onDeleteBed,
-    onSettingsUpdate,
-    onReorderHalls,
-    activeTab,
-    setActiveTab
+    onDataChanged
 }: {
     icu: ICU,
-    onAddHall: (name: string) => Promise<any>,
-    onRenameHall: (hallId: string, newName: string) => Promise<any>,
-    onDischargeAll: (hallId: string) => void,
-    onDeleteHall: (hallId: string) => void,
-    onAddBed: (hallId: string) => void,
-    onRenameBed: (hallId: string, bedId: string, newName: string) => Promise<any>,
-    onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
-    onDeleteBed: (hallId: string, bedId: string) => void,
-    onSettingsUpdate: (formData: FormData) => Promise<void>,
-    onReorderHalls: (hallIds: string[]) => Promise<any>,
-    activeTab: string,
-    setActiveTab: (tab: string) => void
+    onDataChanged: (newIcu?: ICU) => void
 }) => {
     const [editingBedId, setEditingBedId] = useState<string | null>(null);
     const [editingBedName, setEditingBedName] = useState('');
     const formRef = useRef<HTMLFormElement>(null);
+    const [activeTab, setActiveTab] = useState(icu?.halls?.[0]?.id || 'settings');
+    const { toast } = useToast();
+
+    useEffect(() => {
+        if (icu && icu.halls && icu.halls.length > 0) {
+            const currentTabExists = icu.halls.some(h => h.id === activeTab);
+            if (!currentTabExists) {
+                setActiveTab(icu.halls[0].id);
+            }
+        } else if (!icu || !icu.halls || icu.halls.length === 0) {
+            setActiveTab('settings');
+        }
+    }, [icu, activeTab]);
+
+    const handleManagementAction = useCallback(async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
+        if (!icu) return { success: false, error: 'ICU not found.' };
+
+        const result = await manageHallsAndBeds(icu.id, action, payload);
+
+        if (result.success) {
+            toast({ title: 'Success', description: 'Action completed successfully.' });
+            if (result.icu) {
+                if (action === 'add-hall') {
+                    const newHall = result.icu.halls[result.icu.halls.length - 1];
+                    if (newHall) setActiveTab(newHall.id);
+                }
+                onDataChanged(result.icu); // Pass back the updated ICU data
+            } else {
+                 onDataChanged();
+            }
+        } else {
+            toast({ title: 'Error', description: result.error, variant: 'destructive' });
+        }
+        return result;
+    }, [icu, onDataChanged, toast]);
+
+    const handleSettingsUpdate = useCallback(async (formData: FormData) => {
+        const result = await updateICU(formData);
+        if (result.success) {
+            toast({ title: "Success", description: "Settings updated successfully." });
+            onDataChanged();
+        } else {
+            toast({ title: "Error", description: result.error, variant: "destructive" });
+        }
+    }, [onDataChanged, toast]);
+
+    const handleDeleteHall = useCallback(async (hallId: string) => {
+        if (activeTab === hallId) {
+            const currentHalls = icu?.halls || [];
+            const currentIndex = currentHalls.findIndex(h => h.id === hallId);
+            if (currentHalls.length > 1) {
+                const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+                const newHallToSelect = currentHalls[newIndex].id === hallId ? currentHalls[newIndex + 1] : currentHalls[newIndex];
+                setActiveTab(newHallToSelect.id);
+            } else {
+                setActiveTab('settings');
+            }
+        }
+        await handleManagementAction('delete-hall', { hallId });
+    }, [icu?.halls, activeTab, handleManagementAction]);
     
     if (!icu) {
         return <div className="flex justify-center items-center h-64"><p>Loading ICU data...</p></div>;
@@ -135,7 +176,7 @@ const ManagementContent = memo(({
                     <TabsTrigger value="reorder">Reorder Halls</TabsTrigger>
                     <TabsTrigger value="settings">System Settings</TabsTrigger>
                 </TabsList>
-                <AddHallDialog onAddHall={onAddHall} />
+                <AddHallDialog onAddHall={(name) => handleManagementAction('add-hall', { name })} />
             </div>
 
             {icu.halls?.map((hall) => (
@@ -144,7 +185,7 @@ const ManagementContent = memo(({
                         <CardHeader className="flex-row items-center justify-between">
                              <CardTitle>{hall.name}</CardTitle>
                              <div className="flex items-center gap-1">
-                                <RenameHallDialog hall={hall} onRenameHall={onRenameHall} />
+                                <RenameHallDialog hall={hall} onRenameHall={(hallId, newName) => handleManagementAction('rename-hall', { hallId, newName })} />
                                 <AlertDialog>
                                     <TooltipProvider>
                                         <Tooltip>
@@ -167,7 +208,7 @@ const ManagementContent = memo(({
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => onDischargeAll(hall.id)}>
+                                        <AlertDialogAction onClick={() => handleManagementAction('discharge-all-beds-in-hall', { hallId: hall.id })}>
                                             Discharge All
                                         </AlertDialogAction>
                                         </AlertDialogFooter>
@@ -195,7 +236,7 @@ const ManagementContent = memo(({
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => onDeleteHall(hall.id)}>Delete</AlertDialogAction>
+                                        <AlertDialogAction onClick={() => handleDeleteHall(hall.id)}>Delete</AlertDialogAction>
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
@@ -214,22 +255,22 @@ const ManagementContent = memo(({
                                         setEditingBedName={setEditingBedName}
                                         onRenameBed={async (bedId, newName) => {
                                             if (newName.trim()) {
-                                                await onRenameBed(hall.id, bedId, newName);
+                                                await handleManagementAction('rename-bed', { hallId, bedId, newName });
                                             }
                                             setEditingBedId(null);
                                             setEditingBedName('');
                                         }}
-                                        onUpdateBedStatus={onUpdateBedStatus}
+                                        onUpdateBedStatus={(bedId, status) => handleManagementAction('update-bed-status', { hallId, bedId, status })}
                                         onDeleteBed={(e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
-                                            onDeleteBed(hall.id, bed.id);
+                                            handleManagementAction('delete-bed', { hallId, bedId: bed.id });
                                         }}
                                     />
                                 ))}
                                 <Button variant="outline" className="w-full h-full min-h-[120px] bg-background" onClick={(e) => {
                                     e.preventDefault();
-                                    onAddBed(hall.id);
+                                    handleManagementAction('add-bed', { hallId });
                                     }}>
                                     <Plus className="mr-2 h-4 w-4"/> Add Bed
                                 </Button>
@@ -240,7 +281,7 @@ const ManagementContent = memo(({
             ))}
             
             <TabsContent value="reorder" className="mt-0">
-                <ReorderHallsTab halls={icu.halls || []} onReorder={onReorderHalls} />
+                <ReorderHallsTab halls={icu.halls || []} onReorder={(hallIds) => handleManagementAction('reorder-halls', { hallIds })} />
             </TabsContent>
 
             <TabsContent value="settings" className="mt-0">
@@ -249,7 +290,7 @@ const ManagementContent = memo(({
                         <CardTitle>System Settings</CardTitle>
                     </CardHeader>
                      <CardContent>
-                         <form ref={formRef} onSubmit={(e) => { e.preventDefault(); onSettingsUpdate(new FormData(e.currentTarget)); }} className="space-y-4">
+                         <form ref={formRef} onSubmit={(e) => { e.preventDefault(); onDataChanged(); handleSettingsUpdate(new FormData(e.currentTarget)); }} className="space-y-4">
                             <input type="hidden" name="id" value={icu.id} />
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
                                 <div className="space-y-2">
@@ -274,7 +315,7 @@ const ManagementContent = memo(({
                                             onCheckedChange={(checked) => {
                                                 const formData = new FormData(formRef.current || undefined);
                                                 formData.set('units', checked ? 'µmol/L' : 'mg/dL');
-                                                onSettingsUpdate(formData);
+                                                handleSettingsUpdate(formData);
                                             }}
                                         />
                                         <span>µmol/L</span>
@@ -296,63 +337,77 @@ ManagementContent.displayName = 'ManagementContent';
 
 
 export function HallsBedsManagementDialog({
-    icu,
-    activeTab,
-    setActiveTab,
+    icuId,
     open,
     onOpenChange,
-    onAddHall,
-    onRenameHall,
-    onDischargeAll,
-    onDeleteHall,
-    onAddBed,
-    onRenameBed,
-    onUpdateBedStatus,
-    onDeleteBed,
-    onSettingsUpdate,
-    onReorderHalls
+    onDataChanged
 }: {
-    icu: ICU | null,
-    activeTab: string,
-    setActiveTab: (tab: string) => void,
+    icuId: string | null,
     open: boolean,
     onOpenChange: (open: boolean) => void,
-    onAddHall: (name: string) => Promise<any>,
-    onRenameHall: (hallId: string, newName: string) => Promise<any>,
-    onDischargeAll: (hallId: string) => void,
-    onDeleteHall: (hallId: string) => void,
-    onAddBed: (hallId: string) => void,
-    onRenameBed: (hallId: string, bedId: string, newName: string) => Promise<any>,
-    onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
-    onDeleteBed: (hallId: string, bedId: string) => void,
-    onSettingsUpdate: (formData: FormData) => Promise<void>,
-    onReorderHalls: (hallIds: string[]) => Promise<any>,
+    onDataChanged: () => void,
 }) {
+  const [icu, setIcu] = useState<ICU | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  const fetchICUData = useCallback(async () => {
+    if (!icuId) return;
+    setLoading(true);
+    try {
+        const { icu: fetchedIcu, error } = await getICUById(icuId);
+        if (error) {
+            toast({ title: 'Error', description: error, variant: 'destructive' });
+        } else if (fetchedIcu) {
+            setIcu(fetchedIcu);
+        }
+    } catch (e) {
+        console.error("Failed to fetch ICU data for dialog", e);
+        toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
+    } finally {
+        setLoading(false);
+    }
+  }, [icuId, toast]);
+
+  useEffect(() => {
+    if (open) {
+        fetchICUData();
+    } else {
+        // Reset state when closing
+        setIcu(null);
+        setLoading(true);
+    }
+  }, [open, fetchICUData]);
+
+  const handleDataChanged = (newIcuState?: ICU) => {
+      onDataChanged(); // Notify parent to refetch its own data
+      if (newIcuState) {
+          setIcu(newIcuState); // Use the more recent state if available
+      } else {
+          fetchICUData(); // Otherwise, refetch data for the dialog
+      }
+  };
+
+
   return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-4xl w-full max-h-[90vh] flex flex-col">
             <DialogHeader>
-                <DialogTitle>Manage Halls &amp; Beds for {icu?.name}</DialogTitle>
+                <DialogTitle>Manage Halls &amp; Beds for {icu?.name || 'ICU'}</DialogTitle>
             </DialogHeader>
             <div className="flex-grow overflow-auto pr-6 -mr-6">
-              {icu ? (
+              {loading ? (
+                <div className="space-y-4">
+                    <Skeleton className="h-10 w-1/2" />
+                    <Skeleton className="h-64 w-full" />
+                </div>
+              ) : icu ? (
                 <ManagementContent
                   icu={icu}
-                  onAddHall={onAddHall}
-                  onRenameHall={onRenameHall}
-                  onDischargeAll={onDischargeAll}
-                  onDeleteHall={onDeleteHall}
-                  onAddBed={onAddBed}
-                  onRenameBed={onRenameBed}
-                  onUpdateBedStatus={onUpdateBedStatus}
-                  onDeleteBed={onDeleteBed}
-                  onSettingsUpdate={onSettingsUpdate}
-                  onReorderHalls={onReorderHalls}
-                  activeTab={activeTab}
-                  setActiveTab={setActiveTab}
+                  onDataChanged={handleDataChanged}
                 />
               ) : (
-                <div className="flex justify-center items-center h-full"><p>Loading...</p></div>
+                <div className="flex justify-center items-center h-full"><p>Could not load ICU data.</p></div>
               )}
             </div>
             <DialogFooter className="mt-auto pt-4 border-t">
@@ -494,7 +549,7 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
     editingBedName: string,
     setEditingBedName: (name: string) => void,
     onRenameBed: (bedId: string, newName: string) => Promise<any>,
-    onUpdateBedStatus: (hallId: string, bedId: string, status: Bed['status']) => void,
+    onUpdateBedStatus: (bedId: string, status: Bed['status']) => void,
     onDeleteBed: (event: React.MouseEvent) => void
 }) => {
     const handleSaveRename = (e: React.FormEvent<HTMLFormElement>) => {
@@ -552,7 +607,7 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
                 <Label htmlFor={`status-${bed.id}`} className="text-xs">Status</Label>
                 <Select
                 value={bed.status || 'None'}
-                onValueChange={(value) => onUpdateBedStatus(hallId, bed.id, value === 'None' ? null : value as Bed['status'])}
+                onValueChange={(value) => onUpdateBedStatus(bed.id, value === 'None' ? null : value as Bed['status'])}
                 >
                     <SelectTrigger id={`status-${bed.id}`} className="h-8">
                         <SelectValue placeholder="Select status" />

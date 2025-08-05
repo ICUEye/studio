@@ -245,14 +245,13 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  const [hallFilter, setHallFilter] = useState<string[]>(() => initialIcu.halls?.map(h => h.id) || []);
-  const [managementActiveTab, setManagementActiveTab] = useState('');
-
+  const [hallFilter, setHallFilter] = useState<string[]>([]);
+  
   const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
   const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
 
   const hallOptions = useMemo(() => icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [], [icu?.halls]);
-
+  
   const fetchICU = useCallback(async () => {
     if (!initialIcu.id) return;
     setLoading(true);
@@ -262,12 +261,11 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
             toast({ title: 'Error', description: error, variant: 'destructive' });
         } else if (fetchedIcu) {
             setIcu(fetchedIcu);
-
-            // Preserve filter selection
+            // Intelligently update hall filter
             setHallFilter(prevFilter => {
                 const currentHallIds = new Set(fetchedIcu.halls?.map(h => h.id) || []);
                 const newFilter = prevFilter.filter(id => currentHallIds.has(id));
-                // If all were deselected because they were deleted, select all new ones.
+                // If all previously selected halls were deleted, or it's the first load, select all.
                 if (newFilter.length === 0 && fetchedIcu.halls && fetchedIcu.halls.length > 0) {
                     return fetchedIcu.halls.map(h => h.id);
                 }
@@ -282,24 +280,12 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     }
   }, [initialIcu.id, toast]);
 
+  // Initial fetch and setup
   useEffect(() => {
     setIcu(initialIcu);
     setHallFilter(initialIcu.halls?.map(h => h.id) || []);
   }, [initialIcu]);
-
-  const handleOpenManagement = useCallback(() => {
-      const currentHalls = icu?.halls || [];
-      if (currentHalls.length > 0) {
-          const tabExists = currentHalls.some(h => h.id === managementActiveTab);
-          if (!tabExists) {
-              setManagementActiveTab(currentHalls[0].id);
-          }
-      } else {
-          setManagementActiveTab('settings');
-      }
-      setIsManagementOpen(true);
-  }, [icu?.halls, managementActiveTab]);
-
+  
   useEffect(() => {
     try {
       const savedSofa = localStorage.getItem('sofaState');
@@ -347,11 +333,10 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     if (!icu) return;
     
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
-    if (result.success && result.icu) {
-        setIcu(result.icu); // Update state from server response
+    if (result.success) {
+       fetchICU();
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      fetchICU(); // Refetch on error to ensure consistency
     }
   }, [icu, fetchICU, toast]);
 
@@ -372,59 +357,6 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
         setHallFilter(newSelectedHalls);
     }
   };
-
-  const handleManagementAction = useCallback(async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
-    if (!icu) return { success: false, error: 'ICU not found.'};
-
-    const result = await manageHallsAndBeds(icu.id, action, payload);
-    
-    if (result.success) {
-      if (result.icu) {
-          setIcu(result.icu);
-          if (action === 'add-hall') {
-            const newHall = result.icu.halls[result.icu.halls.length - 1];
-            if (newHall) setManagementActiveTab(newHall.id);
-          } else {
-              setHallFilter(prevFilter => {
-                const currentHallIds = new Set(result.icu.halls.map(h => h.id));
-                return prevFilter.filter(id => currentHallIds.has(id));
-              });
-          }
-      } else {
-          await fetchICU();
-      }
-      toast({ title: 'Success', description: 'Action completed successfully.' });
-    } else {
-      toast({ title: 'Error', description: result.error, variant: 'destructive' });
-      await fetchICU();
-    }
-    return result;
-  }, [icu, fetchICU, toast]);
-  
-  const handleSettingsUpdate = useCallback(async (formData: FormData) => {
-    const result = await updateICU(formData);
-    if (result.success) {
-        toast({ title: "Success", description: "Settings updated successfully." });
-        await fetchICU();
-    } else {
-        toast({ title: "Error", description: result.error, variant: "destructive" });
-    }
-  }, [fetchICU, toast]);
-
-  const handleDeleteHall = useCallback((hallId: string) => {
-    if (managementActiveTab === hallId) {
-        const currentHalls = icu?.halls || [];
-        const currentIndex = currentHalls.findIndex(h => h.id === hallId);
-        if (currentHalls.length > 1) {
-            const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
-            const newHallToSelect = currentHalls[newIndex].id === hallId ? currentHalls[newIndex + 1] : currentHalls[newIndex];
-            setManagementActiveTab(newHallToSelect.id);
-        } else {
-            setManagementActiveTab('settings');
-        }
-    }
-    return handleManagementAction('delete-hall', { hallId });
-  }, [icu?.halls, managementActiveTab, handleManagementAction]);
   
   const renderHeaderFilters = () => {
     if (!icu) return null;
@@ -486,7 +418,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     );
 };
   
-  if (loading && !icu) { // Show full page skeleton only on initial load
+  if (loading && !icu.id) { // Show full page skeleton only on initial load
       return (
         <div className="flex flex-col h-full">
             <Header icuName={initialIcu.name}>
@@ -510,7 +442,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
       )
   }
   
-  if (!icu) return <div>ICU data not found.</div>; // Or a more graceful error component
+  if (!icu.id) return <div>ICU data not found.</div>;
 
   const filteredHalls = icu.halls?.filter(hall => hallFilter.includes(hall.id)) || [];
 
@@ -647,7 +579,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
        <div className="h-8 w-8">
           <HelpDialog />
        </div>
-       {accessLevel === 'edit' && <SupervisorAuthDialog icuId={icu.id} onAuthenticated={handleOpenManagement} /> }
+       {accessLevel === 'edit' && <SupervisorAuthDialog icuId={icu.id} onAuthenticated={() => setIsManagementOpen(true)} /> }
       <TooltipProvider>
           <Tooltip>
               <TooltipTrigger asChild>
@@ -1012,24 +944,12 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
         )}
          {isManagementOpen && (
              <HallsBedsManagementDialog
-                icu={icu}
-                activeTab={managementActiveTab}
-                setActiveTab={setManagementActiveTab}
+                icuId={icu.id}
                 open={isManagementOpen}
                 onOpenChange={setIsManagementOpen}
-                onAddHall={(name) => handleManagementAction('add-hall', { name })}
-                onRenameHall={(hallId, newName) => handleManagementAction('rename-hall', { hallId, newName })}
-                onDischargeAll={(hallId) => handleManagementAction('discharge-all-beds-in-hall', { hallId })}
-                onDeleteHall={handleDeleteHall}
-                onAddBed={(hallId) => handleManagementAction('add-bed', { hallId })}
-                onRenameBed={(hallId, bedId, newName) => handleManagementAction('rename-bed', { hallId, bedId, newName })}
-                onUpdateBedStatus={(hallId, bedId, status) => handleManagementAction('update-bed-status', { hallId, bedId, status })}
-                onDeleteBed={(hallId, bedId) => handleManagementAction('delete-bed', { hallId, bedId })}
-                onSettingsUpdate={handleSettingsUpdate}
-                onReorderHalls={(hallIds) => handleManagementAction('reorder-halls', { hallIds })}
+                onDataChanged={fetchICU}
             />
          )}
     </div>
   );
 }
-
