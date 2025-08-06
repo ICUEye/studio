@@ -2,8 +2,6 @@
 {
   "name": "icu-eye-app",
   "version": "0.1.0",
-  "main": "index.js",
-  "module": "index.js",
   "type": "module",
   "scripts": {
     "dev": "next dev",
