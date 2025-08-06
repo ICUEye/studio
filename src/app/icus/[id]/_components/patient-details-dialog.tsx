@@ -22,8 +22,6 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useState, useEffect } from 'react';
-import { useToast } from '@/hooks/use-toast';
-import { updatePatientDetails, dischargePatient, admitPatient } from '@/lib/actions';
 
 const oxygenationOptions = [
     { label: 'Room Air', value: 'Room Air' },
@@ -78,25 +76,27 @@ export function PatientDetailsDialog({
   bed,
   open,
   onOpenChange,
+  onPatientSubmit,
+  onPatientDischarge,
   onPatientUpdate,
   accessLevel,
   onOpenCalculator,
   onOpenHistory,
   onOpenLabs,
-  initialPatient
 }: {
   icu: ICU;
   bed: Bed;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onPatientUpdate: (refetch?: boolean, selectBedId?: string) => void;
+  onPatientSubmit: (patient: Patient) => void;
+  onPatientDischarge: (patientId: string) => void;
+  onPatientUpdate: (patient: Patient) => void;
   accessLevel: 'view' | 'edit';
   onOpenCalculator: (calculatorType: 'sofa' | 'apache', patient: Patient) => void;
   onOpenHistory: (patient: Patient) => void;
   onOpenLabs: (patient: Patient) => void;
-  initialPatient: Patient | null;
 }) {
-  const [patient, setPatient] = useState<Patient>(getInitialPatientState(initialPatient));
+  const [patient, setPatient] = useState<Patient>(getInitialPatientState(bed.patient));
   const isNewPatient = !bed.patient?.id;
 
   const [isEditing, setIsEditing] = useState(isNewPatient || false);
@@ -105,94 +105,22 @@ export function PatientDetailsDialog({
   
   useEffect(() => {
     if(open) {
-        const initialState = getInitialPatientState(initialPatient);
+        const initialState = getInitialPatientState(bed.patient);
         setPatient(initialState);
-        setIsEditing(accessLevel === 'edit' ? (isNewPatient || false) : false);
+        setIsEditing(accessLevel === 'edit' ? isNewPatient : false);
     }
-  }, [initialPatient, isNewPatient, open, accessLevel]);
+  }, [bed.patient, isNewPatient, open, accessLevel]);
 
+  useEffect(() => {
+    onPatientUpdate(patient);
+  }, [patient, onPatientUpdate]);
 
   const admissionDate = patient?.admissionDate ? new Date(patient.admissionDate) : new Date();
-  
-  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isEditing) return;
-
-    if (!patient.name || !patient.id || !admissionDate || !patient.diagnosis || !patient.age || !patient.gender || !patient.icuFellow) {
-        toast({
-            title: "Error",
-            description: "Patient Name, ID, Admission Date, Diagnosis, Age, Gender, and ICU Fellow are required.",
-            variant: "destructive",
-        });
-        return;
-    }
-
-    const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
-    if (isVentilatorSelected && !patient.intubationDate) {
-        toast({
-            title: "Error",
-            description: "Intubation Date is required when Ventilator is selected.",
-            variant: "destructive",
-        });
-        return;
-    }
-
-    if (!/^\d{10}$/.test(patient.id)) {
-        toast({
-            title: "Error",
-            description: "Patient ID must be exactly 10 digits.",
-            variant: "destructive",
-        });
-        return;
-    }
-
-    const sofaScore = patient.sofaScore === '' || patient.sofaScore === null || patient.sofaScore === undefined ? 0 : Number(patient.sofaScore);
-    if (sofaScore < 0 || sofaScore > 24) {
-        toast({
-            title: "Error",
-            description: "SOFA score must be between 0 and 24.",
-            variant: "destructive",
-        });
-        return;
-    }
-
-    const apacheScore = patient.apacheScore === '' || patient.apacheScore === null || patient.apacheScore === undefined ? 0 : Number(patient.apacheScore);
-    if (apacheScore < 0 || apacheScore > 71) {
-        toast({
-            title: "Error",
-            description: "APACHE II score must be between 0 and 71.",
-            variant: "destructive",
-        });
-        return;
-    }
-
-    const patientDataToSave: Patient = {
-      ...patient,
-      admissionDate: admissionDate?.toISOString(),
-      intubationDate: isVentilatorSelected ? patient.intubationDate : undefined,
-      sofaScore: sofaScore,
-      apacheScore: apacheScore,
-      oxygenationType: (oxygenationTypeValue.length === 0) ? ['Room Air'] : oxygenationTypeValue,
-    };
-
-    const result = isNewPatient 
-        ? await admitPatient(icu.id, bed.id, patientDataToSave)
-        : await updatePatientDetails(patientDataToSave);
-
-
-    if (result.error) {
-        toast({
-            title: "Error",
-            description: result.error,
-            variant: "destructive",
-        });
-    }
-
-    if (result.success) {
-        onPatientUpdate(true, bed.id);
-    }
+    onPatientSubmit(patient);
   };
 
   const handleChange = (field: keyof Patient, value: any) => {
@@ -237,19 +165,6 @@ export function PatientDetailsDialog({
             oxygenationType: newValues,
         } : null!);
     };
-
-  const handleDischarge = async () => {
-    const result = await dischargePatient(icu.id, bed.id);
-    if (result.success) {
-        onPatientUpdate(true);
-    } else {
-        toast({
-            title: 'Error',
-            description: result.error,
-            variant: 'destructive',
-        });
-    }
-  };
 
   const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
   const isVentilatorSelected = oxygenationTypeValue.includes('Ventilator');
@@ -297,24 +212,10 @@ export function PatientDetailsDialog({
                                 disabled={!isEditing || !isNewPatient}
                             />
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="gender">Gender</Label>
-                            <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required disabled={!isEditing}>
-                                <SelectTrigger id="gender">
-                                    <SelectValue placeholder="Select" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Male">Male</SelectItem>
-                                    <SelectItem value="Female">Female</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-2">
+                         <div className="space-y-2">
                             <Label htmlFor="age">Age</Label>
                             <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required disabled={!isEditing} />
                         </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                         <div className="space-y-2">
                             <Label htmlFor="admission-date">Admission Date</Label>
                             <Popover open={isAdmissionDateOpen} onOpenChange={setIsAdmissionDateOpen}>
@@ -336,161 +237,185 @@ export function PatientDetailsDialog({
                                 </PopoverContent>
                             </Popover>
                         </div>
+                    </div>
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                         <div className="space-y-2">
-                            <Label htmlFor="sofa-score">SOFA Score</Label>
-                            <div className="flex items-center gap-2">
-                                <Input id="sofa-score" type="number" value={patient.sofaScore ?? ''} onChange={(e) => handleChange('sofaScore', e.target.value)} disabled={!isEditing}/>
-                                <Button type="button" variant="outline" size="icon" onClick={() => onOpenCalculator('sofa', patient)} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
+                            <Label htmlFor="icu-fellow">ICU Fellow</Label>
+                             <div className="relative w-full">
+                                <Input 
+                                    id="icu-fellow" 
+                                    value={patient.icuFellow || ''} 
+                                    onChange={(e) => handleChange('icuFellow', e.target.value)} 
+                                    required 
+                                    className="pl-9"
+                                    disabled={!isEditing}
+                                />
+                                <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+                                    Dr.
+                                </span>
                             </div>
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="apache-score">APACHE II Score</Label>
-                            <div className="flex items-center gap-2">
-                                <Input id="apache-score" type="number" value={patient.apacheScore ?? ''} onChange={(e) => handleChange('apacheScore', e.target.value)} disabled={!isEditing}/>
-                                <Button type="button" variant="outline" size="icon" onClick={() => onOpenCalculator('apache', patient)} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex flex-col md:flex-row gap-4">
-                        <div className="space-y-2 flex-1">
-                            <Label htmlFor="vasopressors">Vasopressors</Label>
-                            <Input id="vasopressors" value={patient.vasopressors || ''} onChange={(e) => handleChange('vasopressors', e.target.value)} disabled={!isEditing}/>
-                        </div>
-                        <div className="space-y-2 flex-1">
-                            <Label htmlFor="feeding">Feeding</Label>
-                            <Input id="feeding" value={patient.feeding || ''} onChange={(e) => handleChange('feeding', e.target.value)} disabled={!isEditing}/>
-                        </div>
-                        <div className="space-y-2 flex-1">
-                            <Label htmlFor="anticoagulant">Anticoagulant</Label>
-                            <Input id="anticoagulant" value={patient.anticoagulant || ''} onChange={(e) => handleChange('anticoagulant', e.target.value)} disabled={!isEditing}/>
-                        </div>
-                    </div>
-                    
-                    <div className="w-full flex flex-col md:flex-row gap-4 lg:col-span-3">
-                        <div className="flex-1 min-w-[200px] space-y-2">
-                            <Label>Oxygenation Type</Label>
-                             <div className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-md border p-4 h-fit">
-                                {oxygenationOptions.map(option => (
-                                    <div key={option.value} className="flex items-center space-x-2">
-                                        <Checkbox
-                                            id={`oxygenation-${option.value}`}
-                                            checked={oxygenationTypeValue.includes(option.value)}
-                                            onCheckedChange={() => handleOxygenationChange(option.value)}
-                                            disabled={!isEditing}
-                                        />
-                                        <Label htmlFor={`oxygenation-${option.value}`} className={cn("font-normal", !isEditing && "text-muted-foreground")}>
-                                            {option.label}
-                                        </Label>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                        <div className="flex-1 min-w-[200px] space-y-2">
-                            {isVentilatorSelected && !isTracheostomySelected && (
-                            <div className="space-y-2">
-                                <Label htmlFor="intubation-date">Intubation Date</Label>
-                                <Popover open={isIntubationDateOpen} onOpenChange={setIsIntubationDateOpen}>
-                                    <PopoverTrigger asChild>
-                                        <Button
-                                        variant={"outline"}
-                                        className={cn(
-                                            "w-full justify-start text-left font-normal",
-                                            !patient.intubationDate && "text-muted-foreground"
-                                        )}
-                                        disabled={!isEditing}
-                                        >
-                                        <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {patient.intubationDate ? format(new Date(patient.intubationDate), "PPP") : <span>Pick a date</span>}
-                                        </Button>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0">
-                                        <Calendar 
-                                            mode="single" 
-                                            selected={patient.intubationDate ? new Date(patient.intubationDate) : undefined} 
-                                            onSelect={(date) => { handleChange('intubationDate', date?.toISOString()); setIsIntubationDateOpen(false); }} 
-                                            initialFocus 
-                                        />
-                                    </PopoverContent>
-                                </Popover>
-                            </div>
-                            )}
-                            <div className="space-y-2 pt-2">
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox id="isolation" checked={patient.isolationRequired} onCheckedChange={(checked) => handleCheckboxChange('isolationRequired', !!checked)} disabled={!isEditing}/>
-                                    <Label htmlFor="isolation" className={cn(!isEditing && "text-muted-foreground")}>Isolation Required</Label>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox id="transfer" checked={patient.canBeTransferred} onCheckedChange={(checked) => handleCheckboxChange('canBeTransferred', !!checked)} disabled={!isEditing}/>
-                                    <Label htmlFor="transfer" className={cn(!isEditing && "text-muted-foreground")}>Can be Transfer</Label>
-                                </div>
-                            </div>
-                             <div className="flex items-center gap-2 pt-2">
-                                <Label htmlFor="icu-fellow" className="whitespace-nowrap">ICU Fellow</Label>
-                                <div className="relative w-full max-w-[200px]">
-                                    <Input 
-                                        id="icu-fellow" 
-                                        value={patient.icuFellow || ''} 
-                                        onChange={(e) => handleChange('icuFellow', e.target.value)} 
-                                        required 
-                                        className="pl-9"
-                                        disabled={!isEditing}
-                                    />
-                                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
-                                        Dr.
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 lg:col-span-3">
-                         <div className="space-y-2">
-                            <Label htmlFor="critical-values">Critical Values</Label>
-                            <Textarea id="critical-values" value={patient.criticalValues || ''} onChange={(e) => handleChange('criticalValues', e.target.value)} className="min-h-[80px]" disabled={!isEditing}/>
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="diagnosis">Diagnosis</Label>
-                            <Textarea id="diagnosis" value={patient.diagnosis || ''} onChange={(e) => handleChange('diagnosis', e.target.value)} className="min-h-[80px]" required disabled={!isEditing}/>
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="plan">Plan</Label>
-                            <Textarea id="plan" value={patient.plan || ''} onChange={(e) => handleChange('plan', e.target.value)} className="min-h-[80px]" disabled={!isEditing}/>
+                            <Textarea id="diagnosis" value={patient.diagnosis || ''} onChange={(e) => handleChange('diagnosis', e.target.value)} className="min-h-[40px]" required disabled={!isEditing}/>
                         </div>
                     </div>
+
+                    {!isNewPatient && (
+                      <>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                             <div className="space-y-2">
+                                <Label htmlFor="gender">Gender</Label>
+                                <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required disabled={!isEditing}>
+                                    <SelectTrigger id="gender">
+                                        <SelectValue placeholder="Select" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="Male">Male</SelectItem>
+                                        <SelectItem value="Female">Female</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="sofa-score">SOFA Score</Label>
+                                <div className="flex items-center gap-2">
+                                    <Input id="sofa-score" type="number" value={patient.sofaScore ?? ''} onChange={(e) => handleChange('sofaScore', e.target.value)} disabled={!isEditing}/>
+                                    <Button type="button" variant="outline" size="icon" onClick={() => onOpenCalculator('sofa', patient)} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="apache-score">APACHE II Score</Label>
+                                <div className="flex items-center gap-2">
+                                    <Input id="apache-score" type="number" value={patient.apacheScore ?? ''} onChange={(e) => handleChange('apacheScore', e.target.value)} disabled={!isEditing}/>
+                                    <Button type="button" variant="outline" size="icon" onClick={() => onOpenCalculator('apache', patient)} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex flex-col md:flex-row gap-4">
+                            <div className="space-y-2 flex-1">
+                                <Label htmlFor="vasopressors">Vasopressors</Label>
+                                <Input id="vasopressors" value={patient.vasopressors || ''} onChange={(e) => handleChange('vasopressors', e.target.value)} disabled={!isEditing}/>
+                            </div>
+                            <div className="space-y-2 flex-1">
+                                <Label htmlFor="feeding">Feeding</Label>
+                                <Input id="feeding" value={patient.feeding || ''} onChange={(e) => handleChange('feeding', e.target.value)} disabled={!isEditing}/>
+                            </div>
+                            <div className="space-y-2 flex-1">
+                                <Label htmlFor="anticoagulant">Anticoagulant</Label>
+                                <Input id="anticoagulant" value={patient.anticoagulant || ''} onChange={(e) => handleChange('anticoagulant', e.target.value)} disabled={!isEditing}/>
+                            </div>
+                        </div>
+                        
+                        <div className="w-full flex flex-col md:flex-row gap-4 lg:col-span-3">
+                            <div className="flex-1 min-w-[200px] space-y-2">
+                                <Label>Oxygenation Type</Label>
+                                <div className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-md border p-4 h-fit">
+                                    {oxygenationOptions.map(option => (
+                                        <div key={option.value} className="flex items-center space-x-2">
+                                            <Checkbox
+                                                id={`oxygenation-${option.value}`}
+                                                checked={oxygenationTypeValue.includes(option.value)}
+                                                onCheckedChange={() => handleOxygenationChange(option.value)}
+                                                disabled={!isEditing}
+                                            />
+                                            <Label htmlFor={`oxygenation-${option.value}`} className={cn("font-normal", !isEditing && "text-muted-foreground")}>
+                                                {option.label}
+                                            </Label>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="flex-1 min-w-[200px] space-y-2">
+                                {isVentilatorSelected && !isTracheostomySelected && (
+                                <div className="space-y-2">
+                                    <Label htmlFor="intubation-date">Intubation Date</Label>
+                                    <Popover open={isIntubationDateOpen} onOpenChange={setIsIntubationDateOpen}>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                            variant={"outline"}
+                                            className={cn(
+                                                "w-full justify-start text-left font-normal",
+                                                !patient.intubationDate && "text-muted-foreground"
+                                            )}
+                                            disabled={!isEditing}
+                                            >
+                                            <CalendarIcon className="mr-2 h-4 w-4" />
+                                            {patient.intubationDate ? format(new Date(patient.intubationDate), "PPP") : <span>Pick a date</span>}
+                                            </Button>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-auto p-0">
+                                            <Calendar 
+                                                mode="single" 
+                                                selected={patient.intubationDate ? new Date(patient.intubationDate) : undefined} 
+                                                onSelect={(date) => { handleChange('intubationDate', date?.toISOString()); setIsIntubationDateOpen(false); }} 
+                                                initialFocus 
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
+                                </div>
+                                )}
+                                <div className="space-y-2 pt-2">
+                                    <div className="flex items-center space-x-2">
+                                        <Checkbox id="isolation" checked={patient.isolationRequired} onCheckedChange={(checked) => handleCheckboxChange('isolationRequired', !!checked)} disabled={!isEditing}/>
+                                        <Label htmlFor="isolation" className={cn(!isEditing && "text-muted-foreground")}>Isolation Required</Label>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <Checkbox id="transfer" checked={patient.canBeTransferred} onCheckedChange={(checked) => handleCheckboxChange('canBeTransferred', !!checked)} disabled={!isEditing}/>
+                                        <Label htmlFor="transfer" className={cn(!isEditing && "text-muted-foreground")}>Can be Transfer</Label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 lg:col-span-3">
+                            <div className="space-y-2">
+                                <Label htmlFor="critical-values">Critical Values</Label>
+                                <Textarea id="critical-values" value={patient.criticalValues || ''} onChange={(e) => handleChange('criticalValues', e.target.value)} className="min-h-[80px]" disabled={!isEditing}/>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="plan">Plan</Label>
+                                <Textarea id="plan" value={patient.plan || ''} onChange={(e) => handleChange('plan', e.target.value)} className="min-h-[80px]" disabled={!isEditing}/>
+                            </div>
+                        </div>
+                      </>
+                    )}
                 </div>
 
                 <DialogFooter className="mt-6 flex-wrap justify-between sm:justify-between gap-y-2">
                     <div className="flex flex-wrap gap-2">
-                        <Button type="button" onClick={() => onOpenHistory(patient)}>
-                            <BookText className="mr-2 h-4 w-4" />
-                            History
-                        </Button>
-                        <Button type="button" onClick={() => onOpenLabs(patient)}>
-                            <FlaskConical className="mr-2 h-4 w-4" />
-                            Labs
-                        </Button>
-                        {!isNewPatient && isEditing && (
-                            <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                    <Button type="button" variant="outline">
-                                        <BedIcon className="mr-2 h-4 w-4" />
-                                        Discharge
-                                    </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        This will discharge the patient from the bed. This action cannot be undone.
-                                    </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction onClick={handleDischarge}>Discharge</AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
-                        )}
+                       {!isNewPatient && (
+                         <>
+                            <Button type="button" onClick={() => onOpenHistory(patient)}>
+                                <BookText className="mr-2 h-4 w-4" />
+                                History
+                            </Button>
+                            <Button type="button" onClick={() => onOpenLabs(patient)}>
+                                <FlaskConical className="mr-2 h-4 w-4" />
+                                Labs
+                            </Button>
+                            {isEditing && (
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button type="button" variant="outline">
+                                            <BedIcon className="mr-2 h-4 w-4" />
+                                            Discharge
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This will discharge the patient from the bed. This action cannot be undone.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => onPatientDischarge(patient.id)}>Discharge</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            )}
+                         </>
+                       )}
                     </div>
                     
                     <div className="flex justify-end flex-wrap gap-2">
@@ -501,7 +426,6 @@ export function PatientDetailsDialog({
                                         onOpenChange(false)
                                     } else {
                                         setIsEditing(false)
-                                        // Reset state to original patient data on cancel
                                         const originalState = getInitialPatientState(bed.patient);
                                         setPatient(originalState);
                                     }

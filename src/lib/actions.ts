@@ -256,11 +256,35 @@ export async function admitPatient(icuId: string, bedId: string, patientData: Pa
     const bed = icu.halls?.flatMap(h => h.beds).find(b => b.id === bedId);
     if (!bed) return { error: 'Bed not found.' };
 
+    if (!patientData.name || !patientData.id || !patientData.admissionDate || !patientData.diagnosis || !patientData.age || !patientData.icuFellow) {
+        return { error: "Patient Name, ID, Admission Date, Diagnosis, Age, and ICU Fellow are required."};
+    }
+     if (!/^\d{10}$/.test(patientData.id)) {
+        return { error: "Patient ID must be exactly 10 digits."};
+    }
+
     if (currentDb.patients.some(p => p.id === patientData.id)) {
         return { error: 'A patient with this ID already exists.' };
     }
     
-    const newPatient: Patient = { ...patientData, lastUpdated: new Date().toISOString() };
+    const newPatient: Patient = { 
+        ...patientData, 
+        lastUpdated: new Date().toISOString(),
+        gender: undefined,
+        criticalValues: '',
+        sofaScore: 0,
+        apacheScore: 0,
+        isolationRequired: false,
+        canBeTransferred: false,
+        vasopressors: '',
+        oxygenationType: ['Room Air'],
+        feeding: '',
+        anticoagulant: '',
+        plan: '',
+        intubationDate: undefined,
+        history: '',
+        labs: {},
+    };
     currentDb.patients.push(newPatient);
 
     bed.patientId = newPatient.id;
