@@ -33,10 +33,9 @@ export function HistoryDialog({ open, onOpenChange, patient, onPatientUpdate, is
     const updatedPatient = { ...patient, history };
     const result = await updatePatientDetails(updatedPatient);
 
-    if (result.success) {
-      onPatientUpdate(patient.id, updatedPatient);
+    if (result.success && result.patient) {
+      onPatientUpdate(patient.id, result.patient);
       setIsEditing(false);
-      onOpenChange(false);
     } else {
       toast({
         title: 'Error',

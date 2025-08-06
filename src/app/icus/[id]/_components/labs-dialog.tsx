@@ -111,7 +111,6 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, units
     if (result.success && result.patient) {
       onPatientUpdate(result.patient.id, result.patient);
       setIsEditing(false);
-      onOpenChange(false);
     } else {
       toast({
         title: 'Error',
