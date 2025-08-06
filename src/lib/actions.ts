@@ -34,25 +34,25 @@ async function writeDb(data: Db): Promise<void> {
  */
 async function initializeDb(): Promise<Db> {
   try {
-    const data = await fs.readFile(dbPath, 'utf-8');
-    db = JSON.parse(data);
+    await fs.unlink(dbPath);
   } catch (error: any) {
-    if (error.code === 'ENOENT') {
-      console.log('db.json not found. Initializing with a default structure.');
-      const initialData: Db = {
-        icus: [],
-        patients: [],
-        adminPassword: await bcrypt.hash('Saja@My#Only1Love', 10), // Default strong admin password
-        nextIcuId: 1,
-        nextHallId: 1,
-        nextBedId: 1,
-      };
-      await writeDb(initialData);
-      db = initialData;
-    } else {
-        throw error;
+    if (error.code !== 'ENOENT') {
+        console.error("Error deleting old db.json:", error);
     }
   }
+  
+  console.log('db.json not found. Initializing with a default structure.');
+  const initialData: Db = {
+    icus: [],
+    patients: [],
+    adminPassword: await bcrypt.hash('Saja@My#Only1Love', 10), // Default strong admin password
+    nextIcuId: 1,
+    nextHallId: 1,
+    nextBedId: 1,
+  };
+  await writeDb(initialData);
+  db = initialData;
+
   return db;
 }
 
@@ -128,6 +128,10 @@ export async function updateAdminPassword(formData: FormData): Promise<ManagePas
     const currentPassword = formData.get('currentPassword') as string;
     const newPassword = formData.get('newPassword') as string;
     
+    if (!currentPassword) {
+        return { error: 'Current password is required.' };
+    }
+
     const { strong, message } = isPasswordStrong(newPassword);
     if (!strong) {
         return { error: message };
