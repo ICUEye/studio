@@ -34,7 +34,7 @@ async function writeDb(data: Db): Promise<void> {
 async function initializeDb(): Promise<Db> {
   try {
     const data = await fs.readFile(dbPath, 'utf-8');
-    return JSON.parse(data);
+    db = JSON.parse(data);
   } catch (error: any) {
     if (error.code === 'ENOENT') {
       console.log('db.json not found. Initializing with a default structure.');
@@ -47,10 +47,12 @@ async function initializeDb(): Promise<Db> {
         nextBedId: 1,
       };
       await writeDb(initialData);
-      return initialData;
+      db = initialData;
+    } else {
+        throw error;
     }
-    throw error;
   }
+  return db;
 }
 
 /**
@@ -59,9 +61,9 @@ async function initializeDb(): Promise<Db> {
  */
 async function getDb(): Promise<Db> {
   if (!db) {
-    db = await initializeDb();
+    await initializeDb();
   }
-  return db;
+  return db!;
 }
 
 
