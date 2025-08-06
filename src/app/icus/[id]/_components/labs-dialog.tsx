@@ -111,6 +111,10 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, units
     if (result.success && result.patient) {
       onPatientUpdate(result.patient.id, result.patient);
       setIsEditing(false);
+      toast({
+          title: 'Success',
+          description: 'Lab results updated.'
+      });
     } else {
       toast({
         title: 'Error',
@@ -257,5 +261,3 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, units
     </Dialog>
   );
 }
-
-    

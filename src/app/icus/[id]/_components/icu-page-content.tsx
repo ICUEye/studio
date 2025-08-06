@@ -24,9 +24,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import Header from '@/components/header';
-import type { SofaState, ApacheState } from '@/lib/state';
-import { initialSofaState, initialApacheState } from '@/lib/state';
-import { ScoreCalculatorDialog } from './score-calculator-dialog';
 import { HistoryDialog } from './history-dialog';
 import { LabsDialog } from './labs-dialog';
 
@@ -301,9 +298,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
   const handleBedExtraStatusChange = useCallback(async (hallId: string, bedId: string, status: Partial<Bed>) => {
     if (!icu) return;
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
-    if (result.success && result.icu) {
-       setIcu(result.icu);
-    } else if (result.success) {
+    if (result.success) {
        fetchICU();
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
@@ -325,12 +320,16 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     }
   };
 
-  const openSubDialog = (view: 'history' | 'labs') => {
-      setDialogState(prev => ({ ...prev, view }));
+  const handleOpenSubDialog = (view: 'history' | 'labs', patient: Patient) => {
+      setDialogState(prev => ({ ...prev, view, patient }));
   }
 
-  const handleReturnToDetails = () => {
-      setDialogState(prev => ({...prev, view: 'patient-details' }));
+  const handleReturnToDetails = (updatedPatient?: Patient) => {
+      setDialogState(prev => ({
+        ...prev, 
+        view: 'patient-details',
+        patient: updatedPatient || prev.patient
+      }));
   }
   
   const renderHeaderFilters = () => {
@@ -910,7 +909,8 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                 }
               }}
                onPatientDischarge={async (patientId) => {
-                 const result = await dischargePatient(icu.id, dialogState.bed!.id);
+                 if (!dialogState.bed) return;
+                 const result = await dischargePatient(icu.id, dialogState.bed.id);
                  if (result.success) {
                     toast({ title: "Success", description: "Patient discharged successfully."});
                     handleCloseDialog();
@@ -920,8 +920,8 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                }}
               accessLevel={accessLevel}
               units={icu.units || 'mg/dL'}
-              onOpenHistory={() => openSubDialog('history')}
-              onOpenLabs={() => openSubDialog('labs')}
+              onOpenHistory={(patient) => handleOpenSubDialog('history', patient)}
+              onOpenLabs={(patient) => handleOpenSubDialog('labs', patient)}
           />
       )}
 
@@ -933,7 +933,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
               }}
               patient={dialogState.patient}
               onPatientUpdate={(patientId, updatedPatient) => {
-                 setDialogState(prev => ({ ...prev, patient: updatedPatient }));
+                 handleReturnToDetails(updatedPatient);
                  fetchICU();
               }}
               isParentEditing={accessLevel === 'edit'}
@@ -948,7 +948,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
               }}
               patient={dialogState.patient}
               onPatientUpdate={(patientId, updatedPatient) => {
-                  setDialogState(prev => ({ ...prev, patient: updatedPatient }));
+                  handleReturnToDetails(updatedPatient);
                   fetchICU();
               }}
               units={icu.units || 'mg/dL'}
@@ -967,4 +967,3 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
-

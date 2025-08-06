@@ -36,6 +36,10 @@ export function HistoryDialog({ open, onOpenChange, patient, onPatientUpdate, is
     if (result.success && result.patient) {
       onPatientUpdate(patient.id, result.patient);
       setIsEditing(false);
+      toast({
+        title: 'Success',
+        description: 'Patient history updated.'
+      });
     } else {
       toast({
         title: 'Error',
@@ -94,5 +98,3 @@ export function HistoryDialog({ open, onOpenChange, patient, onPatientUpdate, is
     </Dialog>
   );
 }
-
-    
