@@ -567,25 +567,26 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                         </CardContent>
                     </Card>
                     <Card className="flex-grow min-w-[140px]">
-                        <CardContent className="p-2 h-full flex items-center">
-                            <div className="grid grid-cols-3 items-center text-xs w-full text-center gap-1 h-full">
-                                <div className="flex flex-col items-center justify-center">
+                        <CardContent className="p-0 h-full flex items-center">
+                            <div className="flex items-stretch text-xs w-full text-center h-full">
+                                <div className="flex flex-col items-center justify-center p-2 flex-1">
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <div className="cursor-default"><BedIcon className="h-4 w-4 text-green-500"/></div>
+                                                <div className="cursor-default"><BedIcon className="h-5 w-5 text-green-500"/></div>
                                             </TooltipTrigger>
                                             <TooltipContent>Empty</TooltipContent>
                                         </Tooltip>
                                     </TooltipProvider>
                                     <span className="font-bold">{emptyBeds}</span>
                                 </div>
-                                <div className="flex flex-col items-center justify-center">
+                                <div className="border-l"></div>
+                                <div className="flex flex-col items-center justify-center p-2 flex-1">
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <div>
-                                                    <Wrench className="h-4 w-4 text-red-500"/>
+                                                    <Wrench className="h-5 w-5 text-red-500"/>
                                                 </div>
                                             </TooltipTrigger>
                                             <TooltipContent>Unavailable</TooltipContent>
@@ -593,12 +594,13 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                     </TooltipProvider>
                                     <span className="font-bold">{unavailableBeds}</span>
                                 </div>
-                                <div className="flex flex-col items-center justify-center">
+                                <div className="border-l"></div>
+                                <div className="flex flex-col items-center justify-center p-2 flex-1">
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                  <div>
-                                                    <Bookmark className="h-4 w-4 text-blue-500"/>
+                                                    <Bookmark className="h-5 w-5 text-blue-500"/>
                                                 </div>
                                             </TooltipTrigger>
                                             <TooltipContent>Booked</TooltipContent>
@@ -609,7 +611,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                             </div>
                         </CardContent>
                     </Card>
-                    <Card className="flex-grow min-w-[140px]">
+                    <Card className="flex-grow">
                         <CardContent className="p-0 flex items-stretch h-full">
                             <div className="grid grid-cols-2 divide-x w-full">
                                 <div className="flex flex-col items-center justify-center p-2 text-center">
@@ -864,7 +866,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
               onOpenChange={(open) => {
                 if (!open) handleCloseDialog()
               }}
-              onPatientSubmit={async (patient) => {
+              onPatientSubmit={useCallback(async (patient: Patient) => {
                 const isNew = !patient.lastUpdated;
                 const result = isNew ? await admitPatient(icu.id, dialogState.bed!.id, patient) : await updatePatientDetails(patient);
                 if(result.error) {
@@ -873,8 +875,8 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                      toast({ title: "Success", description: `Patient ${isNew ? 'admitted' : 'updated'} successfully.` });
                      handleCloseDialog();
                 }
-              }}
-              onPatientDischarge={async (patientId) => {
+              }, [icu.id, dialogState.bed, toast, handleCloseDialog])}
+              onPatientDischarge={useCallback(async (patientId: string) => {
                  const result = await dischargePatient(icu.id, dialogState.bed!.id);
                  if (result.success) {
                     toast({ title: "Success", description: "Patient discharged successfully."});
@@ -882,7 +884,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                  } else {
                     toast({ title: 'Error', description: result.error, variant: 'destructive' });
                  }
-              }}
+              }, [icu.id, dialogState.bed, toast, handleCloseDialog])}
               accessLevel={accessLevel}
               units={icu.units || 'mg/dL'}
           />
