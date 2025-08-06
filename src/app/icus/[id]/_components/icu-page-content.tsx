@@ -314,9 +314,9 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     fetchICU();
   }
 
-  const handlePatientUpdate = (updatedPatient: Patient) => {
+  const handlePatientUpdate = useCallback((updatedPatient: Patient) => {
     setDialogState(prev => ({ ...prev, patient: updatedPatient }));
-  }
+  }, []);
 
   const handleBedExtraStatusChange = useCallback(async (hallId: string, bedId: string, status: Partial<Bed>) => {
     if (!icu) return;
@@ -360,10 +360,11 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
             [scoreType === 'sofa' ? 'sofaScore' : 'apacheScore']: score
         };
 
+        handlePatientUpdate(updatedPatient);
+
         setDialogState(prev => ({
             ...prev,
             view: 'patient-details',
-            patient: updatedPatient
         }));
     };
 
@@ -655,19 +656,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <div
-                                                    className={cn("cursor-default", accessLevel === 'edit' && "cursor-pointer")}
-                                                    onClick={(e) => {
-                                                      if(accessLevel === 'edit') {
-                                                          e.stopPropagation();
-                                                          const bedToUpdate = allBeds.find(b => b.isUnavailable);
-                                                          if(bedToUpdate) {
-                                                              const hall = icu.halls?.find(h => h.beds.some(b => b.id === bedToUpdate.id));
-                                                              if(hall) handleBedExtraStatusChange(hall.id, bedToUpdate.id, { isUnavailable: false });
-                                                          }
-                                                      }
-                                                    }}
-                                                >
+                                                <div>
                                                     <Wrench className="h-4 w-4 text-red-500"/>
                                                 </div>
                                             </TooltipTrigger>
@@ -680,19 +669,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                 <div
-                                                    className={cn("cursor-default", accessLevel === 'edit' && "cursor-pointer")}
-                                                    onClick={(e) => {
-                                                      if(accessLevel === 'edit') {
-                                                          e.stopPropagation();
-                                                          const bedToUpdate = allBeds.find(b => b.isBooked);
-                                                          if(bedToUpdate) {
-                                                              const hall = icu.halls?.find(h => h.beds.some(b => b.id === bedToUpdate.id));
-                                                              if(hall) handleBedExtraStatusChange(hall.id, bedToUpdate.id, { isBooked: false });
-                                                          }
-                                                      }
-                                                  }}
-                                                >
+                                                 <div>
                                                     <Bookmark className="h-4 w-4 text-blue-500"/>
                                                 </div>
                                             </TooltipTrigger>
@@ -884,29 +861,29 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                 ) : (
                                     <div className="flex flex-col items-center justify-center h-full p-2">
                                         {bed.isBooked ? (
-                                            <div
-                                                className={cn("flex flex-col items-center gap-1 text-blue-800", accessLevel === 'edit' && "cursor-pointer")}
-                                                onClick={(e) => {
-                                                    if(accessLevel === 'edit') {
-                                                        e.stopPropagation();
-                                                        handleBedExtraStatusChange(hall.id, bed.id, { isBooked: false });
-                                                    }
-                                                }}
-                                            >
-                                                <Bookmark className="h-6 w-6" />
+                                            <div className="flex flex-col items-center gap-1 text-blue-800">
+                                                <Bookmark
+                                                    className={cn("h-6 w-6", accessLevel === 'edit' && "cursor-pointer")}
+                                                    onClick={(e) => {
+                                                        if(accessLevel === 'edit') {
+                                                            e.stopPropagation();
+                                                            handleBedExtraStatusChange(hall.id, bed.id, { isBooked: false });
+                                                        }
+                                                    }}
+                                                />
                                                 <p className="font-semibold text-xs">Booked</p>
                                             </div>
                                         ) : bed.isUnavailable ? (
-                                            <div
-                                                className={cn("flex flex-col items-center gap-1 text-gray-800", accessLevel === 'edit' && "cursor-pointer")}
-                                                onClick={(e) => {
-                                                    if(accessLevel === 'edit') {
-                                                        e.stopPropagation();
-                                                        handleBedExtraStatusChange(hall.id, bed.id, { isUnavailable: false });
-                                                    }
-                                                }}
-                                            >
-                                                <Wrench className="h-6 w-6" />
+                                            <div className="flex flex-col items-center gap-1 text-gray-800">
+                                                <Wrench
+                                                    className={cn("h-6 w-6", accessLevel === 'edit' && "cursor-pointer")}
+                                                    onClick={(e) => {
+                                                        if(accessLevel === 'edit') {
+                                                            e.stopPropagation();
+                                                            handleBedExtraStatusChange(hall.id, bed.id, { isUnavailable: false });
+                                                        }
+                                                    }}
+                                                />
                                                 <p className="font-semibold text-xs">Unavailable</p>
                                             </div>
                                         ) : (
