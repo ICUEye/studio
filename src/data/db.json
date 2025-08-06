@@ -110,6 +110,16 @@
               "isBooked": false,
               "isUnavailable": false,
               "patientId": "0987654321"
+            },
+            {
+              "id": "b65",
+              "name": "2",
+              "status": null
+            },
+            {
+              "id": "b66",
+              "name": "3",
+              "status": null
             }
           ]
         },
@@ -254,5 +264,5 @@
   "adminPassword": "$2a$10$nEcc4H3yrtSBios5INa//eKU/XzCdS3ncev8XLuCusE.m6EzyfCo6",
   "nextIcuId": 6,
   "nextHallId": 12,
-  "nextBedId": 65
+  "nextBedId": 67
 }

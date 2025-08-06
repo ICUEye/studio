@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Trash2, Edit, Save, X, Bed as BedIcon, GripVertical } from 'lucide-react';
+import { Plus, Trash2, Edit, Save, X, Bed as BedIcon, ArrowUp, ArrowDown } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -23,37 +23,38 @@ import { Skeleton } from '@/components/ui/skeleton';
 const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hallIds: string[]) => Promise<any> }) => {
     const [orderedHalls, setOrderedHalls] = useState(halls);
     const [isSaving, setIsSaving] = useState(false);
-    const dragItem = useRef<number | null>(null);
-    const dragOverItem = useRef<number | null>(null);
-    const originalOrder = useRef<Hall[]>(halls);
+    const [hasChanges, setHasChanges] = useState(false);
+    const { toast } = useToast();
 
     useEffect(() => {
         setOrderedHalls(halls);
-        originalOrder.current = halls;
+        setHasChanges(false);
     }, [halls]);
 
-    const handleDragStart = (index: number) => {
-        dragItem.current = index;
+    const handleMove = (index: number, direction: 'up' | 'down') => {
+        const newOrderedHalls = [...orderedHalls];
+        const targetIndex = direction === 'up' ? index - 1 : index + 1;
+
+        if (targetIndex < 0 || targetIndex >= newOrderedHalls.length) return;
+
+        const [movedItem] = newOrderedHalls.splice(index, 1);
+        newOrderedHalls.splice(targetIndex, 0, movedItem);
+
+        setOrderedHalls(newOrderedHalls);
+        setHasChanges(true);
     };
 
-    const handleDragEnter = (index: number) => {
-        dragOverItem.current = index;
-    };
+    const handleSave = async () => {
+        setIsSaving(true);
+        const hallIds = orderedHalls.map(h => h.id);
+        const result = await onReorder(hallIds);
+        setIsSaving(false);
 
-    const handleDrop = async () => {
-        if (dragItem.current !== null && dragOverItem.current !== null && dragItem.current !== dragOverItem.current) {
-            const newOrderedHalls = [...orderedHalls];
-            const draggedItemContent = newOrderedHalls.splice(dragItem.current, 1)[0];
-            newOrderedHalls.splice(dragOverItem.current, 0, draggedItemContent);
-            
-            setOrderedHalls(newOrderedHalls);
-            setIsSaving(true);
-            const hallIds = newOrderedHalls.map(h => h.id);
-            await onReorder(hallIds);
-            setIsSaving(false);
+        if (result.success) {
+            setHasChanges(false);
+        } else {
+            toast({ title: 'Error', description: "Failed to save the new order. Please try again.", variant: 'destructive' });
         }
-        dragItem.current = null;
-        dragOverItem.current = null;
     };
 
     return (
@@ -62,25 +63,43 @@ const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hall
                 <CardTitle>Reorder Halls</CardTitle>
             </CardHeader>
             <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">Drag and drop the halls to change their display order. Changes are saved automatically.</p>
+                <p className="text-sm text-muted-foreground mb-4">Use the buttons to change the display order of the halls.</p>
                 <div className="space-y-2">
                     {orderedHalls.map((hall, index) => (
                         <div
                             key={hall.id}
-                            draggable
-                            onDragStart={() => handleDragStart(index)}
-                            onDragEnter={() => handleDragEnter(index)}
-                            onDragEnd={handleDrop}
-                            onDragOver={(e) => e.preventDefault()}
-                            className={cn(
-                                "flex items-center p-2 border rounded-md bg-background cursor-grab active:cursor-grabbing transition-opacity",
-                                isSaving && "opacity-50"
-                            )}
+                            className="flex items-center justify-between p-2 border rounded-md bg-background"
                         >
-                            <GripVertical className="h-5 w-5 mr-2 text-muted-foreground" />
-                            <span>{hall.name}</span>
+                            <span className="font-medium">{hall.name}</span>
+                            <div className="flex gap-1">
+                                <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    className="h-8 w-8"
+                                    onClick={() => handleMove(index, 'up')}
+                                    disabled={index === 0 || isSaving}
+                                    aria-label={`Move ${hall.name} up`}
+                                >
+                                    <ArrowUp className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    className="h-8 w-8"
+                                    onClick={() => handleMove(index, 'down')}
+                                    disabled={index === orderedHalls.length - 1 || isSaving}
+                                    aria-label={`Move ${hall.name} down`}
+                                >
+                                    <ArrowDown className="h-4 w-4" />
+                                </Button>
+                            </div>
                         </div>
                     ))}
+                </div>
+                <div className="flex justify-end mt-6">
+                    <Button onClick={handleSave} disabled={!hasChanges || isSaving}>
+                        {isSaving ? 'Saving...' : 'Save Changes'}
+                    </Button>
                 </div>
             </CardContent>
         </Card>
@@ -614,6 +633,8 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
+
+    
 
     
 
