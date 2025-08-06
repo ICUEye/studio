@@ -257,11 +257,13 @@ export function PatientDetailsDialog({
         } : null!);
     };
 
-  const handleScoreCalculated = (scoreType: 'sofa' | 'apache', score: number) => {
-    if (scoreType === 'sofa') {
-        handleChange('sofaScore', score);
-    } else {
-        handleChange('apacheScore', score);
+  const handleScoreCalculated = (scoreType: 'sofa' | 'apache' | null, score?: number) => {
+    if (scoreType && score !== undefined) {
+        if (scoreType === 'sofa') {
+            handleChange('sofaScore', score);
+        } else {
+            handleChange('apacheScore', score);
+        }
     }
     setCalculatorType(null);
   }
@@ -572,11 +574,7 @@ export function PatientDetailsDialog({
                 age={patient.age}
                 gender={patient.gender}
                 open={!!calculatorType}
-                onOpenChange={(open) => {
-                    if (!open) {
-                        setCalculatorType(null);
-                    }
-                }}
+                onClose={() => handleScoreCalculated(null)}
                 onScoreCalculated={handleScoreCalculated}
                 sofaState={sofaState}
                 setSofaState={setSofaState}
@@ -606,7 +604,3 @@ export function PatientDetailsDialog({
     </>
   );
 }
-
-    
-
-    
