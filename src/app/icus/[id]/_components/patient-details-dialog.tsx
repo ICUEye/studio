@@ -572,7 +572,11 @@ export function PatientDetailsDialog({
                 age={patient.age}
                 gender={patient.gender}
                 open={!!calculatorType}
-                onOpenChange={(open) => !open && setCalculatorType(null)}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setCalculatorType(null);
+                    }
+                }}
                 onScoreCalculated={handleScoreCalculated}
                 sofaState={sofaState}
                 setSofaState={setSofaState}
@@ -602,3 +606,5 @@ export function PatientDetailsDialog({
     </>
   );
 }
+
+    

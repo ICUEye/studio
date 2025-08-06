@@ -287,3 +287,5 @@ export function ScoreCalculatorDialog({
     </Dialog>
   );
 }
+
+    
