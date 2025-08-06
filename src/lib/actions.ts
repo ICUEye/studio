@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import type { ICU, ManagePasswordState, Patient, Hall, Bed, SummaryData, Db } from '@/lib/types';
@@ -512,7 +511,7 @@ export async function manageHallsAndBeds(
     
     // We can't return the joined icu object here easily, so we just return success
     // The client will refetch the full data.
-    return { success: true };
+    return { success: true, icu: currentDb.icus[icuIndex] };
 }
 
 
@@ -560,3 +559,5 @@ export async function getSummary(icuId: string): Promise<SummaryData | null> {
     }
     return summary;
 }
+
+    
