@@ -3,7 +3,6 @@
 
 import type { ICU, ManagePasswordState, Patient, Hall, Bed, SummaryData, Db } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
-import { initialDbData } from '@/data/db';
 import fs from 'fs/promises';
 import path from 'path';
 import bcrypt from 'bcryptjs';
@@ -29,19 +28,15 @@ async function initializeDb(): Promise<Db> {
     return JSON.parse(data);
   } catch (error: any) {
     if (error.code === 'ENOENT') {
-      console.log('db.json not found. Initializing from initialDbData.ts');
-      const initialData: Db = JSON.parse(JSON.stringify(initialDbData));
-
-      // Hash all passwords
-      if(initialData.adminPassword) {
-        initialData.adminPassword = await bcrypt.hash(initialData.adminPassword, 10);
-      }
-      for (const icu of initialData.icus) {
-        if(icu.peekPassword) icu.peekPassword = await bcrypt.hash(icu.peekPassword, 10);
-        if(icu.editPassword) icu.editPassword = await bcrypt.hash(icu.editPassword, 10);
-        if(icu.supervisorPassword) icu.supervisorPassword = await bcrypt.hash(icu.supervisorPassword, 10);
-      }
-      
+      console.log('db.json not found. Initializing with a default structure.');
+      const initialData: Db = {
+        icus: [],
+        patients: [],
+        adminPassword: await bcrypt.hash('admin', 10), // Default admin password
+        nextIcuId: 1,
+        nextHallId: 1,
+        nextBedId: 1,
+      };
       await writeDb(initialData);
       return initialData;
     }
@@ -259,8 +254,8 @@ export async function admitPatient(icuId: string, bedId: string, patientData: Pa
     if (!patientData.name || !patientData.id || !patientData.admissionDate || !patientData.diagnosis || !patientData.age || !patientData.icuFellow) {
         return { error: "Patient Name, ID, Admission Date, Diagnosis, Age, and ICU Fellow are required."};
     }
-     if (!/^\d{10}$/.test(patientData.id)) {
-        return { error: "Patient ID must be exactly 10 digits."};
+     if (!/^\d*$/.test(patientData.id)) {
+        return { error: "Patient ID must contain only digits."};
     }
 
     if (currentDb.patients.some(p => p.id === patientData.id)) {
@@ -270,20 +265,6 @@ export async function admitPatient(icuId: string, bedId: string, patientData: Pa
     const newPatient: Patient = { 
         ...patientData, 
         lastUpdated: new Date().toISOString(),
-        gender: undefined,
-        criticalValues: '',
-        sofaScore: 0,
-        apacheScore: 0,
-        isolationRequired: false,
-        canBeTransferred: false,
-        vasopressors: '',
-        oxygenationType: ['Room Air'],
-        feeding: '',
-        anticoagulant: '',
-        plan: '',
-        intubationDate: undefined,
-        history: '',
-        labs: {},
     };
     currentDb.patients.push(newPatient);
 

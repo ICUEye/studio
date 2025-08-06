@@ -51,6 +51,19 @@ const getInitialPatientState = (patient?: Patient | null): Patient => {
         diagnosis: '',
         icuFellow: '',
         oxygenationType: ['Room Air'],
+        gender: undefined,
+        criticalValues: '',
+        sofaScore: 0,
+        apacheScore: 0,
+        isolationRequired: false,
+        canBeTransferred: false,
+        vasopressors: '',
+        feeding: '',
+        anticoagulant: '',
+        plan: '',
+        intubationDate: undefined,
+        history: '',
+        labs: {},
     };
     return patient ? JSON.parse(JSON.stringify(patient)) : newPatientDefaults;
 };
@@ -218,7 +231,6 @@ export function PatientDetailsDialog({
                                             handleChange('id', value);
                                         }
                                     }}
-                                    maxLength={10}
                                     required
                                 />
                             </div>
