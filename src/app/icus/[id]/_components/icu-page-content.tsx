@@ -633,18 +633,16 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                         </CardContent>
                     </Card>
                     <Card className={cn("flex-grow min-w-[140px]", isolationPatients > isolationBeds && "animate-pulse-red")}>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
-                            <CardTitle className="text-xs font-medium">Isolation</CardTitle>
-                            <Biohazard className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent className="p-2">
-                            <div className="flex justify-between items-center text-xs">
-                                <span className="font-bold">Patients:</span>
-                                <span className="font-bold text-yellow-600">{isolationPatients}</span>
-                            </div>
-                            <div className="flex justify-between items-center text-xs">
-                                <span className="font-bold">Beds:</span>
-                                <span className="font-bold text-yellow-600">{isolationBeds}</span>
+                        <CardContent className="p-0 flex items-stretch h-full">
+                            <div className="grid grid-cols-2 divide-x w-full">
+                                <div className="flex flex-col items-center justify-center p-2 text-center">
+                                    <div className="text-xs font-medium text-foreground">Patients</div>
+                                    <div className="text-base font-bold text-yellow-600">{isolationPatients}</div>
+                                </div>
+                                <div className="flex flex-col items-center justify-center p-2 text-center">
+                                    <div className="text-xs font-medium text-foreground">Beds</div>
+                                    <div className="text-base font-bold text-yellow-600">{isolationBeds}</div>
+                                </div>
                             </div>
                         </CardContent>
                     </Card>
@@ -895,5 +893,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
+
+    
 
     

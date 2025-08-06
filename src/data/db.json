@@ -247,11 +247,11 @@
       "admissionDate": "2025-08-06T10:18:01.597Z",
       "diagnosis": "Sepsis",
       "icuFellow": "Obaidah ",
-      "lastUpdated": "2025-08-06T13:59:35.379Z",
+      "lastUpdated": "2025-08-06T14:35:32.347Z",
       "criticalValues": "",
       "sofaScore": 24,
       "apacheScore": 63,
-      "isolationRequired": false,
+      "isolationRequired": true,
       "canBeTransferred": true,
       "vasopressors": "",
       "oxygenationType": [
