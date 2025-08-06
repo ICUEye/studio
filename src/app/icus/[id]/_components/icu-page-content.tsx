@@ -250,6 +250,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
   const [dialogState, setDialogState] = useState<{
     view: 'patient-details' | 'history' | 'labs' | null;
     bed: Bed | null;
+    hallName?: string;
     patient: Patient | null;
   }>({ view: null, bed: null, patient: null });
 
@@ -286,8 +287,8 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     setHallFilter(initialIcu.halls?.map(h => h.id) || []);
   }, [initialIcu]);
 
-  const handleBedClick = (bed: Bed) => {
-    setDialogState({ view: 'patient-details', bed, patient: bed.patient || null });
+  const handleBedClick = (bed: Bed, hallName: string) => {
+    setDialogState({ view: 'patient-details', bed, hallName, patient: bed.patient || null });
   };
   
   const handleCloseDialog = () => {
@@ -725,7 +726,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                 )}
                                 onClick={() => {
                                   if (isBedClickable) {
-                                    handleBedClick(bed);
+                                    handleBedClick(bed, hall.name);
                                   }
                                 }}
                             >
@@ -890,6 +891,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
       {dialogState.view === 'patient-details' && dialogState.bed && (
           <PatientDetailsDialog
               bed={dialogState.bed}
+              hallName={dialogState.hallName}
               patient={dialogState.patient}
               open={dialogState.view === 'patient-details'}
               onOpenChange={(open) => {
