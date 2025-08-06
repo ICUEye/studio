@@ -257,3 +257,5 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, units
     </Dialog>
   );
 }
+
+    

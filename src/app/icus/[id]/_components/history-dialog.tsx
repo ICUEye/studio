@@ -94,3 +94,5 @@ export function HistoryDialog({ open, onOpenChange, patient, onPatientUpdate, is
     </Dialog>
   );
 }
+
+    

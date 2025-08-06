@@ -15,6 +15,7 @@ interface ScoreCalculatorDialogProps {
   age?: number;
   gender?: 'Male' | 'Female';
   open: boolean;
+  onOpenChange: (open: boolean) => void;
   onScoreCalculated: (scoreType: 'sofa' | 'apache', score: number) => void;
   sofaState: SofaState;
   setSofaState: Dispatch<SetStateAction<SofaState>>;
@@ -39,6 +40,7 @@ export function ScoreCalculatorDialog({
     scoreType, 
     units, 
     open, 
+    onOpenChange,
     onScoreCalculated,
     age,
     gender,
@@ -71,6 +73,11 @@ export function ScoreCalculatorDialog({
   const handleCalculate = () => {
     const score = scoreType === 'sofa' ? calculateSofaScore() : calculateApacheScore();
     onScoreCalculated(scoreType, score);
+    onOpenChange(false);
+  };
+  
+  const handleCancel = () => {
+    onOpenChange(false);
   };
 
   const handleSofaChange = (field: keyof SofaState, value: string) => {
@@ -269,7 +276,7 @@ export function ScoreCalculatorDialog({
   );
   
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) onScoreCalculated(scoreType, scoreType === 'sofa' ? calculateSofaScore() : calculateApacheScore()); }}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md md:max-w-xl">
         <DialogHeader>
           <DialogTitle>{scoreType === 'sofa' ? 'SOFA Score Calculator' : 'APACHE II Score Calculator'}</DialogTitle>
@@ -278,10 +285,12 @@ export function ScoreCalculatorDialog({
             {scoreType === 'sofa' ? renderSofaCalculator() : renderApacheCalculator()}
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onScoreCalculated(scoreType, scoreType === 'sofa' ? calculateSofaScore() : calculateApacheScore())}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={handleCancel}>Cancel</Button>
           <Button type="button" onClick={handleCalculate}>Calculate & Apply</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
+
+    

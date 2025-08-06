@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
 import { HelpDialog } from '@/app/icus/[id]/_components/help-dialog';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -335,11 +335,13 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     setDialogState({ type: null, bed: null, patient: null });
   };
   
-  const handlePatientUpdate = (patientData: Patient) => {
-    setDialogState(prev => ({ ...prev, patient: patientData }));
+  const handlePatientUpdate = useCallback((patientData?: Patient) => {
+    if(patientData) {
+      setDialogState(prev => ({ ...prev, patient: patientData }));
+    }
     fetchICU(dialogState.bed?.id);
     handleCloseAllDialogs();
-  };
+  }, [dialogState.bed?.id, fetchICU]);
 
   const handleBedExtraStatusChange = useCallback(async (hallId: string, bedId: string, status: Partial<Bed>) => {
     if (!icu) return;
@@ -747,7 +749,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                             {hall.beds.map((bed: Bed) => {
                              const criticalValuesArray = bed.patient?.criticalValues?.split(',').map(v => v.trim()).filter(Boolean) || [];
                              const hasMultipleCriticals = criticalValuesArray.length > 1;
-                             const isBedClickable = (!!bed.patient || (accessLevel === 'edit' && !bed.isBooked && !bed.isUnavailable));
+                             const isBedClickable = !!bed.patient || (accessLevel === 'edit' && !bed.isBooked && !bed.isUnavailable);
                             return (
                             <Card 
                                 key={bed.id} 
@@ -755,6 +757,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                     'transition-shadow relative overflow-hidden flex flex-col',
                                     isBedClickable && 'cursor-pointer hover:shadow-lg',
                                     !bed.patient && !bed.isBooked && !bed.isUnavailable && 'bg-muted/50',
+                                    !bed.patient && accessLevel === 'edit' && 'hover:bg-muted/80',
                                     bed.isBooked && 'bg-blue-100',
                                     bed.isUnavailable && 'bg-gray-200 opacity-70',
                                     getCardBackgroundColor(bed.patient)
@@ -960,9 +963,9 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                }}
               onPatientUpdate={handlePatientUpdate}
               accessLevel={accessLevel}
-              onOpenCalculator={(calculatorType, patient) => setDialogState({ type: 'calculator', bed: dialogState.bed, patient, calculatorType })}
-              onOpenHistory={(patient) => setDialogState({ type: 'history', bed: dialogState.bed, patient })}
-              onOpenLabs={(patient) => setDialogState({ type: 'labs', bed: dialogState.bed, patient })}
+              onOpenCalculator={(patient) => setDialogState(prev => ({ ...prev, type: 'calculator', patient }))}
+              onOpenHistory={(patient) => setDialogState(prev => ({ ...prev, type: 'history', patient }))}
+              onOpenLabs={(patient) => setDialogState(prev => ({ ...prev, type: 'labs', patient }))}
           />
       )}
 
@@ -980,7 +983,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
               }}
               onScoreCalculated={(scoreType, score) => {
                   const updatedPatient = { ...dialogState.patient!, [scoreType === 'sofa' ? 'sofaScore' : 'apacheScore']: score };
-                  setDialogState({ type: 'patient', bed: dialogState.bed, patient: updatedPatient });
+                  setDialogState(prev => ({ ...prev, type: 'patient', patient: updatedPatient }));
               }}
               sofaState={sofaState}
               setSofaState={setSofaState}
@@ -994,13 +997,13 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
               open={dialogState.type === 'history'}
               onOpenChange={(open) => {
                 if (!open) {
-                  setDialogState({ type: 'patient', bed: dialogState.bed, patient: dialogState.patient });
+                  setDialogState(prev => ({ ...prev, type: 'patient' }));
                 }
               }}
               patient={dialogState.patient}
               onPatientUpdate={(patientId, updatedPatient) => {
-                fetchICU(dialogState.bed?.id);
-                handleCloseAllDialogs();
+                 setDialogState(prev => ({ ...prev, type: 'patient', patient: updatedPatient }));
+                 fetchICU(dialogState.bed?.id);
               }}
               isParentEditing={accessLevel === 'edit'}
             />
@@ -1011,13 +1014,13 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
               open={dialogState.type === 'labs'}
               onOpenChange={(open) => {
                  if (!open) {
-                  setDialogState({ type: 'patient', bed: dialogState.bed, patient: dialogState.patient });
+                  setDialogState(prev => ({ ...prev, type: 'patient' }));
                 }
               }}
               patient={dialogState.patient}
               onPatientUpdate={(patientId, updatedPatient) => {
+                  setDialogState(prev => ({ ...prev, type: 'patient', patient: updatedPatient }));
                   fetchICU(dialogState.bed?.id);
-                  handleCloseAllDialogs();
               }}
               units={icu.units || 'mg/dL'}
               isParentEditing={accessLevel === 'edit'}
@@ -1035,3 +1038,5 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
+
+    

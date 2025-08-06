@@ -36,70 +36,46 @@ const oxygenationOptions = [
     { label: 'Tracheostomy', value: 'Tracheostomy' },
 ];
 
+const isNewPatient = (patient: Patient | null | undefined): boolean => !patient?.lastUpdated;
+
+
 const getInitialPatientState = (patient?: Patient | null): Patient => {
-    const initialState: Patient = patient ? { ...patient } : {
+    return patient ? { ...patient } : {
         id: '',
         name: '',
         age: 0,
         admissionDate: new Date().toISOString(),
-        gender: undefined,
-        criticalValues: '',
-        sofaScore: 0,
-        apacheScore: 0,
-        isolationRequired: false,
-        canBeTransferred: false,
-        vasopressors: '',
-        oxygenationType: [],
         diagnosis: '',
-        feeding: '',
-        anticoagulant: '',
         icuFellow: '',
-        plan: '',
-        intubationDate: undefined,
-        history: '',
-        labs: {},
+        // All other fields will be undefined for a new patient
     };
-
-    if (!initialState.oxygenationType || !Array.isArray(initialState.oxygenationType)) {
-        initialState.oxygenationType = [];
-    }
-    
-    if (initialState.oxygenationType.length === 0) {
-        initialState.oxygenationType = ['Room Air'];
-    }
-
-    return initialState;
 };
 
 export function PatientDetailsDialog({
-  icu,
   bed,
   open,
   onOpenChange,
   onPatientSubmit,
   onPatientDischarge,
-  onPatientUpdate,
-  accessLevel,
   onOpenCalculator,
   onOpenHistory,
   onOpenLabs,
+  accessLevel,
 }: {
-  icu: ICU;
   bed: Bed;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onPatientSubmit: (patient: Patient) => void;
   onPatientDischarge: (patientId: string) => void;
-  onPatientUpdate: (patient: Patient) => void;
-  accessLevel: 'view' | 'edit';
-  onOpenCalculator: (calculatorType: 'sofa' | 'apache', patient: Patient) => void;
+  onOpenCalculator: (patient: Patient, scoreType: 'sofa' | 'apache') => void;
   onOpenHistory: (patient: Patient) => void;
   onOpenLabs: (patient: Patient) => void;
+  accessLevel: 'view' | 'edit';
 }) {
   const [patient, setPatient] = useState<Patient>(getInitialPatientState(bed.patient));
-  const isNewPatient = !bed.patient?.id;
+  const isNew = isNewPatient(bed.patient);
 
-  const [isEditing, setIsEditing] = useState(isNewPatient || false);
+  const [isEditing, setIsEditing] = useState(isNew || false);
   const [isAdmissionDateOpen, setIsAdmissionDateOpen] = useState(false);
   const [isIntubationDateOpen, setIsIntubationDateOpen] = useState(false);
   
@@ -107,13 +83,9 @@ export function PatientDetailsDialog({
     if(open) {
         const initialState = getInitialPatientState(bed.patient);
         setPatient(initialState);
-        setIsEditing(accessLevel === 'edit' ? isNewPatient : false);
+        setIsEditing(accessLevel === 'edit' ? isNew : false);
     }
-  }, [bed.patient, isNewPatient, open, accessLevel]);
-
-  useEffect(() => {
-    onPatientUpdate(patient);
-  }, [patient, onPatientUpdate]);
+  }, [bed.patient, isNew, open, accessLevel]);
 
   const admissionDate = patient?.admissionDate ? new Date(patient.admissionDate) : new Date();
 
@@ -152,18 +124,18 @@ export function PatientDetailsDialog({
         const justSelectedVentilator = !currentValues.includes('Ventilator') && newValues.includes('Ventilator');
         const justDeselectedVentilator = currentValues.includes('Ventilator') && !newValues.includes('Ventilator');
 
-        if (justSelectedVentilator) {
-             handleChange('intubationDate', undefined);
-        }
-
-        if (justDeselectedVentilator) {
-            handleChange('intubationDate', undefined);
-        }
-
-        setPatient(prev => prev ? {
-            ...prev,
-            oxygenationType: newValues,
-        } : null!);
+        setPatient(prev => {
+            if (!prev) return null!;
+            const updatedPatient = { ...prev, oxygenationType: newValues };
+            if (justSelectedVentilator) {
+                 updatedPatient.intubationDate = undefined;
+            }
+    
+            if (justDeselectedVentilator) {
+                updatedPatient.intubationDate = undefined;
+            }
+            return updatedPatient;
+        });
     };
 
   const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
@@ -178,7 +150,7 @@ export function PatientDetailsDialog({
         <DialogContent 
             className="max-w-3xl max-h-[90vh] overflow-y-auto"
             onPointerDownOutside={(e) => {
-                if (isEditing && !isNewPatient) {
+                if (isEditing && !isNew) {
                     e.preventDefault();
                 }
             }}
@@ -187,7 +159,7 @@ export function PatientDetailsDialog({
             }}
         >
             <DialogHeader>
-            <DialogTitle>{isNewPatient ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
+            <DialogTitle>{isNew ? `Add Patient to Bed ${bed.name}` : `Patient Details - ${bed.name}`}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit}>
                 <div className="space-y-4">
@@ -209,12 +181,12 @@ export function PatientDetailsDialog({
                                 }}
                                 maxLength={10}
                                 required
-                                disabled={!isEditing || !isNewPatient}
+                                disabled={!isEditing || !isNew}
                             />
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="age">Age</Label>
-                            <Input id="age" type="number" value={patient.age} onChange={(e) => handleChange('age', parseInt(e.target.value))} required disabled={!isEditing} />
+                            <Input id="age" type="number" value={patient.age || ''} onChange={(e) => handleChange('age', parseInt(e.target.value) || 0)} required disabled={!isEditing} />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="admission-date">Admission Date</Label>
@@ -261,12 +233,12 @@ export function PatientDetailsDialog({
                         </div>
                     </div>
 
-                    {!isNewPatient && (
+                    {!isNew && (
                       <>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                              <div className="space-y-2">
                                 <Label htmlFor="gender">Gender</Label>
-                                <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required disabled={!isEditing}>
+                                <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} disabled={!isEditing}>
                                     <SelectTrigger id="gender">
                                         <SelectValue placeholder="Select" />
                                     </SelectTrigger>
@@ -280,14 +252,14 @@ export function PatientDetailsDialog({
                                 <Label htmlFor="sofa-score">SOFA Score</Label>
                                 <div className="flex items-center gap-2">
                                     <Input id="sofa-score" type="number" value={patient.sofaScore ?? ''} onChange={(e) => handleChange('sofaScore', e.target.value)} disabled={!isEditing}/>
-                                    <Button type="button" variant="outline" size="icon" onClick={() => onOpenCalculator('sofa', patient)} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
+                                    <Button type="button" variant="outline" size="icon" onClick={() => onOpenCalculator(patient, 'sofa')} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
                                 </div>
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="apache-score">APACHE II Score</Label>
                                 <div className="flex items-center gap-2">
                                     <Input id="apache-score" type="number" value={patient.apacheScore ?? ''} onChange={(e) => handleChange('apacheScore', e.target.value)} disabled={!isEditing}/>
-                                    <Button type="button" variant="outline" size="icon" onClick={() => onOpenCalculator('apache', patient)} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
+                                    <Button type="button" variant="outline" size="icon" onClick={() => onOpenCalculator(patient, 'apache')} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
                                 </div>
                             </div>
                         </div>
@@ -382,7 +354,7 @@ export function PatientDetailsDialog({
 
                 <DialogFooter className="mt-6 flex-wrap justify-between sm:justify-between gap-y-2">
                     <div className="flex flex-wrap gap-2">
-                       {!isNewPatient && (
+                       {!isNew && (
                          <>
                             <Button type="button" onClick={() => onOpenHistory(patient)}>
                                 <BookText className="mr-2 h-4 w-4" />
@@ -422,7 +394,7 @@ export function PatientDetailsDialog({
                         {isEditing ? (
                             <>
                                 <Button type="button" variant="outline" onClick={() => {
-                                    if (isNewPatient) {
+                                    if (isNew) {
                                         onOpenChange(false)
                                     } else {
                                         setIsEditing(false)
