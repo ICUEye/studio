@@ -608,7 +608,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                         <CardContent className="p-0 h-full">
                             <div className="grid grid-cols-2 divide-x h-full">
                                 <div className="flex flex-col items-center justify-center p-2 text-center gap-1">
-                                    <VentilatorIcon className="h-6 w-6 text-primary" />
+                                    <VentilatorIcon className="h-6 w-6 text-purple-500" />
                                     <div className="text-xs font-medium text-foreground">On Ventilator</div>
                                 </div>
                                 <div className="flex flex-col items-center justify-center p-2 text-center">
@@ -884,9 +884,5 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
-
-    
-
-    
 
     
