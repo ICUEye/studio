@@ -28,6 +28,7 @@ import { HistoryDialog } from './history-dialog';
 import { LabsDialog } from './labs-dialog';
 import { ScoreCalculatorDialog } from './score-calculator-dialog';
 import { SofaState, ApacheState, initialSofaState, initialApacheState } from '@/lib/state';
+import { Progress } from '@/components/ui/progress';
 
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
@@ -421,6 +422,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
   const isolationPatients = allBeds.filter(bed => bed.patient?.isolationRequired).length;
   const highSofaScore = allBeds.filter(b => b.patient && Number(b.patient.sofaScore) > 9).length;
   const highApacheScore = allBeds.filter(b => b.patient && Number(b.patient.apacheScore) > 24).length;
+  const occupancyPercentage = totalBeds > 0 ? (occupiedBeds / totalBeds) * 100 : 0;
 
   const searchedAndFilteredHalls = filteredHalls
     .map(hall => {
@@ -557,14 +559,20 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
         <div className="flex-grow p-4 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-1">
                 <div className="flex flex-wrap gap-2">
-                    <Card className="flex-grow min-w-[140px]">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
-                            <CardTitle className="text-xs font-medium">Occupied / Total</CardTitle>
-                            <Users className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent className="flex justify-center items-center p-2">
-                            <div className="text-lg font-bold">{occupiedBeds} / {totalBeds}</div>
+                    <Card className="flex-grow flex flex-col min-w-[150px]">
+                        <CardContent className="p-2 flex-grow">
+                            <div className="grid grid-cols-2 divide-x h-full">
+                                <div className="flex flex-col items-center justify-center p-1 text-center">
+                                    <div className="text-xs text-foreground text-center">Total Beds</div>
+                                    <div className="text-lg font-bold">{totalBeds}</div>
+                                </div>
+                                <div className="flex flex-col items-center justify-center p-1 text-center">
+                                    <div className="text-xs text-foreground text-center">Occupied Beds</div>
+                                    <div className="text-lg font-bold">{occupiedBeds}</div>
+                                </div>
+                            </div>
                         </CardContent>
+                        <Progress value={occupancyPercentage} className="h-2 rounded-t-none" />
                     </Card>
                     <Card className="flex-grow min-w-[140px]">
                         <CardContent className="p-0 h-full flex items-center">
@@ -635,7 +643,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                         </CardContent>
                     </Card>
                     <Card className={cn("flex-grow min-w-[120px]", isolationPatients > isolationBeds && "animate-pulse-red")}>
-                        <CardContent className="p-0 flex items-stretch h-full">
+                         <CardContent className="p-0 flex items-stretch h-full">
                             <div className="grid grid-cols-2 divide-x w-full">
                                 <div className="flex flex-col items-center justify-center p-2 text-center">
                                     <div className="text-xs font-medium text-foreground">
@@ -905,3 +913,4 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     
 
     
+
