@@ -293,10 +293,36 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     setDialogState({ view: 'patient-details', bed, hallName: hall.name });
   };
   
-  const handleCloseDialog = () => {
+  const handleCloseDialog = useCallback(() => {
     setDialogState({ view: null, bed: null });
     fetchICU();
-  }
+  }, [fetchICU]);
+
+  const handlePatientSubmit = useCallback(async (patient: Patient) => {
+      if (!dialogState.bed) return;
+      const isNew = !patient.lastUpdated;
+      const result = isNew 
+          ? await admitPatient(icu.id, dialogState.bed.id, patient) 
+          : await updatePatientDetails(patient);
+
+      if (result.error) {
+          toast({ title: "Error", description: result.error, variant: "destructive" });
+      } else {
+          toast({ title: "Success", description: `Patient ${isNew ? 'admitted' : 'updated'} successfully.` });
+          handleCloseDialog();
+      }
+  }, [icu.id, dialogState.bed, toast, handleCloseDialog]);
+
+  const handlePatientDischarge = useCallback(async (patientId: string) => {
+      if (!dialogState.bed) return;
+      const result = await dischargePatient(icu.id, dialogState.bed.id);
+      if (result.success) {
+          toast({ title: "Success", description: "Patient discharged successfully." });
+          handleCloseDialog();
+      } else {
+          toast({ title: 'Error', description: result.error, variant: 'destructive' });
+      }
+  }, [icu.id, dialogState.bed, toast, handleCloseDialog]);
 
   const handleBedExtraStatusChange = useCallback(async (hallId: string, bedId: string, status: Partial<Bed>) => {
     if (!icu) return;
@@ -564,27 +590,22 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                             <div className="flex items-stretch text-xs w-full text-center h-full">
                                 <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <Users className="h-5 w-5 text-black"/>
-                                    <span className="font-bold">{occupiedBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
                                 <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <BedIcon className="h-5 w-5 text-green-500"/>
-                                    <span className="font-bold">{emptyBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
                                 <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <Wrench className="h-5 w-5 text-red-500"/>
-                                    <span className="font-bold">{unavailableBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
                                 <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <Bookmark className="h-5 w-5 text-blue-500"/>
-                                    <span className="font-bold">{bookedBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
                                 <div className="flex flex-col items-center justify-center p-1 text-center w-14">
                                     <div className="text-xs text-foreground"><div>Total</div><div>Beds</div></div>
-                                    <div className="text-lg font-bold">{totalBeds}</div>
                                 </div>
                             </div>
                         </CardContent>
@@ -849,25 +870,8 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
               onOpenChange={(open) => {
                 if (!open) handleCloseDialog()
               }}
-              onPatientSubmit={useCallback(async (patient: Patient) => {
-                const isNew = !patient.lastUpdated;
-                const result = isNew ? await admitPatient(icu.id, dialogState.bed!.id, patient) : await updatePatientDetails(patient);
-                if(result.error) {
-                    toast({ title: "Error", description: result.error, variant: "destructive"});
-                } else {
-                     toast({ title: "Success", description: `Patient ${isNew ? 'admitted' : 'updated'} successfully.` });
-                     handleCloseDialog();
-                }
-              }, [icu.id, dialogState.bed, toast, handleCloseDialog])}
-              onPatientDischarge={useCallback(async (patientId: string) => {
-                 const result = await dischargePatient(icu.id, dialogState.bed!.id);
-                 if (result.success) {
-                    toast({ title: "Success", description: "Patient discharged successfully."});
-                    handleCloseDialog();
-                 } else {
-                    toast({ title: 'Error', description: result.error, variant: 'destructive' });
-                 }
-              }, [icu.id, dialogState.bed, toast, handleCloseDialog])}
+              onPatientSubmit={handlePatientSubmit}
+              onPatientDischarge={handlePatientDischarge}
               accessLevel={accessLevel}
               units={icu.units || 'mg/dL'}
           />
@@ -884,5 +888,3 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
-
-    
