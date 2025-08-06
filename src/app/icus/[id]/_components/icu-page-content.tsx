@@ -559,31 +559,31 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
         <div className="flex-grow p-4 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-1">
                 <div className="flex flex-wrap gap-2">
-                    <Card className="flex-grow flex flex-col min-w-[300px]">
+                    <Card className="flex-grow flex flex-col">
                         <CardContent className="p-2 flex-grow">
                             <div className="flex items-stretch text-xs w-full text-center h-full">
-                                <div className="flex flex-col items-center justify-center p-2 flex-1">
+                                <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <Users className="h-5 w-5 text-black"/>
                                     <span className="font-bold">{occupiedBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
-                                <div className="flex flex-col items-center justify-center p-2 flex-1">
+                                <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <BedIcon className="h-5 w-5 text-green-500"/>
                                     <span className="font-bold">{emptyBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
-                                <div className="flex flex-col items-center justify-center p-2 flex-1">
+                                <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <Wrench className="h-5 w-5 text-red-500"/>
                                     <span className="font-bold">{unavailableBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
-                                <div className="flex flex-col items-center justify-center p-2 flex-1">
+                                <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <Bookmark className="h-5 w-5 text-blue-500"/>
                                     <span className="font-bold">{bookedBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
-                                <div className="flex flex-col items-center justify-center p-2 flex-1">
-                                    <div className="text-xs text-foreground text-center"><div>Total</div><div>Beds</div></div>
+                                <div className="flex flex-col items-center justify-center p-1 text-center w-14">
+                                    <div className="text-xs text-foreground"><div>Total</div><div>Beds</div></div>
                                     <div className="text-lg font-bold">{totalBeds}</div>
                                 </div>
                             </div>
@@ -604,7 +604,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                             </div>
                         </CardContent>
                     </Card>
-                    <Card className="flex-grow min-w-[140px]">
+                    <Card className="flex-grow">
                         <CardContent className="p-0 h-full">
                             <div className="grid grid-cols-2 divide-x h-full">
                                 <div className="flex flex-col items-center justify-center p-2 text-center gap-1">
@@ -617,7 +617,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                             </div>
                         </CardContent>
                     </Card>
-                    <Card className={cn("flex-grow min-w-[120px]", isolationPatients > isolationBeds && "animate-pulse-red")}>
+                    <Card className={cn("flex-grow", isolationPatients > isolationBeds && "animate-pulse-red")}>
                          <CardContent className="p-0 flex items-stretch h-full">
                             <div className="grid grid-cols-2 divide-x w-full">
                                 <div className="flex flex-col items-center justify-center p-2 text-center">
@@ -884,6 +884,8 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
+
+    
 
     
 
