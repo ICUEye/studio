@@ -24,6 +24,10 @@ import { format } from 'date-fns';
 import { useState, useEffect, useCallback } from 'react';
 import { ScoreCalculatorDialog } from './score-calculator-dialog';
 import { SofaState, ApacheState, initialSofaState, initialApacheState } from '@/lib/state';
+import { HistoryDialog } from './history-dialog';
+import { LabsDialog } from './labs-dialog';
+import { updatePatientDetails } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
 
 const oxygenationOptions = [
     { label: 'Room Air', value: 'Room Air' },
@@ -54,50 +58,63 @@ const getInitialPatientState = (patient?: Patient | null): Patient => {
 export function PatientDetailsDialog({
   bed,
   hallName,
-  patient: initialPatient,
+  initialPatient,
   open,
   onOpenChange,
   onPatientSubmit,
   onPatientDischarge,
-  onOpenHistory,
-  onOpenLabs,
-  onOpenCalculator,
-  onPatientUpdate,
   accessLevel,
   units,
 }: {
   bed: Bed;
   hallName?: string;
-  patient: Patient | null;
+  initialPatient: Patient | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onPatientSubmit: (patient: Patient) => Promise<any>;
   onPatientDischarge: (patientId: string) => Promise<any>;
-  onOpenHistory: (patient: Patient) => void;
-  onOpenLabs: (patient: Patient) => void;
-  onOpenCalculator: (type: 'sofa' | 'apache') => void;
-  onPatientUpdate: (patient: Patient) => void;
   accessLevel: 'view' | 'edit';
   units: 'mg/dL' | 'µmol/L';
 }) {
   const [patient, setPatient] = useState<Patient>(getInitialPatientState(initialPatient));
   const isNew = !initialPatient;
+  const { toast } = useToast();
 
   const [isEditing, setIsEditing] = useState(isNew || false);
   const [isAdmissionDateOpen, setIsAdmissionDateOpen] = useState(false);
   const [isIntubationDateOpen, setIsIntubationDateOpen] = useState(false);
-  
+  const [subDialog, setSubDialog] = useState<'history' | 'labs' | 'sofa' | 'apache' | null>(null);
+
+  // Load saved calculator state from local storage on component mount
+  const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
+  const [apacheState, setApacheState] = useState<ApacheState>(initialApacheState);
+
+  useEffect(() => {
+    try {
+      const savedSofa = localStorage.getItem('sofaState');
+      if (savedSofa) setSofaState(JSON.parse(savedSofa));
+      const savedApache = localStorage.getItem('apacheState');
+      if (savedApache) setApacheState(JSON.parse(savedApache));
+    } catch (error) {
+      console.error("Failed to parse calculator state from localStorage", error);
+    }
+  }, []);
+
+  const onPatientUpdate = useCallback((updatedPatient: Patient) => {
+    setPatient(updatedPatient);
+  }, []);
+
   useEffect(() => {
     setPatient(getInitialPatientState(initialPatient));
     setIsEditing(accessLevel === 'edit' ? isNew : false);
   }, [initialPatient, open, accessLevel, isNew]);
 
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isEditing) return;
     await onPatientSubmit(patient);
-  };
+  }, [isEditing, patient, onPatientSubmit]);
 
   const handleChange = (field: keyof Patient, value: any) => {
     setPatient(prev => ({ ...prev, [field]: value }));
@@ -139,12 +156,31 @@ export function PatientDetailsDialog({
     setPatient(updatedPatient);
   };
 
+  const handleScoreCalculated = (scoreType: 'sofa' | 'apache', score: number) => {
+        handleChange(scoreType === 'sofa' ? 'sofaScore' : 'apacheScore', score);
+        setSubDialog(null);
+  };
+
   const admissionDate = patient?.admissionDate ? new Date(patient.admissionDate) : undefined;
   const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
   const isVentilatorSelected = oxygenationTypeValue.includes('Ventilator');
   const isTracheostomySelected = oxygenationTypeValue.includes('Tracheostomy');
   
+  const handleFinalSave = useCallback(async () => {
+    if (!isEditing) return;
+    const result = await updatePatientDetails(patient);
+    if(result.error) {
+        toast({ title: "Error", description: result.error, variant: "destructive"});
+    } else {
+         toast({ title: "Success", description: `Patient updated successfully.` });
+         onOpenChange(false);
+    }
+  }, [isEditing, patient, onOpenChange, toast]);
+
+  if (!open) return null;
+
   return (
+        <>
         <Dialog open={open} onOpenChange={onOpenChange} >
         <DialogContent 
             className="max-w-4xl max-h-[90vh] overflow-y-auto"
@@ -286,14 +322,14 @@ export function PatientDetailsDialog({
                                 <Label htmlFor="sofa-score">SOFA Score</Label>
                                 <div className="flex items-center gap-2">
                                     <Input id="sofa-score" type="number" value={patient.sofaScore ?? ''} onChange={(e) => handleChange('sofaScore', e.target.value)} disabled={!isEditing}/>
-                                    <Button type="button" variant="outline" size="icon" onClick={() => onOpenCalculator('sofa')} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
+                                    <Button type="button" variant="outline" size="icon" onClick={() => setSubDialog('sofa')} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
                                 </div>
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="apache-score">APACHE II Score</Label>
                                 <div className="flex items-center gap-2">
                                     <Input id="apache-score" type="number" value={patient.apacheScore ?? ''} onChange={(e) => handleChange('apacheScore', e.target.value)} disabled={!isEditing}/>
-                                    <Button type="button" variant="outline" size="icon" onClick={() => onOpenCalculator('apache')} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
+                                    <Button type="button" variant="outline" size="icon" onClick={() => setSubDialog('apache')} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
                                 </div>
                             </div>
                         </div>
@@ -389,11 +425,11 @@ export function PatientDetailsDialog({
                     <div className="flex flex-wrap gap-2">
                        {!isNew && (
                          <>
-                            <Button type="button" onClick={() => onOpenHistory(patient)}>
+                            <Button type="button" onClick={() => setSubDialog('history')}>
                                 <BookText className="mr-2 h-4 w-4" />
                                 History
                             </Button>
-                            <Button type="button" onClick={() => onOpenLabs(patient)}>
+                            <Button type="button" onClick={() => setSubDialog('labs')}>
                                 <FlaskConical className="mr-2 h-4 w-4" />
                                 Labs
                             </Button>
@@ -452,5 +488,41 @@ export function PatientDetailsDialog({
             </form>
         </DialogContent>
         </Dialog>
+        
+        {subDialog === 'history' && (
+            <HistoryDialog
+                open={subDialog === 'history'}
+                onOpenChange={(open) => !open && setSubDialog(null)}
+                patient={patient}
+                onPatientUpdate={onPatientUpdate}
+                isParentEditing={isEditing}
+            />
+        )}
+        {subDialog === 'labs' && (
+            <LabsDialog
+                open={subDialog === 'labs'}
+                onOpenChange={(open) => !open && setSubDialog(null)}
+                patient={patient}
+                onPatientUpdate={onPatientUpdate}
+                units={units}
+                isParentEditing={isEditing}
+            />
+        )}
+        {(subDialog === 'sofa' || subDialog === 'apache') && (
+            <ScoreCalculatorDialog
+                scoreType={subDialog as 'sofa' | 'apache'}
+                units={units}
+                age={patient.age}
+                gender={patient.gender}
+                open={subDialog === 'sofa' || subDialog === 'apache'}
+                onOpenChange={(open) => !open && setSubDialog(null)}
+                onScoreCalculated={handleScoreCalculated}
+                sofaState={sofaState}
+                setSofaState={setSofaState}
+                apacheState={apacheState}
+                setApacheState={setApacheState}
+            />
+        )}
+        </>
   );
 }
