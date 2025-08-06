@@ -120,7 +120,9 @@
             {
               "id": "b64",
               "name": "1",
-              "status": null
+              "status": null,
+              "isBooked": false,
+              "isUnavailable": true
             }
           ]
         }
