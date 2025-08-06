@@ -806,7 +806,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                                                 {bed.status === 'CPR' && <Heart className="h-4 w-4 fill-current" />}
                                                             </div>
                                                         )}
-                                                        <CardTitle className={cn('font-semibold', isMinimized ? 'text-base' : 'text-lg')}>{bed.name || `Bed ${bed.id}`}</CardTitle>
+                                                        <CardTitle className={cn('font-semibold', isMinimized ? 'text-base' : 'text-lg')}>Bed {bed.name || bed.id}</CardTitle>
                                                     </div>
                                                      {bed.patient && (
                                                         <div className="flex items-center gap-1">

@@ -585,7 +585,7 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
                     </form>
                 ) : (
                     <div className="flex items-center gap-1">
-                        <p className="font-semibold text-sm">{bed.name || `Bed ${bed.id}`}</p>
+                        <p className="font-semibold text-sm">Bed {bed.name || bed.id}</p>
                         <Button size="icon" variant="ghost" className="h-8 w-8" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditingBedId(bed.id); setEditingBedName(bed.name || '');}} disabled={isSubmitting}>
                             <Edit className="h-4 w-4" />
                         </Button>
@@ -601,7 +601,7 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
                         <AlertDialogHeader>
                             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                             <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete <strong>{bed.name || `Bed ${bed.id}`}</strong>.
+                                This action cannot be undone. This will permanently delete <strong>Bed {bed.name || bed.id}</strong>.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
