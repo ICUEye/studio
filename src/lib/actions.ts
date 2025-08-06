@@ -7,21 +7,29 @@ import fs from 'fs/promises';
 import path from 'path';
 import bcrypt from 'bcryptjs';
 import { isPasswordStrong } from './utils';
+import os from 'os';
 
 // Path to the JSON file that will act as the database
-const dbPath = path.join(process.cwd(), 'src', 'data', 'db.json');
+// Use the /tmp directory for a writable location in production environments
+const dbPath = path.join(os.tmpdir(), 'db.json');
+
 
 // In-memory database instance (singleton)
 let db: Db | null = null;
 
 async function writeDb(data: Db): Promise<void> {
-  await fs.writeFile(dbPath, JSON.stringify(data, null, 2), 'utf-8');
-  db = data; // Keep the in-memory instance in sync
+  try {
+    await fs.writeFile(dbPath, JSON.stringify(data, null, 2), 'utf-8');
+    db = data; // Keep the in-memory instance in sync
+  } catch (error) {
+    console.error("Failed to write to db.json:", error);
+    // In a real app, you might have more sophisticated error handling or a fallback.
+  }
 }
 
 /**
  * Initializes the database. If db.json exists, it reads from it.
- * If not, it creates it from initialDbData.ts, hashing all passwords.
+ * If not, it creates it.
  */
 async function initializeDb(): Promise<Db> {
   try {
