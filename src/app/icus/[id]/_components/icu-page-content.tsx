@@ -13,7 +13,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { NoAnticoagulantIcon } from '@/app/icus/[id]/_components/shared-icons';
+import { NoAnticoagulantIcon, VentilatorIcon } from '@/app/icus/[id]/_components/shared-icons';
 import { HallsBedsManagementDialog } from '@/app/icus/[id]/_components/halls-beds-management-dialog';
 import { Button } from '@/components/ui/button';
 import { IconMeaningDialog } from '@/app/icus/[id]/_components/icon-meaning-dialog';
@@ -636,7 +636,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                     <Card className="flex-grow min-w-[140px]">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
                             <CardTitle className="text-xs font-medium">On Ventilator</CardTitle>
-                            <AirVent className="h-4 w-4 text-muted-foreground" />
+                            <VentilatorIcon className="h-4 w-4 text-muted-foreground" />
                         </CardHeader>
                         <CardContent className="p-2">
                             <div className="text-lg font-bold text-center">{onVentilator}</div>
