@@ -106,7 +106,7 @@
             {
               "id": "b63",
               "name": "1",
-              "status": null,
+              "status": "Isolation",
               "isBooked": false,
               "isUnavailable": false,
               "patientId": "0987654321"
@@ -114,7 +114,7 @@
             {
               "id": "b65",
               "name": "2",
-              "status": null,
+              "status": "Isolation",
               "isUnavailable": true
             },
             {

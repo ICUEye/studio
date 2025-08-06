@@ -559,75 +559,50 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
         <div className="flex-grow p-4 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-1">
                 <div className="flex flex-wrap gap-2">
-                    <Card className="flex-grow flex flex-col min-w-[140px]">
+                    <Card className="flex-grow flex flex-col min-w-[300px]">
                         <CardContent className="p-2 flex-grow">
-                            <div className="grid grid-cols-2 divide-x h-full">
-                                <div className="flex flex-col items-center justify-center p-1 text-center">
-                                    <div className="text-xs text-foreground text-center"><div>Occupied</div><div>Beds</div></div>
-                                    <div className="text-lg font-bold">{occupiedBeds}</div>
+                            <div className="flex items-stretch text-xs w-full text-center h-full">
+                                <div className="flex flex-col items-center justify-center p-2 flex-1">
+                                    <Users className="h-5 w-5 text-black"/>
+                                    <div className="text-xs text-foreground">Occupied</div>
+                                    <span className="font-bold">{occupiedBeds}</span>
                                 </div>
-                                <div className="flex flex-col items-center justify-center p-1 text-center">
+                                <div className="border-l"></div>
+                                <div className="flex flex-col items-center justify-center p-2 flex-1">
+                                    <BedIcon className="h-5 w-5 text-green-500"/>
+                                    <div className="text-xs text-foreground">Empty</div>
+                                    <span className="font-bold">{emptyBeds}</span>
+                                </div>
+                                <div className="border-l"></div>
+                                <div className="flex flex-col items-center justify-center p-2 flex-1">
+                                    <Wrench className="h-5 w-5 text-red-500"/>
+                                    <div className="text-xs text-foreground">Unavailable</div>
+                                    <span className="font-bold">{unavailableBeds}</span>
+                                </div>
+                                <div className="border-l"></div>
+                                <div className="flex flex-col items-center justify-center p-2 flex-1">
+                                    <Bookmark className="h-5 w-5 text-blue-500"/>
+                                    <div className="text-xs text-foreground">Booked</div>
+                                    <span className="font-bold">{bookedBeds}</span>
+                                </div>
+                                <div className="border-l"></div>
+                                <div className="flex flex-col items-center justify-center p-2 flex-1">
                                     <div className="text-xs text-foreground text-center"><div>Total</div><div>Beds</div></div>
                                     <div className="text-lg font-bold">{totalBeds}</div>
                                 </div>
                             </div>
                         </CardContent>
-                        <Progress value={occupancyPercentage} className="h-2 rounded-t-none" />
-                    </Card>
-                    <Card className="flex-grow min-w-[140px]">
-                        <CardContent className="p-0 h-full flex items-center">
-                            <div className="flex items-stretch text-xs w-full text-center h-full">
-                                <div className="flex flex-col items-center justify-center p-2 flex-1">
-                                    <TooltipProvider>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <div className="cursor-default"><BedIcon className="h-5 w-5 text-green-500"/></div>
-                                            </TooltipTrigger>
-                                            <TooltipContent>Empty</TooltipContent>
-                                        </Tooltip>
-                                    </TooltipProvider>
-                                    <span className="font-bold">{emptyBeds}</span>
-                                </div>
-                                <div className="border-l"></div>
-                                <div className="flex flex-col items-center justify-center p-2 flex-1">
-                                    <TooltipProvider>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <div>
-                                                    <Wrench className="h-5 w-5 text-red-500"/>
-                                                </div>
-                                            </TooltipTrigger>
-                                            <TooltipContent>Unavailable</TooltipContent>
-                                        </Tooltip>
-                                    </TooltipProvider>
-                                    <span className="font-bold">{unavailableBeds}</span>
-                                </div>
-                                <div className="border-l"></div>
-                                <div className="flex flex-col items-center justify-center p-2 flex-1">
-                                    <TooltipProvider>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                 <div>
-                                                    <Bookmark className="h-5 w-5 text-blue-500"/>
-                                                </div>
-                                            </TooltipTrigger>
-                                            <TooltipContent>Booked</TooltipContent>
-                                        </Tooltip>
-                                    </TooltipProvider>
-                                    <span className="font-bold">{bookedBeds}</span>
-                                </div>
-                            </div>
-                        </CardContent>
+                         <Progress value={occupancyPercentage} className="h-2 rounded-t-none" />
                     </Card>
                     <Card className="flex-grow">
                         <CardContent className="p-0 flex items-stretch h-full">
                             <div className="grid grid-cols-2 divide-x w-full">
                                 <div className="flex flex-col items-center justify-center p-2 text-center">
-                                    <div className="text-xs font-medium text-foreground"><div>High</div><div>SOFA</div></div>
+                                    <div className="text-xs font-medium text-black"><div>High</div><div>SOFA</div></div>
                                     <div className="text-base font-bold text-red-600">{highSofaScore}</div>
                                 </div>
                                 <div className="flex flex-col items-center justify-center p-2 text-center">
-                                    <div className="text-xs font-medium text-foreground"><div>High</div><div>APACHE II</div></div>
+                                    <div className="text-xs font-medium text-black"><div>High</div><div>APACHE II</div></div>
                                     <div className="text-base font-bold text-red-600">{highApacheScore}</div>
                                 </div>
                             </div>
@@ -913,11 +888,3 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
-
-    
-
-    
-
-
-
-    
