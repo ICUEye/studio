@@ -610,23 +610,17 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                         </CardContent>
                     </Card>
                     <Card className="flex-grow min-w-[140px]">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1 px-3">
-                            <CardTitle className="text-xs font-medium">High Risk Patients</CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-2 flex items-center justify-center">
-                            <TooltipProvider>
-                                <div className="flex justify-center items-center text-base font-bold text-red-600 gap-x-2">
-                                     <Tooltip>
-                                        <TooltipTrigger asChild><div className='cursor-default'>{highSofaScore}</div></TooltipTrigger>
-                                        <TooltipContent>SOFA &gt; 9</TooltipContent>
-                                    </Tooltip>
-                                    <span>/</span>
-                                     <Tooltip>
-                                        <TooltipTrigger asChild><div className='cursor-default'>{highApacheScore}</div></TooltipTrigger>
-                                        <TooltipContent>APACHE &gt; 24</TooltipContent>
-                                    </Tooltip>
+                        <CardContent className="p-0 flex items-stretch h-full">
+                            <div className="grid grid-cols-2 divide-x w-full">
+                                <div className="flex flex-col items-center justify-center p-2 text-center">
+                                    <div className="text-xs font-medium text-red-600">High SOFA</div>
+                                    <div className="text-base font-bold text-red-600">{highSofaScore}</div>
                                 </div>
-                            </TooltipProvider>
+                                <div className="flex flex-col items-center justify-center p-2 text-center">
+                                    <div className="text-xs font-medium text-red-600">High APACHE II</div>
+                                    <div className="text-base font-bold text-red-600">{highApacheScore}</div>
+                                </div>
+                            </div>
                         </CardContent>
                     </Card>
                     <Card className="flex-grow min-w-[140px]">
@@ -901,3 +895,5 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
+
+    
