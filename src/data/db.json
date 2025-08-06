@@ -121,7 +121,7 @@
               "id": "b64",
               "name": "1",
               "status": null,
-              "isBooked": false,
+              "isBooked": true,
               "isUnavailable": false
             }
           ]

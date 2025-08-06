@@ -381,7 +381,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
           toast({ title: "Success", description: `Patient ${isNew ? 'admitted' : 'updated'} successfully.` });
           handleCloseAllDialogs();
       }
-    }, [icu.id, dialogState.bed, toast]);
+    }, [icu.id, dialogState.bed, toast, handleCloseAllDialogs]);
     
     const handlePatientDischarge = useCallback(async (patientId: string) => {
       if (!dialogState.bed) return;
@@ -392,7 +392,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
       } else {
           toast({ title: 'Error', description: result.error, variant: 'destructive' });
       }
-    }, [icu.id, dialogState.bed, toast]);
+    }, [icu.id, dialogState.bed, toast, handleCloseAllDialogs]);
   
   const renderHeaderFilters = () => {
     if (!icu) return null;
@@ -749,7 +749,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                             {hall.beds.map((bed: Bed) => {
                              const criticalValuesArray = bed.patient?.criticalValues?.split(',').map(v => v.trim()).filter(Boolean) || [];
                              const hasMultipleCriticals = criticalValuesArray.length > 1;
-                             const isBedClickable = bed.patient || (accessLevel === 'edit' && !bed.patientId);
+                             const isBedClickable = bed.patient || (accessLevel === 'edit' && !bed.patientId && !bed.isBooked && !bed.isUnavailable);
                             return (
                             <Card 
                                 key={bed.id} 
@@ -863,7 +863,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                         {bed.isBooked ? (
                                             <div className="flex flex-col items-center gap-1 text-blue-800">
                                                 <Bookmark
-                                                    className={cn("h-6 w-6", accessLevel === 'edit' && "cursor-pointer")}
+                                                    className={cn(accessLevel === 'edit' && "cursor-pointer")}
                                                     onClick={(e) => {
                                                         if(accessLevel === 'edit') {
                                                             e.stopPropagation();
@@ -876,7 +876,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                                         ) : bed.isUnavailable ? (
                                             <div className="flex flex-col items-center gap-1 text-gray-800">
                                                 <Wrench
-                                                    className={cn("h-6 w-6", accessLevel === 'edit' && "cursor-pointer")}
+                                                    className={cn(accessLevel === 'edit' && "cursor-pointer")}
                                                     onClick={(e) => {
                                                         if(accessLevel === 'edit') {
                                                             e.stopPropagation();
@@ -1007,3 +1007,4 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
+
