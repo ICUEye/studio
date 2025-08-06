@@ -104,11 +104,9 @@ const ManagementContent = memo(({
 
     useEffect(() => {
         const hallIds = new Set(icu.halls?.map(h => h.id) || []);
-        const isValid = hallIds.has(activeTab) || activeTab === 'settings' || activeTab === 'reorder';
-        
-        if (!isValid) {
-            const firstHallId = icu.halls?.[0]?.id;
-            setActiveTab(firstHallId || 'settings');
+        if (!hallIds.has(activeTab) && activeTab !== 'settings' && activeTab !== 'reorder') {
+             const firstHallId = icu.halls?.[0]?.id;
+             setActiveTab(firstHallId || 'settings');
         }
     }, [icu.halls, activeTab]);
 
