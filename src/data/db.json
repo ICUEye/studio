@@ -115,13 +115,15 @@
               "id": "b65",
               "name": "2",
               "status": "Isolation",
-              "isUnavailable": true
+              "isUnavailable": false,
+              "isBooked": true
             },
             {
               "id": "b66",
               "name": "3",
               "status": null,
-              "isBooked": true
+              "isBooked": false,
+              "isUnavailable": true
             }
           ]
         },
@@ -247,7 +249,7 @@
       "admissionDate": "2025-08-06T10:18:01.597Z",
       "diagnosis": "Sepsis",
       "icuFellow": "Obaidah ",
-      "lastUpdated": "2025-08-06T14:35:32.347Z",
+      "lastUpdated": "2025-08-06T20:54:54.583Z",
       "criticalValues": "",
       "sofaScore": 24,
       "apacheScore": 63,
@@ -286,6 +288,29 @@
       "plan": "",
       "history": "",
       "labs": {}
+    },
+    {
+      "id": "2345678901",
+      "name": "sdfs",
+      "age": 50,
+      "admissionDate": "2025-08-06T20:55:08.138Z",
+      "diagnosis": "urosepsis",
+      "icuFellow": "obaidah",
+      "oxygenationType": [
+        "Room Air"
+      ],
+      "criticalValues": "",
+      "sofaScore": 0,
+      "apacheScore": 0,
+      "isolationRequired": false,
+      "canBeTransferred": false,
+      "vasopressors": "",
+      "feeding": "",
+      "anticoagulant": "",
+      "plan": "",
+      "history": "",
+      "labs": {},
+      "lastUpdated": "2025-08-06T20:55:20.331Z"
     }
   ],
   "adminPassword": "$2a$10$nEcc4H3yrtSBios5INa//eKU/XzCdS3ncev8XLuCusE.m6EzyfCo6",

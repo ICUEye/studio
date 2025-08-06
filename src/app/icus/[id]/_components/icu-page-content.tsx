@@ -298,7 +298,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     fetchICU();
   }, [fetchICU]);
 
-  const handlePatientSubmit = useCallback(async (patient: Patient) => {
+    const handlePatientSubmit = useCallback(async (patient: Patient) => {
       if (!dialogState.bed) return;
       const isNew = !patient.lastUpdated;
       const result = isNew 
@@ -590,22 +590,27 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                             <div className="flex items-stretch text-xs w-full text-center h-full">
                                 <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <Users className="h-5 w-5 text-black"/>
+                                    <div className="font-bold mt-1">{occupiedBeds}</div>
                                 </div>
                                 <div className="border-l"></div>
                                 <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <BedIcon className="h-5 w-5 text-green-500"/>
+                                    <div className="font-bold mt-1">{emptyBeds}</div>
                                 </div>
                                 <div className="border-l"></div>
                                 <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <Wrench className="h-5 w-5 text-red-500"/>
+                                    <div className="font-bold mt-1">{unavailableBeds}</div>
                                 </div>
                                 <div className="border-l"></div>
                                 <div className="flex flex-col items-center justify-center p-1 w-14">
                                     <Bookmark className="h-5 w-5 text-blue-500"/>
+                                    <div className="font-bold mt-1">{bookedBeds}</div>
                                 </div>
                                 <div className="border-l"></div>
                                 <div className="flex flex-col items-center justify-center p-1 text-center w-14">
                                     <div className="text-xs text-foreground"><div>Total</div><div>Beds</div></div>
+                                    <div className="font-bold mt-1">{totalBeds}</div>
                                 </div>
                             </div>
                         </CardContent>
@@ -888,3 +893,5 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
+
+    
