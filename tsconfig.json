@@ -1,3 +1,4 @@
+
 {
   "compilerOptions": {
     "lib": [
@@ -25,8 +26,7 @@
         "./src/*"
       ]
     },
-    "target": "esnext",
-    "module": "esnext"
+    "target": "esnext"
   },
   "include": [
     "next-env.d.ts",
