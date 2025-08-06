@@ -34,26 +34,29 @@ async function writeDb(data: Db): Promise<void> {
  */
 async function initializeDb(): Promise<Db> {
   try {
-    await fs.unlink(dbPath);
+    const fileContent = await fs.readFile(dbPath, 'utf-8');
+    db = JSON.parse(fileContent);
   } catch (error: any) {
-    if (error.code !== 'ENOENT') {
-        console.error("Error deleting old db.json:", error);
+    if (error.code === 'ENOENT') {
+      // File doesn't exist, so create it with initial data.
+      console.log('db.json not found in /tmp. Initializing with a default structure.');
+      const initialData: Db = {
+        icus: [],
+        patients: [],
+        adminPassword: await bcrypt.hash('Saja@My#Only1Love', 10), // Default strong admin password
+        nextIcuId: 1,
+        nextHallId: 1,
+        nextBedId: 1,
+      };
+      await writeDb(initialData);
+      db = initialData;
+    } else {
+      // Another error occurred (e.g., parsing error, permissions)
+      console.error("Error reading or initializing db.json:", error);
+      throw error; // Rethrow for visibility
     }
   }
-  
-  console.log('db.json not found. Initializing with a default structure.');
-  const initialData: Db = {
-    icus: [],
-    patients: [],
-    adminPassword: await bcrypt.hash('Saja@My#Only1Love', 10), // Default strong admin password
-    nextIcuId: 1,
-    nextHallId: 1,
-    nextBedId: 1,
-  };
-  await writeDb(initialData);
-  db = initialData;
-
-  return db;
+  return db!;
 }
 
 /**
