@@ -564,25 +564,21 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                             <div className="flex items-stretch text-xs w-full text-center h-full">
                                 <div className="flex flex-col items-center justify-center p-2 flex-1">
                                     <Users className="h-5 w-5 text-black"/>
-                                    <div className="text-xs text-foreground">Occupied</div>
                                     <span className="font-bold">{occupiedBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
                                 <div className="flex flex-col items-center justify-center p-2 flex-1">
                                     <BedIcon className="h-5 w-5 text-green-500"/>
-                                    <div className="text-xs text-foreground">Empty</div>
                                     <span className="font-bold">{emptyBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
                                 <div className="flex flex-col items-center justify-center p-2 flex-1">
                                     <Wrench className="h-5 w-5 text-red-500"/>
-                                    <div className="text-xs text-foreground">Unavailable</div>
                                     <span className="font-bold">{unavailableBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
                                 <div className="flex flex-col items-center justify-center p-2 flex-1">
                                     <Bookmark className="h-5 w-5 text-blue-500"/>
-                                    <div className="text-xs text-foreground">Booked</div>
                                     <span className="font-bold">{bookedBeds}</span>
                                 </div>
                                 <div className="border-l"></div>
@@ -888,5 +884,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
+
+    
 
     
