@@ -301,12 +301,12 @@ export function PatientDetailsDialog({
                 if (isEditing && !isNewPatient) {
                     e.preventDefault();
                 }
-                 if(isHistoryDialogOpen || isLabsDialogOpen) {
+                 if(isHistoryDialogOpen || isLabsDialogOpen || !!calculatorType) {
                     e.preventDefault();
                 }
             }}
              onInteractOutside={(e) => {
-                if (isHistoryDialogOpen || isLabsDialogOpen) {
+                if (isHistoryDialogOpen || isLabsDialogOpen || !!calculatorType) {
                     e.preventDefault();
                 }
             }}
