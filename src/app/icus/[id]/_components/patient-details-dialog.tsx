@@ -72,8 +72,8 @@ export function PatientDetailsDialog({
   patient: Patient | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onPatientSubmit: (patient: Patient) => void;
-  onPatientDischarge: (patientId: string) => void;
+  onPatientSubmit: (patient: Patient) => Promise<any>;
+  onPatientDischarge: (patientId: string) => Promise<any>;
   onOpenHistory: () => void;
   onOpenLabs: () => void;
   onOpenCalculator: (type: 'sofa-calculator' | 'apache-calculator') => void;
@@ -89,19 +89,16 @@ export function PatientDetailsDialog({
   const [isIntubationDateOpen, setIsIntubationDateOpen] = useState(false);
 
   useEffect(() => {
-    if(open) {
-        const stateToSet = getInitialPatientState(initialPatient);
-        setPatient(stateToSet);
-        onPatientUpdate(stateToSet); // Sync state with parent immediately
-        setIsEditing(accessLevel === 'edit' ? isNew : false);
-    }
-  }, [initialPatient, open, accessLevel]);
+    const stateToSet = getInitialPatientState(initialPatient);
+    setPatient(stateToSet);
+    setIsEditing(accessLevel === 'edit' ? isNew : false);
+  }, [initialPatient, open, accessLevel, isNew]);
 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isEditing) return;
-    onPatientSubmit(patient);
+    await onPatientSubmit(patient);
   };
 
   const handleChange = (field: keyof Patient, value: any) => {
@@ -182,7 +179,7 @@ export function PatientDetailsDialog({
                                 value={patient.id || ''} 
                                 onChange={(e) => {
                                     const value = e.target.value;
-                                    if (/^\d{0,10}$/.test(value)) {
+                                    if (/^\d*$/.test(value)) {
                                         handleChange('id', value);
                                     }
                                 }}

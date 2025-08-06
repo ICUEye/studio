@@ -315,8 +315,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
   }
 
   const handlePatientUpdate = (updatedPatient: Patient) => {
-      setDialogState(prev => ({ ...prev, patient: updatedPatient }));
-      // We don't refetch here to avoid jarring UI updates while dialogs are open
+    setDialogState(prev => ({ ...prev, patient: updatedPatient }));
   }
 
   const handleBedExtraStatusChange = useCallback(async (hallId: string, bedId: string, status: Partial<Bed>) => {
@@ -367,6 +366,32 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
             patient: updatedPatient
         }));
     };
+
+    const handlePatientSubmit = useCallback(async (patientData: Patient) => {
+      if (!dialogState.bed) return;
+      const isNew = !patientData.lastUpdated;
+      const result = isNew 
+          ? await admitPatient(icu.id, dialogState.bed.id, patientData)
+          : await updatePatientDetails(patientData);
+      
+      if (result.error) {
+          toast({ title: "Error", description: result.error, variant: "destructive" });
+      } else {
+          toast({ title: "Success", description: `Patient ${isNew ? 'admitted' : 'updated'} successfully.` });
+          handleCloseAllDialogs();
+      }
+    }, [icu.id, dialogState.bed, toast]);
+    
+    const handlePatientDischarge = useCallback(async (patientId: string) => {
+      if (!dialogState.bed) return;
+      const result = await dischargePatient(icu.id, dialogState.bed.id);
+      if (result.success) {
+          toast({ title: "Success", description: "Patient discharged successfully."});
+          handleCloseAllDialogs();
+      } else {
+          toast({ title: 'Error', description: result.error, variant: 'destructive' });
+      }
+    }, [icu.id, dialogState.bed, toast]);
   
   const renderHeaderFilters = () => {
     if (!icu) return null;
@@ -932,29 +957,8 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
               onOpenChange={(open) => {
                 if (!open) handleCloseAllDialogs()
               }}
-              onPatientSubmit={async (patientData) => {
-                const isNew = !patientData.lastUpdated;
-                const result = isNew 
-                    ? await admitPatient(icu.id, dialogState.bed!.id, patientData)
-                    : await updatePatientDetails(patientData);
-                
-                if (result.error) {
-                    toast({ title: "Error", description: result.error, variant: "destructive" });
-                } else {
-                    toast({ title: "Success", description: `Patient ${isNew ? 'admitted' : 'updated'} successfully.` });
-                    handleCloseAllDialogs();
-                }
-              }}
-               onPatientDischarge={async (patientId) => {
-                 if (!dialogState.bed) return;
-                 const result = await dischargePatient(icu.id, dialogState.bed.id);
-                 if (result.success) {
-                    toast({ title: "Success", description: "Patient discharged successfully."});
-                    handleCloseAllDialogs();
-                 } else {
-                    toast({ title: 'Error', description: result.error, variant: 'destructive' });
-                 }
-               }}
+              onPatientSubmit={handlePatientSubmit}
+              onPatientDischarge={handlePatientDischarge}
               accessLevel={accessLevel}
               units={icu.units || 'mg/dL'}
               onOpenHistory={() => handleOpenSubDialog('history')}
