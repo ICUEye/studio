@@ -559,16 +559,16 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
         <div className="flex-grow p-4 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-1">
                 <div className="flex flex-wrap gap-2">
-                    <Card className="flex-grow flex flex-col min-w-[150px]">
+                    <Card className="flex-grow flex flex-col min-w-[140px]">
                         <CardContent className="p-2 flex-grow">
                             <div className="grid grid-cols-2 divide-x h-full">
                                 <div className="flex flex-col items-center justify-center p-1 text-center">
-                                    <div className="text-xs text-foreground text-center">Total Beds</div>
-                                    <div className="text-lg font-bold">{totalBeds}</div>
-                                </div>
-                                <div className="flex flex-col items-center justify-center p-1 text-center">
                                     <div className="text-xs text-foreground text-center">Occupied Beds</div>
                                     <div className="text-lg font-bold">{occupiedBeds}</div>
+                                </div>
+                                <div className="flex flex-col items-center justify-center p-1 text-center">
+                                    <div className="text-xs text-foreground text-center">Total Beds</div>
+                                    <div className="text-lg font-bold">{totalBeds}</div>
                                 </div>
                             </div>
                         </CardContent>
@@ -914,3 +914,6 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
 
     
 
+
+
+    
