@@ -41,7 +41,7 @@ async function initializeDb(): Promise<Db> {
       const initialData: Db = {
         icus: [],
         patients: [],
-        adminPassword: await bcrypt.hash('Admin@1234', 10), // Default strong admin password
+        adminPassword: await bcrypt.hash('Saja@My#Only1Love', 10), // Default strong admin password
         nextIcuId: 1,
         nextHallId: 1,
         nextBedId: 1,
