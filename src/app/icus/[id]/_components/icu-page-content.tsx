@@ -632,15 +632,21 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                             <div className="text-lg font-bold text-center">{onVentilator}</div>
                         </CardContent>
                     </Card>
-                    <Card className={cn("flex-grow min-w-[140px]", isolationPatients > isolationBeds && "animate-pulse-red")}>
+                    <Card className={cn("flex-grow min-w-[120px]", isolationPatients > isolationBeds && "animate-pulse-red")}>
                         <CardContent className="p-0 flex items-stretch h-full">
                             <div className="grid grid-cols-2 divide-x w-full">
                                 <div className="flex flex-col items-center justify-center p-2 text-center">
-                                    <div className="text-xs font-medium text-foreground">Patients</div>
+                                    <div className="text-xs font-medium text-foreground">
+                                        <div>ISO</div>
+                                        <div>Patients</div>
+                                    </div>
                                     <div className="text-base font-bold text-yellow-600">{isolationPatients}</div>
                                 </div>
                                 <div className="flex flex-col items-center justify-center p-2 text-center">
-                                    <div className="text-xs font-medium text-foreground">Beds</div>
+                                    <div className="text-xs font-medium text-foreground">
+                                        <div>ISO</div>
+                                        <div>Beds</div>
+                                    </div>
                                     <div className="text-base font-bold text-yellow-600">{isolationBeds}</div>
                                 </div>
                             </div>
