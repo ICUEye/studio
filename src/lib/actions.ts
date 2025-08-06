@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import type { ICU, ManagePasswordState, Patient, Hall, Bed, SummaryData, Db } from '@/lib/types';
@@ -124,6 +125,7 @@ export async function authenticateSupervisor(icuId: string, password: string): P
 }
 
 export async function updateAdminPassword(formData: FormData): Promise<ManagePasswordState> {
+    const currentPassword = formData.get('currentPassword') as string;
     const newPassword = formData.get('newPassword') as string;
     
     const { strong, message } = isPasswordStrong(newPassword);
@@ -132,6 +134,16 @@ export async function updateAdminPassword(formData: FormData): Promise<ManagePas
     }
     
     const currentDb = await getDb();
+
+    if (!currentDb.adminPassword) {
+        return { error: 'Admin password not set.' };
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, currentDb.adminPassword);
+    if (!isMatch) {
+        return { error: 'Incorrect current password.' };
+    }
+
     currentDb.adminPassword = await bcrypt.hash(newPassword, 10);
     await writeDb(currentDb);
     

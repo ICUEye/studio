@@ -56,6 +56,10 @@ export function ChangePasswordForm() {
   return (
     <form ref={formRef} action={formAction} className="space-y-4 max-w-sm">
         <div className="space-y-2">
+            <Label htmlFor="currentPassword">Current Admin Password</Label>
+            <Input id="currentPassword" name="currentPassword" type="password" required />
+        </div>
+        <div className="space-y-2">
             <Label htmlFor="newPassword">New Admin Password</Label>
             <Input id="newPassword" name="newPassword" type="password" required />
             <p className="text-xs text-muted-foreground">{passwordPolicyText}</p>
