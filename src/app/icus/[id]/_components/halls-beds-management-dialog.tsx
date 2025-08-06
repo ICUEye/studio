@@ -217,7 +217,7 @@ const ManagementContent = memo(({
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => handleManagementAction('discharge-all-beds-in-hall', { hallId: hall.id })}>
+                                        <AlertDialogAction onClick={() => handleManagementAction('discharge-all-beds-in-hall', { hallId: hall.id })} disabled={isSubmitting}>
                                             Discharge All
                                         </AlertDialogAction>
                                         </AlertDialogFooter>
@@ -245,7 +245,7 @@ const ManagementContent = memo(({
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                         <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => handleDeleteHall(hall.id)}>Delete</AlertDialogAction>
+                                        <AlertDialogAction onClick={() => handleDeleteHall(hall.id)} disabled={isSubmitting}>Delete</AlertDialogAction>
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
