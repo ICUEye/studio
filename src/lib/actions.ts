@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import fs from 'fs/promises';
 import path from 'path';
 import bcrypt from 'bcryptjs';
+import { isPasswordStrong } from './utils';
 
 // Path to the JSON file that will act as the database
 const dbPath = path.join(process.cwd(), 'src', 'data', 'db.json');
@@ -32,7 +33,7 @@ async function initializeDb(): Promise<Db> {
       const initialData: Db = {
         icus: [],
         patients: [],
-        adminPassword: await bcrypt.hash('admin', 10), // Default admin password
+        adminPassword: await bcrypt.hash('Admin@1234', 10), // Default strong admin password
         nextIcuId: 1,
         nextHallId: 1,
         nextBedId: 1,
@@ -115,8 +116,9 @@ export async function authenticateSupervisor(icuId: string, password: string): P
 export async function updateAdminPassword(formData: FormData): Promise<ManagePasswordState> {
     const newPassword = formData.get('newPassword') as string;
     
-    if (!newPassword) {
-        return { error: 'New password cannot be empty.' };
+    const { strong, message } = isPasswordStrong(newPassword);
+    if (!strong) {
+        return { error: message };
     }
     
     const currentDb = await getDb();
@@ -172,6 +174,20 @@ export async function addICU(formData: FormData) {
     if (!name || !peekPassword || !editPassword || !supervisorPassword) {
         return { error: 'All fields are required.' };
     }
+    
+    const passwords = [
+        { name: 'Peek Password', value: peekPassword },
+        { name: 'Edit Password', value: editPassword },
+        { name: 'Supervisor Password', value: supervisorPassword }
+    ];
+
+    for (const p of passwords) {
+        const { strong, message } = isPasswordStrong(p.value);
+        if (!strong) {
+            return { error: `${p.name}: ${message}` };
+        }
+    }
+
     const currentDb = await getDb();
     const newICU: ICU = {
         id: String(currentDb.nextIcuId++),
@@ -202,6 +218,22 @@ export async function updateICU(formData: FormData) {
     if (icuIndex === -1) {
         return { error: 'ICU not found.' };
     }
+
+    const passwordsToUpdate = [
+        { name: 'Peek Password', value: peekPassword },
+        { name: 'Edit Password', value: editPassword },
+        { name: 'Supervisor Password', value: supervisorPassword }
+    ];
+
+    for (const p of passwordsToUpdate) {
+        if (p.value) { // Only validate if a new password is provided
+            const { strong, message } = isPasswordStrong(p.value);
+            if (!strong) {
+                return { error: `${p.name}: ${message}` };
+            }
+        }
+    }
+
     const icuToUpdate = currentDb.icus[icuIndex];
     if (name) icuToUpdate.name = name;
     if (peekPassword) icuToUpdate.peekPassword = await bcrypt.hash(peekPassword, 10);

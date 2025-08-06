@@ -18,6 +18,8 @@ function SubmitButton() {
   );
 }
 
+const passwordPolicyText = "Must be at least 8 characters, with one uppercase, one lowercase, one number, and one special character.";
+
 export function AddICUForm({ onIcuAdded }: { onIcuAdded: () => void }) {
   const [state, setState] = useState<{success?: boolean, error?: string} | null>(null);
   const { toast } = useToast();
@@ -57,14 +59,17 @@ export function AddICUForm({ onIcuAdded }: { onIcuAdded: () => void }) {
              <div className="space-y-2">
                 <Label htmlFor="supervisorPassword">Supervisor Password</Label>
                 <Input id="supervisorPassword" name="supervisorPassword" type="password" required autoComplete="new-password" />
+                <p className="text-xs text-muted-foreground">{passwordPolicyText}</p>
             </div>
             <div className="space-y-2">
                 <Label htmlFor="peekPassword">Peek Password (View-only)</Label>
                 <Input id="peekPassword" name="peekPassword" type="password" required autoComplete="new-password" />
+                <p className="text-xs text-muted-foreground">{passwordPolicyText}</p>
             </div>
             <div className="space-y-2">
                 <Label htmlFor="editPassword">Edit Password (Full access)</Label>
                 <Input id="editPassword" name="editPassword" type="password" required autoComplete="new-password" />
+                <p className="text-xs text-muted-foreground">{passwordPolicyText}</p>
             </div>
         </div>
         <div className="mt-6 flex justify-end">

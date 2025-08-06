@@ -21,6 +21,8 @@ function SubmitButton() {
   );
 }
 
+const passwordPolicyText = "Must be at least 8 characters, with one uppercase, one lowercase, one number, and one special character.";
+
 export function ChangePasswordForm() {
   const [state, setState] = useState<ManagePasswordState>({});
   const { toast } = useToast();
@@ -56,6 +58,7 @@ export function ChangePasswordForm() {
         <div className="space-y-2">
             <Label htmlFor="newPassword">New Admin Password</Label>
             <Input id="newPassword" name="newPassword" type="password" required />
+            <p className="text-xs text-muted-foreground">{passwordPolicyText}</p>
         </div>
         <div className="flex justify-end">
              <SubmitButton />

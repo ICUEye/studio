@@ -45,6 +45,8 @@ export function ICUList({ icus, onIcuChange }: { icus: ICU[], onIcuChange: () =>
   );
 }
 
+const passwordPolicyText = "Must be at least 8 characters, with one uppercase, one lowercase, one number, and one special character.";
+
 function ICUListItem({ icu, onIcuChange }: { icu: ICU, onIcuChange: () => void }) {
     const { toast } = useToast();
     const [isEditOpen, setIsEditOpen] = React.useState(false);
@@ -92,14 +94,17 @@ function ICUListItem({ icu, onIcuChange }: { icu: ICU, onIcuChange: () => void }
                     <div className="space-y-2">
                         <Label htmlFor="supervisorPassword">New Supervisor Password</Label>
                         <Input id="supervisorPassword" name="supervisorPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3" autoComplete="new-password" />
+                        <p className="text-xs text-muted-foreground">{passwordPolicyText}</p>
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="peekPassword">New Peek Password</Label>
                         <Input id="peekPassword" name="peekPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3" autoComplete="new-password" />
+                        <p className="text-xs text-muted-foreground">{passwordPolicyText}</p>
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="editPassword">New Edit Password</Label>
                         <Input id="editPassword" name="editPassword" type="password" placeholder="Leave blank to keep current" className="col-span-3" autoComplete="new-password" />
+                        <p className="text-xs text-muted-foreground">{passwordPolicyText}</p>
                     </div>
                     <DialogFooter>
                         <DialogClose asChild>

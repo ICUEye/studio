@@ -249,7 +249,7 @@
       "admissionDate": "2025-08-06T10:18:01.597Z",
       "diagnosis": "Sepsis",
       "icuFellow": "Obaidah ",
-      "lastUpdated": "2025-08-06T20:54:54.583Z",
+      "lastUpdated": "2025-08-06T21:01:10.941Z",
       "criticalValues": "",
       "sofaScore": 24,
       "apacheScore": 63,
@@ -257,14 +257,15 @@
       "canBeTransferred": true,
       "vasopressors": "",
       "oxygenationType": [
-        "Room Air"
+        "Ventilator"
       ],
       "feeding": "",
       "anticoagulant": "",
       "plan": "",
       "history": "",
       "labs": {},
-      "gender": "Male"
+      "gender": "Male",
+      "intubationDate": "2025-08-05T21:00:00.000Z"
     },
     {
       "id": "5535689706",
