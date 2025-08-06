@@ -107,7 +107,9 @@
               "id": "b63",
               "name": "1",
               "status": null,
-              "isBooked": false
+              "isBooked": false,
+              "isUnavailable": false,
+              "patientId": "0987654321"
             }
           ]
         },
@@ -219,6 +221,29 @@
       ],
       "criticalValues": "",
       "icuFellow": "",
+      "plan": "",
+      "history": "",
+      "labs": {}
+    },
+    {
+      "id": "0987654321",
+      "name": "Ahmad",
+      "age": 50,
+      "admissionDate": "2025-08-06T10:18:01.597Z",
+      "diagnosis": "Sepsis",
+      "icuFellow": "Obaidah ",
+      "lastUpdated": "2025-08-06T10:18:28.143Z",
+      "criticalValues": "",
+      "sofaScore": 0,
+      "apacheScore": 0,
+      "isolationRequired": false,
+      "canBeTransferred": false,
+      "vasopressors": "",
+      "oxygenationType": [
+        "Room Air"
+      ],
+      "feeding": "",
+      "anticoagulant": "",
       "plan": "",
       "history": "",
       "labs": {}

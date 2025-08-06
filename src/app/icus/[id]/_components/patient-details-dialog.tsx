@@ -53,27 +53,31 @@ const getInitialPatientState = (patient?: Patient | null): Patient => {
 
 export function PatientDetailsDialog({
   bed,
+  patient: initialPatient,
   open,
   onOpenChange,
   onPatientSubmit,
   onPatientDischarge,
+  onPatientUpdate,
   onOpenCalculator,
   onOpenHistory,
   onOpenLabs,
   accessLevel,
 }: {
   bed: Bed;
+  patient: Patient | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onPatientSubmit: (patient: Patient) => void;
   onPatientDischarge: (patientId: string) => void;
+  onPatientUpdate: (patient: Patient) => void;
   onOpenCalculator: (patient: Patient, scoreType: 'sofa' | 'apache') => void;
   onOpenHistory: (patient: Patient) => void;
   onOpenLabs: (patient: Patient) => void;
   accessLevel: 'view' | 'edit';
 }) {
-  const [patient, setPatient] = useState<Patient>(getInitialPatientState(bed.patient));
-  const isNew = isNewPatient(bed.patient);
+  const [patient, setPatient] = useState<Patient>(getInitialPatientState(initialPatient));
+  const isNew = isNewPatient(initialPatient);
 
   const [isEditing, setIsEditing] = useState(isNew || false);
   const [isAdmissionDateOpen, setIsAdmissionDateOpen] = useState(false);
@@ -81,11 +85,18 @@ export function PatientDetailsDialog({
   
   useEffect(() => {
     if(open) {
-        const initialState = getInitialPatientState(bed.patient);
+        const initialState = getInitialPatientState(initialPatient);
         setPatient(initialState);
         setIsEditing(accessLevel === 'edit' ? isNew : false);
     }
-  }, [bed.patient, isNew, open, accessLevel]);
+  }, [initialPatient, isNew, open, accessLevel]);
+
+  // Sync state from parent when calculator updates it
+  useEffect(() => {
+    if (initialPatient) {
+      setPatient(initialPatient);
+    }
+  }, [initialPatient]);
 
   const admissionDate = patient?.admissionDate ? new Date(patient.admissionDate) : new Date();
 
@@ -96,14 +107,16 @@ export function PatientDetailsDialog({
   };
 
   const handleChange = (field: keyof Patient, value: any) => {
-    setPatient((prev) => (prev ? { ...prev, [field]: value } : null!));
+    const updatedPatient = { ...patient, [field]: value };
+    setPatient(updatedPatient);
   };
   
   const handleCheckboxChange = (field: keyof Patient, checked: boolean) => {
-    setPatient((prev) => (prev ? { ...prev, [field]: checked } : null!));
+    const updatedPatient = { ...patient, [field]: checked };
+    setPatient(updatedPatient);
   };
 
-    const handleOxygenationChange = (optionValue: string) => {
+  const handleOxygenationChange = (optionValue: string) => {
         const currentValues = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
         let newValues: string[];
 
@@ -124,18 +137,15 @@ export function PatientDetailsDialog({
         const justSelectedVentilator = !currentValues.includes('Ventilator') && newValues.includes('Ventilator');
         const justDeselectedVentilator = currentValues.includes('Ventilator') && !newValues.includes('Ventilator');
 
-        setPatient(prev => {
-            if (!prev) return null!;
-            const updatedPatient = { ...prev, oxygenationType: newValues };
-            if (justSelectedVentilator) {
-                 updatedPatient.intubationDate = undefined;
-            }
-    
-            if (justDeselectedVentilator) {
-                updatedPatient.intubationDate = undefined;
-            }
-            return updatedPatient;
-        });
+        const updatedPatient = { ...patient, oxygenationType: newValues };
+        if (justSelectedVentilator) {
+             updatedPatient.intubationDate = undefined;
+        }
+
+        if (justDeselectedVentilator) {
+            updatedPatient.intubationDate = undefined;
+        }
+        setPatient(updatedPatient);
     };
 
   const oxygenationTypeValue = Array.isArray(patient.oxygenationType) ? patient.oxygenationType : [];
@@ -398,7 +408,7 @@ export function PatientDetailsDialog({
                                         onOpenChange(false)
                                     } else {
                                         setIsEditing(false)
-                                        const originalState = getInitialPatientState(bed.patient);
+                                        const originalState = getInitialPatientState(initialPatient);
                                         setPatient(originalState);
                                     }
                                 }}>Cancel</Button>
