@@ -1,4 +1,3 @@
-
 {
   "icus": [
     {
@@ -106,6 +105,18 @@
           "beds": [
             {
               "id": "b63",
+              "name": "1",
+              "status": null,
+              "isBooked": false
+            }
+          ]
+        },
+        {
+          "id": "h11",
+          "name": "B",
+          "beds": [
+            {
+              "id": "b64",
               "name": "1",
               "status": null
             }
@@ -215,6 +226,6 @@
   ],
   "adminPassword": "$2a$10$nEcc4H3yrtSBios5INa//eKU/XzCdS3ncev8XLuCusE.m6EzyfCo6",
   "nextIcuId": 6,
-  "nextHallId": 11,
-  "nextBedId": 64
+  "nextHallId": 12,
+  "nextBedId": 65
 }

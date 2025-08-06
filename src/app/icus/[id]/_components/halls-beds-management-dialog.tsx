@@ -102,29 +102,15 @@ const ManagementContent = memo(({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { toast } = useToast();
 
-    const currentTabValue = useMemo(() => {
-        const halls = icu?.halls || [];
-        const currentTabIsValid =
-            halls.some(h => h.id === activeTab) ||
-            activeTab === 'settings' ||
-            activeTab === 'reorder';
-
-        if (currentTabIsValid) {
-            return activeTab;
-        }
-        
-        if (halls.length > 0) {
-            return halls[0].id;
-        }
-
-        return 'settings';
-    }, [activeTab, icu?.halls]);
-    
     useEffect(() => {
-        if (activeTab !== currentTabValue) {
-            setActiveTab(currentTabValue);
+        const hallIds = new Set(icu.halls?.map(h => h.id) || []);
+        const isValid = hallIds.has(activeTab) || activeTab === 'settings' || activeTab === 'reorder';
+        
+        if (!isValid) {
+            const firstHallId = icu.halls?.[0]?.id;
+            setActiveTab(firstHallId || 'settings');
         }
-    }, [currentTabValue, activeTab]);
+    }, [icu.halls, activeTab]);
 
     const handleManagementAction = useCallback(async (action: 'add-hall' | 'delete-hall' | 'rename-hall' | 'add-bed' | 'delete-bed' | 'update-bed-status' | 'rename-bed' | 'discharge-all-beds-in-hall' | 'reorder-halls', payload: any) => {
         if (!icu) return { success: false, error: 'ICU not found.' };
@@ -162,25 +148,8 @@ const ManagementContent = memo(({
     }, [onIcuUpdate, toast]);
 
     const handleDeleteHall = useCallback(async (hallId: string) => {
-        if (activeTab === hallId) {
-            const currentHalls = icu?.halls || [];
-            const currentIndex = currentHalls.findIndex(h => h.id === hallId);
-            if (currentHalls.length > 1) {
-                const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
-                // If we're deleting the hall that would be selected next, move to the one after it
-                const newHallToSelect = currentHalls[newIndex].id === hallId ? currentHalls[newIndex + 1] : currentHalls[newIndex];
-                if (newHallToSelect) {
-                    setActiveTab(newHallToSelect.id);
-                } else {
-                    // Fallback if logic fails, e.g., only one hall left after deletion attempt which is also current
-                    setActiveTab(currentHalls.filter(h => h.id !== hallId)[0]?.id || 'settings');
-                }
-            } else {
-                setActiveTab('settings');
-            }
-        }
         await handleManagementAction('delete-hall', { hallId });
-    }, [icu?.halls, activeTab, handleManagementAction]);
+    }, [handleManagementAction]);
     
     if (!icu) {
         return <div className="flex justify-center items-center h-64"><p>Loading ICU data...</p></div>;
@@ -188,7 +157,7 @@ const ManagementContent = memo(({
     
     return (
      <div className="space-y-4">
-       <Tabs value={currentTabValue} onValueChange={setActiveTab} className="w-full">
+       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <div className="flex items-center gap-4 mb-4">
                 <TabsList className="flex-wrap h-auto">
                     {icu.halls?.map((hall) => (
