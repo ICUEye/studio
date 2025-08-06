@@ -1,3 +1,4 @@
+
 {
   "icus": [
     {
@@ -98,7 +99,19 @@
       "editPassword": "$2a$10$oO0HiddcakiGJuAfTTzMrOItz7AZ8y76vETE93nd8u/xikHqJlzTm",
       "supervisorPassword": "$2a$10$PH.9hOkfKr2vM2jcDw66a.CkBDsjYH5tf.VGNUF9VQCxahWIyXVRq",
       "units": "mg/dL",
-      "halls": []
+      "halls": [
+        {
+          "id": "h10",
+          "name": "a",
+          "beds": [
+            {
+              "id": "b63",
+              "name": "1",
+              "status": null
+            }
+          ]
+        }
+      ]
     }
   ],
   "patients": [
@@ -202,6 +215,6 @@
   ],
   "adminPassword": "$2a$10$nEcc4H3yrtSBios5INa//eKU/XzCdS3ncev8XLuCusE.m6EzyfCo6",
   "nextIcuId": 6,
-  "nextHallId": 10,
-  "nextBedId": 63
+  "nextHallId": 11,
+  "nextBedId": 64
 }
