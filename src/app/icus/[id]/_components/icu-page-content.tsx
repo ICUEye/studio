@@ -316,7 +316,18 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
 
   const handlePatientUpdate = useCallback((updatedPatient: Patient) => {
     setDialogState(prev => ({ ...prev, patient: updatedPatient }));
-  }, []);
+    setIcu(prevIcu => {
+        const newIcu = JSON.parse(JSON.stringify(prevIcu));
+        const hall = newIcu.halls?.find((h: Hall) => h.beds.some((b: Bed) => b.id === dialogState.bed?.id));
+        if (hall) {
+            const bed = hall.beds.find((b: Bed) => b.id === dialogState.bed?.id);
+            if (bed) {
+                bed.patient = updatedPatient;
+            }
+        }
+        return newIcu;
+    });
+  }, [dialogState.bed?.id]);
 
   const handleBedExtraStatusChange = useCallback(async (hallId: string, bedId: string, status: Partial<Bed>) => {
     if (!icu) return;

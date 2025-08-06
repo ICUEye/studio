@@ -114,12 +114,14 @@
             {
               "id": "b65",
               "name": "2",
-              "status": null
+              "status": null,
+              "isUnavailable": true
             },
             {
               "id": "b66",
               "name": "3",
-              "status": null
+              "status": null,
+              "isBooked": true
             }
           ]
         },
@@ -132,7 +134,8 @@
               "name": "1",
               "status": null,
               "isBooked": false,
-              "isUnavailable": false
+              "isUnavailable": false,
+              "patientId": null
             }
           ]
         }
@@ -244,7 +247,7 @@
       "admissionDate": "2025-08-06T10:18:01.597Z",
       "diagnosis": "Sepsis",
       "icuFellow": "Obaidah ",
-      "lastUpdated": "2025-08-06T10:58:38.954Z",
+      "lastUpdated": "2025-08-06T13:59:35.379Z",
       "criticalValues": "",
       "sofaScore": 24,
       "apacheScore": 63,
@@ -254,6 +257,30 @@
       "oxygenationType": [
         "Room Air"
       ],
+      "feeding": "",
+      "anticoagulant": "",
+      "plan": "",
+      "history": "",
+      "labs": {},
+      "gender": "Male"
+    },
+    {
+      "id": "5535689706",
+      "name": "Ttt",
+      "age": 28,
+      "admissionDate": "2025-08-06T13:56:35.635Z",
+      "diagnosis": "F",
+      "icuFellow": "Obaidah ",
+      "oxygenationType": [
+        "Room Air"
+      ],
+      "lastUpdated": "2025-08-06T13:56:54.097Z",
+      "criticalValues": "",
+      "sofaScore": 0,
+      "apacheScore": 0,
+      "isolationRequired": false,
+      "canBeTransferred": false,
+      "vasopressors": "",
       "feeding": "",
       "anticoagulant": "",
       "plan": "",
