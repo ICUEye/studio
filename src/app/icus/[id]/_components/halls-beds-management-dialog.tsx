@@ -244,22 +244,22 @@ const ManagementContent = memo(({
                                         isSubmitting={isSubmitting}
                                         onRenameBed={async (bedId, newName) => {
                                             if (newName.trim()) {
-                                                await handleManagementAction('rename-bed', { hallId, bedId, newName });
+                                                await handleManagementAction('rename-bed', { hallId: hall.id, bedId, newName });
                                             }
                                             setEditingBedId(null);
                                             setEditingBedName('');
                                         }}
-                                        onUpdateBedStatus={(bedId, status) => handleManagementAction('update-bed-status', { hallId, bedId, status })}
+                                        onUpdateBedStatus={(bedId, status) => handleManagementAction('update-bed-status', { hallId: hall.id, bedId, status })}
                                         onDeleteBed={(e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
-                                            handleManagementAction('delete-bed', { hallId, bedId: bed.id });
+                                            handleManagementAction('delete-bed', { hallId: hall.id, bedId: bed.id });
                                         }}
                                     />
                                 ))}
                                 <Button variant="outline" className="w-full h-full min-h-[120px] bg-background" disabled={isSubmitting} onClick={(e) => {
                                     e.preventDefault();
-                                    handleManagementAction('add-bed', { hallId });
+                                    handleManagementAction('add-bed', { hallId: hall.id });
                                     }}>
                                     <Plus className="mr-2 h-4 w-4"/> Add Bed
                                 </Button>
@@ -614,5 +614,7 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
+
+    
 
     
