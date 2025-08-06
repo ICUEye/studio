@@ -613,11 +613,11 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
                         <CardContent className="p-0 flex items-stretch h-full">
                             <div className="grid grid-cols-2 divide-x w-full">
                                 <div className="flex flex-col items-center justify-center p-2 text-center">
-                                    <div className="text-xs font-medium text-red-600">High SOFA</div>
+                                    <div className="text-xs font-medium text-foreground"><div>High</div><div>SOFA</div></div>
                                     <div className="text-base font-bold text-red-600">{highSofaScore}</div>
                                 </div>
                                 <div className="flex flex-col items-center justify-center p-2 text-center">
-                                    <div className="text-xs font-medium text-red-600">High APACHE II</div>
+                                    <div className="text-xs font-medium text-foreground"><div>High</div><div>APACHE II</div></div>
                                     <div className="text-base font-bold text-red-600">{highApacheScore}</div>
                                 </div>
                             </div>
