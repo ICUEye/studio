@@ -17,16 +17,15 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Calculator, Edit, Bed as BedIcon, BookText, FlaskConical } from 'lucide-react';
+import { CalendarIcon, Calculator, Edit, Bed as BedIcon, BookText, FlaskConical, Save } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { ScoreCalculatorDialog } from './score-calculator-dialog';
 import { SofaState, ApacheState, initialSofaState, initialApacheState } from '@/lib/state';
 import { HistoryDialog } from './history-dialog';
 import { LabsDialog } from './labs-dialog';
-import { updatePatientDetails } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 
 const oxygenationOptions = [
@@ -53,8 +52,8 @@ const getInitialPatientState = (patient?: Patient | null): Patient => {
         oxygenationType: ['Room Air'],
         gender: undefined,
         criticalValues: '',
-        sofaScore: 0,
-        apacheScore: 0,
+        sofaScore: undefined,
+        apacheScore: undefined,
         isolationRequired: false,
         canBeTransferred: false,
         vasopressors: '',
@@ -65,7 +64,15 @@ const getInitialPatientState = (patient?: Patient | null): Patient => {
         history: '',
         labs: {},
     };
-    return patient ? JSON.parse(JSON.stringify(patient)) : newPatientDefaults;
+     if (patient) {
+        // Deep copy to avoid mutation issues
+        const patientCopy = JSON.parse(JSON.stringify(patient));
+        // Ensure scores are numbers or undefined, not empty strings
+        patientCopy.sofaScore = patientCopy.sofaScore === '' ? undefined : Number(patientCopy.sofaScore);
+        patientCopy.apacheScore = patientCopy.apacheScore === '' ? undefined : Number(patientCopy.apacheScore);
+        return patientCopy;
+    }
+    return newPatientDefaults;
 };
 
 export function PatientDetailsDialog({
@@ -94,6 +101,7 @@ export function PatientDetailsDialog({
   const { toast } = useToast();
 
   const [isEditing, setIsEditing] = useState(isNew || false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAdmissionDateOpen, setIsAdmissionDateOpen] = useState(false);
   const [isIntubationDateOpen, setIsIntubationDateOpen] = useState(false);
   const [subDialog, setSubDialog] = useState<'history' | 'labs' | 'sofa' | 'apache' | null>(null);
@@ -123,10 +131,12 @@ export function PatientDetailsDialog({
   }, [initialPatient, open, accessLevel, isNew]);
 
 
-  const handleSubmit = useCallback(async (e: React.FormEvent) => {
+ const handleFinalSave = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isEditing) return;
+    setIsSubmitting(true);
     await onPatientSubmit(patient);
+    setIsSubmitting(false);
   }, [isEditing, patient, onPatientSubmit]);
 
   const handleChange = (field: keyof Patient, value: any) => {
@@ -179,16 +189,11 @@ export function PatientDetailsDialog({
   const isVentilatorSelected = oxygenationTypeValue.includes('Ventilator');
   const isTracheostomySelected = oxygenationTypeValue.includes('Tracheostomy');
   
-  const handleFinalSave = useCallback(async () => {
-    if (!isEditing) return;
-    const result = await updatePatientDetails(patient);
-    if(result.error) {
-        toast({ title: "Error", description: result.error, variant: "destructive"});
-    } else {
-         toast({ title: "Success", description: `Patient updated successfully.` });
-         onOpenChange(false);
+  const handleDialogInteraction = (e: Event) => {
+    if (isEditing && !isNew) {
+      e.preventDefault();
     }
-  }, [isEditing, patient, onOpenChange, toast]);
+  };
 
   if (!open) return null;
 
@@ -197,11 +202,8 @@ export function PatientDetailsDialog({
         <Dialog open={open} onOpenChange={onOpenChange} >
         <DialogContent 
             className="max-w-4xl max-h-[90vh] overflow-y-auto"
-            onPointerDownOutside={(e) => {
-                if (isEditing && !isNew) {
-                    e.preventDefault();
-                }
-            }}
+            onPointerDownOutside={handleDialogInteraction}
+            onEscapeKeyDown={handleDialogInteraction}
         >
             <DialogHeader>
               <DialogTitle>
@@ -211,7 +213,7 @@ export function PatientDetailsDialog({
                 }
               </DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleFinalSave}>
                 <div className="space-y-4 py-4">
                   {isNew ? (
                     <div className="space-y-4">
@@ -333,14 +335,14 @@ export function PatientDetailsDialog({
                             <div className="space-y-2">
                                 <Label htmlFor="sofa-score">SOFA Score</Label>
                                 <div className="flex items-center gap-2">
-                                    <Input id="sofa-score" type="number" value={patient.sofaScore ?? ''} onChange={(e) => handleChange('sofaScore', e.target.value)} disabled={!isEditing}/>
+                                    <Input id="sofa-score" type="number" value={patient.sofaScore ?? ''} onChange={(e) => handleChange('sofaScore', e.target.value ? Number(e.target.value) : undefined)} disabled={!isEditing}/>
                                     <Button type="button" variant="outline" size="icon" onClick={() => setSubDialog('sofa')} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
                                 </div>
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="apache-score">APACHE II Score</Label>
                                 <div className="flex items-center gap-2">
-                                    <Input id="apache-score" type="number" value={patient.apacheScore ?? ''} onChange={(e) => handleChange('apacheScore', e.target.value)} disabled={!isEditing}/>
+                                    <Input id="apache-score" type="number" value={patient.apacheScore ?? ''} onChange={(e) => handleChange('apacheScore', e.target.value ? Number(e.target.value) : undefined)} disabled={!isEditing}/>
                                     <Button type="button" variant="outline" size="icon" onClick={() => setSubDialog('apache')} disabled={!isEditing}><Calculator className="h-4 w-4" /></Button>
                                 </div>
                             </div>
@@ -437,18 +439,18 @@ export function PatientDetailsDialog({
                     <div className="flex flex-wrap gap-2">
                        {!isNew && (
                          <>
-                            <Button type="button" onClick={() => setSubDialog('history')}>
+                            <Button type="button" onClick={() => setSubDialog('history')} disabled={isSubmitting}>
                                 <BookText className="mr-2 h-4 w-4" />
                                 History
                             </Button>
-                            <Button type="button" onClick={() => setSubDialog('labs')}>
+                            <Button type="button" onClick={() => setSubDialog('labs')} disabled={isSubmitting}>
                                 <FlaskConical className="mr-2 h-4 w-4" />
                                 Labs
                             </Button>
                             {isEditing && (
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
-                                        <Button type="button" variant="outline">
+                                        <Button type="button" variant="outline" disabled={isSubmitting}>
                                             <BedIcon className="mr-2 h-4 w-4" />
                                             Discharge
                                         </Button>
@@ -478,11 +480,14 @@ export function PatientDetailsDialog({
                                     <Button type="button" variant="outline" onClick={() => {
                                         setIsEditing(false);
                                         setPatient(getInitialPatientState(initialPatient));
-                                    }}>Cancel</Button>
+                                    }} disabled={isSubmitting}>Cancel</Button>
                                 ) : isNew && (
-                                    <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+                                    <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Cancel</Button>
                                 )}
-                                <Button type="submit">Save Changes</Button>
+                                <Button type="submit" disabled={isSubmitting}>
+                                  <Save className="mr-2 h-4 w-4" /> 
+                                  {isSubmitting ? 'Saving...' : isNew ? 'Admit Patient' : 'Save & Close'}
+                                </Button>
                             </>
                         ) : (
                             <>

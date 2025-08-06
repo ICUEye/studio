@@ -20,7 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 
 
-const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hallIds: string[]) => Promise<any> }) => {
+const ReorderHallsTab = ({ halls, onReorder, isParentSubmitting }: { halls: Hall[], onReorder: (hallIds: string[]) => Promise<any>, isParentSubmitting: boolean }) => {
     const [orderedHalls, setOrderedHalls] = useState(halls);
     const [isSaving, setIsSaving] = useState(false);
     const [hasChanges, setHasChanges] = useState(false);
@@ -56,6 +56,8 @@ const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hall
             toast({ title: 'Error', description: "Failed to save the new order. Please try again.", variant: 'destructive' });
         }
     };
+    
+    const isBusy = isParentSubmitting || isSaving;
 
     return (
         <Card>
@@ -77,7 +79,7 @@ const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hall
                                     variant="ghost"
                                     className="h-8 w-8"
                                     onClick={() => handleMove(index, 'up')}
-                                    disabled={index === 0 || isSaving}
+                                    disabled={index === 0 || isBusy}
                                     aria-label={`Move ${hall.name} up`}
                                 >
                                     <ArrowUp className="h-4 w-4" />
@@ -87,7 +89,7 @@ const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hall
                                     variant="ghost"
                                     className="h-8 w-8"
                                     onClick={() => handleMove(index, 'down')}
-                                    disabled={index === orderedHalls.length - 1 || isSaving}
+                                    disabled={index === orderedHalls.length - 1 || isBusy}
                                     aria-label={`Move ${hall.name} down`}
                                 >
                                     <ArrowDown className="h-4 w-4" />
@@ -97,7 +99,7 @@ const ReorderHallsTab = ({ halls, onReorder }: { halls: Hall[], onReorder: (hall
                     ))}
                 </div>
                 <div className="flex justify-end mt-6">
-                    <Button onClick={handleSave} disabled={!hasChanges || isSaving}>
+                    <Button onClick={handleSave} disabled={!hasChanges || isBusy}>
                         {isSaving ? 'Saving...' : 'Save Changes'}
                     </Button>
                 </div>
@@ -178,12 +180,12 @@ const ManagementContent = memo(({
             <div className="flex items-center gap-4 mb-4">
                 <TabsList className="flex-wrap h-auto">
                     {icu.halls?.map((hall) => (
-                        <TabsTrigger key={hall.id} value={hall.id}>{hall.name}</TabsTrigger>
+                        <TabsTrigger key={hall.id} value={hall.id} disabled={isSubmitting}>{hall.name}</TabsTrigger>
                     ))}
-                    <TabsTrigger value="reorder">Reorder Halls</TabsTrigger>
-                    <TabsTrigger value="settings">System Settings</TabsTrigger>
+                    <TabsTrigger value="reorder" disabled={isSubmitting}>Reorder Halls</TabsTrigger>
+                    <TabsTrigger value="settings" disabled={isSubmitting}>System Settings</TabsTrigger>
                 </TabsList>
-                <AddHallDialog onAddHall={(name) => handleManagementAction('add-hall', { name })} />
+                <AddHallDialog onAddHall={(name) => handleManagementAction('add-hall', { name })} disabled={isSubmitting} />
             </div>
 
             {icu.halls?.map((hall) => (
@@ -192,7 +194,7 @@ const ManagementContent = memo(({
                         <CardHeader className="flex-row items-center justify-between">
                              <CardTitle>{hall.name}</CardTitle>
                              <div className="flex items-center gap-1">
-                                <RenameHallDialog hall={hall} onRenameHall={(hallId, newName) => handleManagementAction('rename-hall', { hallId, newName })} />
+                                <RenameHallDialog hall={hall} onRenameHall={(hallId, newName) => handleManagementAction('rename-hall', { hallId, newName })} disabled={isSubmitting}/>
                                 <AlertDialog>
                                     <TooltipProvider>
                                         <Tooltip>
@@ -289,7 +291,7 @@ const ManagementContent = memo(({
             ))}
             
             <TabsContent value="reorder" className="mt-0">
-                <ReorderHallsTab halls={icu.halls || []} onReorder={(hallIds) => handleManagementAction('reorder-halls', { hallIds })} />
+                <ReorderHallsTab halls={icu.halls || []} onReorder={(hallIds) => handleManagementAction('reorder-halls', { hallIds })} isParentSubmitting={isSubmitting} />
             </TabsContent>
 
             <TabsContent value="settings" className="mt-0">
@@ -429,10 +431,19 @@ export function HallsBedsManagementDialog({
   );
 }
 
-const AddHallDialog = ({ onAddHall }: { onAddHall: (name: string) => Promise<any> }) => {
+const AddHallDialog = ({ onAddHall, disabled }: { onAddHall: (name: string) => Promise<any>, disabled?: boolean }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [newHallName, setNewHallName] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const inputRef = useRef<HTMLInputElement>(null);
+
+     useEffect(() => {
+        if (isOpen) {
+            setTimeout(() => {
+                inputRef.current?.focus();
+            }, 100);
+        }
+    }, [isOpen]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -449,7 +460,7 @@ const AddHallDialog = ({ onAddHall }: { onAddHall: (name: string) => Promise<any
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
+                <Button disabled={disabled}><Plus className="mr-2 h-4 w-4"/> Add Hall</Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
@@ -460,10 +471,10 @@ const AddHallDialog = ({ onAddHall }: { onAddHall: (name: string) => Promise<any
                         <Label htmlFor="new-hall-name">Hall Name</Label>
                         <Input
                             id="new-hall-name"
+                            ref={inputRef}
                             value={newHallName}
                             onChange={(e) => setNewHallName(e.target.value)}
                             placeholder="Enter hall name"
-                            autoFocus
                         />
                     </div>
                     <DialogFooter>
@@ -480,7 +491,7 @@ const AddHallDialog = ({ onAddHall }: { onAddHall: (name: string) => Promise<any
     );
 }
 
-const RenameHallDialog = ({ hall, onRenameHall }: { hall: Hall, onRenameHall: (hallId: string, newName: string) => Promise<any> }) => {
+const RenameHallDialog = ({ hall, onRenameHall, disabled }: { hall: Hall, onRenameHall: (hallId: string, newName: string) => Promise<any>, disabled?: boolean }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [editingHallName, setEditingHallName] = useState(hall.name);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -513,7 +524,7 @@ const RenameHallDialog = ({ hall, onRenameHall }: { hall: Hall, onRenameHall: (h
             <Tooltip>
                 <TooltipTrigger asChild>
                     <DialogTrigger asChild>
-                        <Button size="icon" variant="ghost" className="h-8 w-8">
+                        <Button size="icon" variant="ghost" className="h-8 w-8" disabled={disabled}>
                             <Edit className="h-4 w-4" />
                         </Button>
                     </DialogTrigger>
@@ -633,9 +644,3 @@ const BedCard = ({ bed, hallId, editingBedId, setEditingBedId, editingBedName, s
         </div>
     )
 }
-
-    
-
-    
-
-    
