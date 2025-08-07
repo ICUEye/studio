@@ -12,12 +12,12 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info, UtensilsCrossed, Biohazard, Clock, AirVent, ArrowRightLeft, Wrench } from 'lucide-react';
+import { Info, UtensilsCrossed, Biohazard, Clock, AirVent, ArrowRightLeft, Syringe } from 'lucide-react';
 import { NoAnticoagulantIcon } from './shared-icons';
 import { cn } from '@/lib/utils';
 
 const iconList = [
-    { icon: Wrench, text: 'On Vasopressors', color: 'text-orange-500' },
+    { icon: Syringe, text: 'On Vasopressors', color: 'text-orange-500' },
     { icon: NoAnticoagulantIcon, text: 'Not on Anticoagulant', color: 'text-blue-500' },
     { icon: UtensilsCrossed, text: 'Not on Feeding', color: 'text-indigo-500' },
     { icon: Biohazard, text: 'Isolation Required', color: 'text-yellow-500' },
@@ -69,4 +69,5 @@ export function IconMeaningDialog() {
 }
 
     
+
 
