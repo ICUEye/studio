@@ -15,7 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getICUById, manageHallsAndBeds, updateICU } from '@/lib/actions';
+import { manageHallsAndBeds, updateICU } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -114,7 +114,7 @@ const ManagementContent = memo(({
     onIcuUpdate,
 }: {
     icu: ICU,
-    onIcuUpdate: (newIcu?: ICU) => void
+    onIcuUpdate: () => void
 }) => {
     const [editingBedId, setEditingBedId] = useState<string | null>(null);
     const [editingBedName, setEditingBedName] = useState('');
@@ -139,14 +139,10 @@ const ManagementContent = memo(({
 
         if (result.success) {
             toast({ title: 'Success', description: 'Action completed successfully.' });
-            if (result.icu) {
-                if (action === 'add-hall') {
-                    const newHall = result.icu.halls[result.icu.halls.length - 1];
-                    if (newHall) setActiveTab(newHall.id);
-                }
-                onIcuUpdate(result.icu); 
-            } else {
-                 onIcuUpdate();
+            onIcuUpdate(); 
+            if (action === 'add-hall' && result.icu) {
+                const newHall = result.icu.halls[result.icu.halls.length - 1];
+                if (newHall) setActiveTab(newHall.id);
             }
         } else {
             toast({ title: 'Error', description: result.error, variant: 'destructive' });
@@ -348,58 +344,16 @@ ManagementContent.displayName = 'ManagementContent';
 
 
 export function HallsBedsManagementDialog({
-    icuId,
+    icu,
     open,
     onOpenChange,
     onDataChanged
 }: {
-    icuId: string | null,
+    icu: ICU | null,
     open: boolean,
     onOpenChange: (open: boolean) => void,
     onDataChanged: () => void,
 }) {
-  const [icu, setIcu] = useState<ICU | null>(null);
-  const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
-
-  const fetchICUData = useCallback(async () => {
-    if (!icuId) return;
-    setLoading(true);
-    try {
-        const { icu: fetchedIcu, error } = await getICUById(icuId);
-        if (error) {
-            toast({ title: 'Error', description: error, variant: 'destructive' });
-        } else if (fetchedIcu) {
-            setIcu(fetchedIcu);
-        }
-    } catch (e) {
-        console.error("Failed to fetch ICU data for dialog", e);
-        toast({ title: 'Error', description: 'Failed to fetch ICU data.', variant: 'destructive' });
-    } finally {
-        setLoading(false);
-    }
-  }, [icuId, toast]);
-
-  useEffect(() => {
-    if (open) {
-        fetchICUData();
-    } else {
-        // Reset state when closing
-        setIcu(null);
-        setLoading(true);
-    }
-  }, [open, fetchICUData]);
-
-  const handleIcuUpdate = useCallback((newIcuState?: ICU) => {
-      onDataChanged(); // Notify parent to refetch its own data
-      if (newIcuState) {
-          setIcu(newIcuState); // Use the more recent state if available
-      } else {
-          fetchICUData(); // Otherwise, refetch data for the dialog
-      }
-  }, [onDataChanged, fetchICUData]);
-
-
   return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-4xl w-full max-h-[90vh] flex flex-col">
@@ -407,18 +361,16 @@ export function HallsBedsManagementDialog({
                 <DialogTitle>Manage Halls &amp; Beds for {icu?.name || 'ICU'}</DialogTitle>
             </DialogHeader>
             <div className="flex-grow overflow-auto pr-6 -mr-6">
-              {loading ? (
+              {!icu ? (
                 <div className="space-y-4">
                     <Skeleton className="h-10 w-1/2" />
                     <Skeleton className="h-64 w-full" />
                 </div>
-              ) : icu ? (
+              ) : (
                 <ManagementContent
                   icu={icu}
-                  onIcuUpdate={handleIcuUpdate}
+                  onIcuUpdate={onDataChanged}
                 />
-              ) : (
-                <div className="flex justify-center items-center h-full"><p>Could not load ICU data.</p></div>
               )}
             </div>
             <DialogFooter className="mt-auto pt-4 border-t">

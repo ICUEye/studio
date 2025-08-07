@@ -884,13 +884,12 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
 
       {isManagementOpen && (
           <HallsBedsManagementDialog
-            icuId={icu.id}
+            icu={icu}
             open={isManagementOpen}
             onOpenChange={setIsManagementOpen}
-            onDataChanged={() => fetchICU()}
+            onDataChanged={fetchICU}
         />
       )}
     </div>
   );
 }
-
