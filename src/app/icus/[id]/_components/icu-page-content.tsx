@@ -189,6 +189,8 @@ const SupervisorAuthDialog = ({ icuId, onAuthenticated }: { icuId: string, onAut
         
         const result = await authenticateSupervisor(icuId, password);
         if(result.success) {
+            setPassword('');
+            setError('');
             setIsOpen(false);
             onAuthenticated();
         } else {
