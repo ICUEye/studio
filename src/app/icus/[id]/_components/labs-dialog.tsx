@@ -17,7 +17,7 @@ interface LabsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   patient: Patient;
-  onPatientUpdate: (patientId: string, updatedPatient: Patient) => void;
+  onPatientUpdate: (partialPatient: Partial<Patient>) => void;
   units: 'mg/dL' | 'µmol/L';
   isParentEditing: boolean;
 }
@@ -105,11 +105,11 @@ export function LabsDialog({ open, onOpenChange, patient, onPatientUpdate, units
 
 
   const handleSave = async () => {
-    const updatedPatient = { ...patient, labs, criticalValues: getCriticalValues(labs, patient) };
-    const result = await updatePatientDetails(updatedPatient);
+    const criticalValues = getCriticalValues(labs, patient);
+    const result = await updatePatientDetails({ id: patient.id, labs, criticalValues });
 
     if (result.success && result.patient) {
-      onPatientUpdate(result.patient.id, result.patient);
+      onPatientUpdate({ labs: result.patient.labs, criticalValues: result.patient.criticalValues });
       setIsEditing(false);
       toast({
           title: 'Success',

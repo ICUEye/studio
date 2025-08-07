@@ -121,8 +121,8 @@ export function PatientDetailsDialog({
     }
   }, []);
 
-  const onPatientUpdate = useCallback((updatedPatient: Patient) => {
-    setPatient(updatedPatient);
+  const onPatientUpdate = useCallback((partialPatient: Partial<Patient>) => {
+    setPatient(prev => ({ ...prev, ...partialPatient }));
   }, []);
 
   useEffect(() => {

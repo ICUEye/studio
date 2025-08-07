@@ -290,7 +290,7 @@ export async function deleteICU(id: string) {
     return { success: true };
 }
 
-export async function updatePatientDetails(patientData: Patient): Promise<{success: boolean, error?: string, patient?: Patient}> {
+export async function updatePatientDetails(patientData: Partial<Patient> & { id: string }): Promise<{success: boolean, error?: string, patient?: Patient}> {
     const currentDb = await getDb();
     
     const patientIndex = currentDb.patients.findIndex(p => p.id === patientData.id);
@@ -298,7 +298,11 @@ export async function updatePatientDetails(patientData: Patient): Promise<{succe
         return { error: "Patient not found." };
     }
 
-    currentDb.patients[patientIndex] = { ...currentDb.patients[patientIndex], ...patientData, lastUpdated: new Date().toISOString() };
+    currentDb.patients[patientIndex] = { 
+        ...currentDb.patients[patientIndex], 
+        ...patientData, 
+        lastUpdated: new Date().toISOString() 
+    };
     
     await writeDb(currentDb);
     revalidatePath('/icus/*');
