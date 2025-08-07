@@ -248,7 +248,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  const [hallFilter, setHallFilter] = useState<string[]>(initialIcu.halls?.map(h => h.id) || []);
+  const [hallFilter, setHallFilter] = useState<string[]>(() => initialIcu.halls?.map(h => h.id) || []);
   
     const [dialogState, setDialogState] = useState<{
         view: 'patient-details' | 'history' | 'labs' | 'sofa-calculator' | 'apache-calculator' | null;
@@ -267,13 +267,15 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
             toast({ title: 'Error', description: error, variant: 'destructive' });
         } else if (fetchedIcu) {
             setIcu(fetchedIcu);
+            // Smartly update hallFilter only if necessary
             setHallFilter(prevFilter => {
                 const currentHallIds = new Set(fetchedIcu.halls?.map(h => h.id) || []);
-                const newFilter = prevFilter.filter(id => currentHallIds.has(id));
-                if (newFilter.length === 0 && fetchedIcu.halls && fetchedIcu.halls.length > 0) {
-                    return fetchedIcu.halls.map(h => h.id);
+                const preservedFilter = prevFilter.filter(id => currentHallIds.has(id));
+                // If a hall was deleted and the filter is now empty, re-select all.
+                if (preservedFilter.length === 0 && currentHallIds.size > 0) {
+                    return Array.from(currentHallIds);
                 }
-                return newFilter;
+                return preservedFilter;
             });
         }
     } catch (e) {
@@ -284,6 +286,8 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     }
   }, [initialIcu.id, toast]);
 
+  // This effect synchronizes the state with the initial prop from the server,
+  // but only when the ICU ID itself changes, preventing loops on data refetch.
   useEffect(() => {
     setIcu(initialIcu);
     setHallFilter(initialIcu.halls?.map(h => h.id) || []);
@@ -893,3 +897,5 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     </div>
   );
 }
+
+    
