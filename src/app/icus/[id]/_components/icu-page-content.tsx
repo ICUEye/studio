@@ -287,7 +287,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
   useEffect(() => {
     setIcu(initialIcu);
     setHallFilter(initialIcu.halls?.map(h => h.id) || []);
-  }, [initialIcu]);
+  }, [initialIcu.id]);
 
   const handleBedClick = (bed: Bed, hall: Hall) => {
     setDialogState({ view: 'patient-details', bed, hallName: hall.name });
