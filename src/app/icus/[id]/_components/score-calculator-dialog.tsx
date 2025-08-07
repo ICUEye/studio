@@ -8,12 +8,14 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { SofaState, ApacheState } from '@/lib/state';
+import type { Patient } from '@/lib/types';
 
 interface ScoreCalculatorDialogProps {
   scoreType: 'sofa' | 'apache';
   units: 'mg/dL' | 'µmol/L';
   age?: number;
   gender?: 'Male' | 'Female';
+  patientLabs?: Patient['labs'];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onScoreCalculated: (scoreType: 'sofa' | 'apache', score: number) => void;
@@ -44,6 +46,7 @@ export function ScoreCalculatorDialog({
     onScoreCalculated,
     age,
     gender,
+    patientLabs,
     sofaState,
     setSofaState,
     apacheState,
@@ -58,18 +61,89 @@ export function ScoreCalculatorDialog({
       localStorage.setItem('apacheState', JSON.stringify(apacheState));
     }
   }, [sofaState, apacheState, scoreType]);
+  
+  const getApacheScoreFromValue = (value: number | undefined, thresholds: { score: string; min?: number; max?: number }[]) => {
+      if (value === undefined || isNaN(value)) return '0';
+      for (const threshold of thresholds) {
+          const { min, max } = threshold;
+          if (min !== undefined && max !== undefined) {
+              if (value >= min && value <= max) return threshold.score;
+          } else if (min !== undefined) {
+              if (value >= min) return threshold.score;
+          } else if (max !== undefined) {
+              if (value <= max) return threshold.score;
+          }
+      }
+      return '0';
+  };
 
   useEffect(() => {
-    if (open && scoreType === 'apache' && age && apacheState.age === '0') {
-        const newApacheState = { ...apacheState };
-        if (age >= 75) newApacheState.age = '6';
-        else if (age >= 65) newApacheState.age = '5';
-        else if (age >= 55) newApacheState.age = '3';
-        else if (age >= 45) newApacheState.age = '2';
-        else newApacheState.age = '0';
-        setApacheState(newApacheState);
+    if (open && scoreType === 'apache') {
+        let newState = { ...apacheState };
+        
+        // Age
+        if (age) {
+            if (age >= 75) newState.age = '6';
+            else if (age >= 65) newState.age = '5';
+            else if (age >= 55) newState.age = '3';
+            else if (age >= 45) newState.age = '2';
+            else newState.age = '0';
+        }
+
+        if (patientLabs) {
+            // Arterial pH
+            newState.arterialPh = getApacheScoreFromValue(Number(patientLabs.ph), [
+                { score: '4', max: 7.14 }, { score: '3', min: 7.15, max: 7.24 },
+                { score: '2', min: 7.25, max: 7.32 }, { score: '0', min: 7.33, max: 7.49 },
+                { score: '1', min: 7.50, max: 7.59 }, { score: '3', min: 7.60, max: 7.69 },
+                { score: '4', min: 7.70 }
+            ]);
+
+            // Serum Sodium
+            newState.serumSodium = getApacheScoreFromValue(Number(patientLabs.na), [
+                { score: '4', max: 110 }, { score: '3', min: 111, max: 119 },
+                { score: '2', min: 120, max: 129 }, { score: '0', min: 130, max: 149 },
+                { score: '1', min: 150, max: 154 }, { score: '2', min: 155, max: 159 },
+                { score: '3', min: 160, max: 179 }, { score: '4', min: 180 }
+            ]);
+
+            // Serum Potassium
+            newState.serumPotassium = getApacheScoreFromValue(Number(patientLabs.k), [
+                 { score: '4', max: 2.4 }, { score: '2', min: 2.5, max: 2.9 },
+                 { score: '1', min: 3.0, max: 3.4 }, { score: '0', min: 3.5, max: 5.4 },
+                 { score: '1', min: 5.5, max: 5.9 }, { score: '3', min: 6.0, max: 6.9 },
+                 { score: '4', min: 7.0 }
+            ]);
+            
+            // Serum Creatinine
+            let crValue = Number(patientLabs.cr);
+            if (units === 'µmol/L' && !isNaN(crValue)) {
+                crValue = crValue / 88.4; // Convert to mg/dL
+            }
+             newState.serumCreatinine = getApacheScoreFromValue(crValue, [
+                { score: '0', max: 1.4 }, { score: '2', min: 1.5, max: 1.9 },
+                { score: '3', min: 2.0, max: 3.4 }, { score: '4', min: 3.5 }
+            ]);
+
+            // Hematocrit
+            newState.hematocrit = getApacheScoreFromValue(Number(patientLabs.hgb) * 3, [ // Approx Hct from Hgb
+                { score: '4', max: 19.9 }, { score: '2', min: 20, max: 29.9 },
+                { score: '0', min: 30, max: 45.9 }, { score: '1', min: 46, max: 49.9 },
+                { score: '2', min: 50, max: 59.9 }, { score: '4', min: 60 }
+            ]);
+            
+            // WBC
+            newState.wbc = getApacheScoreFromValue(Number(patientLabs.wbc), [
+                { score: '4', max: 0.9 }, { score: '2', min: 1, max: 2.9 },
+                { score: '0', min: 3, max: 14.9 }, { score: '1', min: 15, max: 19.9 },
+                { score: '2', min: 20, max: 39.9 }, { score: '4', min: 40 }
+            ]);
+        }
+        
+        setApacheState(newState);
     }
-  }, [open, scoreType, age, apacheState, setApacheState]); 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const calculateSofaScore = () => {
     return Object.values(sofaState).reduce((sum, value) => sum + Number(value), 0);
@@ -197,50 +271,50 @@ export function ScoreCalculatorDialog({
         </SelectWithLabel>
         <SelectWithLabel label="Rectal Temperature (°C)" id="apache-temp" value={apacheState.temperature} onValueChange={v => handleApacheChange('temperature', v)}>
             <SelectItem value="0">36 - 38.4</SelectItem>
-            <SelectItem value="1">34 - 35.9 or 38.5 - 38.9</SelectItem>
+            <SelectItem value="1">34 - 35.9 OR 38.5 - 38.9</SelectItem>
             <SelectItem value="2">32 - 33.9</SelectItem>
-            <SelectItem value="3">30 - 31.9 or 39 - 40.9</SelectItem>
-            <SelectItem value="4">&lt;= 29.9 or &gt;= 41</SelectItem>
+            <SelectItem value="3">30 - 31.9 OR 39 - 40.9</SelectItem>
+            <SelectItem value="4">&lt;= 29.9 OR &gt;= 41</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Mean Arterial Pressure (mmHg)" id="apache-map" value={apacheState.map} onValueChange={v => handleApacheChange('map', v)}>
             <SelectItem value="0">70 - 109</SelectItem>
-            <SelectItem value="2">50 - 69 or 110 - 129</SelectItem>
+            <SelectItem value="2">50 - 69 OR 110 - 129</SelectItem>
             <SelectItem value="3">130 - 159</SelectItem>
-            <SelectItem value="4">&lt;= 49 or &gt;= 160</SelectItem>
+            <SelectItem value="4">&lt;= 49 OR &gt;= 160</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Heart Rate (beats/min)" id="apache-hr" value={apacheState.heartRate} onValueChange={v => handleApacheChange('heartRate', v)}>
             <SelectItem value="0">70 - 109</SelectItem>
-            <SelectItem value="2">55 - 69 or 110 - 139</SelectItem>
-            <SelectItem value="3">40 - 54 or 140 - 179</SelectItem>
-            <SelectItem value="4">&lt;= 39 or &gt;= 180</SelectItem>
+            <SelectItem value="2">55 - 69 OR 110 - 139</SelectItem>
+            <SelectItem value="3">40 - 54 OR 140 - 179</SelectItem>
+            <SelectItem value="4">&lt;= 39 OR &gt;= 180</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Respiratory Rate (breaths/min)" id="apache-rr" value={apacheState.respiratoryRate} onValueChange={v => handleApacheChange('respiratoryRate', v)}>
             <SelectItem value="0">12 - 24</SelectItem>
-            <SelectItem value="1">10 - 11 or 25 - 34</SelectItem>
+            <SelectItem value="1">10 - 11 OR 25 - 34</SelectItem>
             <SelectItem value="2">6 - 9</SelectItem>
             <SelectItem value="3">35 - 49</SelectItem>
-            <SelectItem value="4">&lt;= 5 or &gt;= 50</SelectItem>
+            <SelectItem value="4">&lt;= 5 OR &gt;= 50</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Arterial pH" id="apache-ph" value={apacheState.arterialPh} onValueChange={v => handleApacheChange('arterialPh', v)}>
             <SelectItem value="0">7.33 - 7.49</SelectItem>
             <SelectItem value="1">7.5 - 7.59</SelectItem>
             <SelectItem value="2">7.25 - 7.32</SelectItem>
-            <SelectItem value="3">7.15 - 7.24 or 7.6 - 7.69</SelectItem>
-            <SelectItem value="4">&lt; 7.15 or &gt;= 7.7</SelectItem>
+            <SelectItem value="3">7.15 - 7.24 OR 7.6 - 7.69</SelectItem>
+            <SelectItem value="4">&lt; 7.15 OR &gt;= 7.7</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Serum Sodium (mmol/L)" id="apache-sodium" value={apacheState.serumSodium} onValueChange={v => handleApacheChange('serumSodium', v)}>
             <SelectItem value="0">130 - 149</SelectItem>
             <SelectItem value="1">150 - 154</SelectItem>
-            <SelectItem value="2">120 - 129 or 155 - 159</SelectItem>
-            <SelectItem value="3">111 - 119 or 160 - 179</SelectItem>
-            <SelectItem value="4">&lt;= 110 or &gt;= 180</SelectItem>
+            <SelectItem value="2">120 - 129 OR 155 - 159</SelectItem>
+            <SelectItem value="3">111 - 119 OR 160 - 179</SelectItem>
+            <SelectItem value="4">&lt;= 110 OR &gt;= 180</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="Serum Potassium (mmol/L)" id="apache-potassium" value={apacheState.serumPotassium} onValueChange={v => handleApacheChange('serumPotassium', v)}>
             <SelectItem value="0">3.5 - 5.4</SelectItem>
-            <SelectItem value="1">3 - 3.4 or 5.5 - 5.9</SelectItem>
+            <SelectItem value="1">3 - 3.4 OR 5.5 - 5.9</SelectItem>
             <SelectItem value="2">2.5 - 2.9</SelectItem>
             <SelectItem value="3">6 - 6.9</SelectItem>
-            <SelectItem value="4">&lt; 2.5 or &gt;= 7</SelectItem>
+            <SelectItem value="4">&lt; 2.5 OR &gt;= 7</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label={getApacheCreatinineLabel()} id="apache-creatinine" value={apacheState.serumCreatinine} onValueChange={v => handleApacheChange('serumCreatinine', v)}>
             {units === 'mg/dL' ? (
@@ -262,14 +336,14 @@ export function ScoreCalculatorDialog({
         <SelectWithLabel label="Hematocrit (%)" id="apache-hct" value={apacheState.hematocrit} onValueChange={v => handleApacheChange('hematocrit', v)}>
             <SelectItem value="0">30 - 45.9</SelectItem>
             <SelectItem value="1">46 - 49.9</SelectItem>
-            <SelectItem value="2">20 - 29.9 or 50 - 59.9</SelectItem>
-            <SelectItem value="4">&lt; 20 or &gt;= 60</SelectItem>
+            <SelectItem value="2">20 - 29.9 OR 50 - 59.9</SelectItem>
+            <SelectItem value="4">&lt; 20 OR &gt;= 60</SelectItem>
         </SelectWithLabel>
         <SelectWithLabel label="White Blood Count (1000s)" id="apache-wbc" value={apacheState.wbc} onValueChange={v => handleApacheChange('wbc', v)}>
             <SelectItem value="0">3 - 14.9</SelectItem>
-            <SelectItem value="1">15 - 19.9</SelectItem>
-            <SelectItem value="2">1 - 2.9 or 20 - 39.9</SelectItem>
-            <SelectItem value="4">&lt; 1 or &gt;= 40</SelectItem>
+            <SelectItem value="1">1 - 2.9 OR 15 - 19.9</SelectItem>
+            <SelectItem value="2">20 - 39.9</SelectItem>
+            <SelectItem value="4">&lt; 1 OR &gt;= 40</SelectItem>
         </SelectWithLabel>
          <SelectWithLabel label="Glasgow Coma Score (GCS)" id="apache-gcs" value={apacheState.gcs} onValueChange={v => handleApacheChange('gcs', v)}>
             <SelectItem value="15">15</SelectItem>
@@ -307,5 +381,3 @@ export function ScoreCalculatorDialog({
     </Dialog>
   );
 }
-
-    

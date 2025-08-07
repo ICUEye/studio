@@ -531,6 +531,7 @@ export function PatientDetailsDialog({
                 units={units}
                 age={patient.age}
                 gender={patient.gender}
+                patientLabs={patient.labs}
                 open={subDialog === 'sofa' || subDialog === 'apache'}
                 onOpenChange={(open) => !open && setSubDialog(null)}
                 onScoreCalculated={handleScoreCalculated}
