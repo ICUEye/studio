@@ -1,4 +1,5 @@
 
+
 export interface SofaState {
   respiration: string;
   coagulation: string;
@@ -47,7 +48,8 @@ export const initialApacheState: ApacheState = {
     serumCreatinine: '0',
     hematocrit: '0',
     wbc: '0',
-    gcs: '0',
+    gcs: '15',
     age: '0',
     chronicHealth: '0'
 };
+
