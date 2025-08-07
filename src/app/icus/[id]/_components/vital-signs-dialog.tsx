@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { Patient, VitalSigns } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -22,10 +22,13 @@ interface VitalSignsDialogProps {
 
 const vitalFields = [
     { key: 'temperature', label: 'Temperature', unit: '°C' },
-    { key: 'map', label: 'Mean Arterial Pressure', unit: 'mmHg' },
+    { key: 'systolicBp', label: 'Systolic BP', unit: 'mmHg' },
+    { key: 'diastolicBp', label: 'Diastolic BP', unit: 'mmHg' },
+    { key: 'map', label: 'Mean Arterial Pressure', unit: 'mmHg', readonly: true },
     { key: 'heartRate', label: 'Heart Rate', unit: 'bpm' },
     { key: 'respiratoryRate', label: 'Respiratory Rate', unit: 'bpm' },
     { key: 'gcs', label: 'Glasgow Coma Scale', unit: '' },
+    { key: 'spo2', label: 'Pulse Oximeter', unit: '%' },
 ];
 
 
@@ -41,12 +44,25 @@ export function VitalSignsDialog({ open, onOpenChange, patient, onPatientUpdate,
 
   const { toast } = useToast();
 
+  const calculatedMap = useMemo(() => {
+    const sbp = Number(vitals.systolicBp);
+    const dbp = Number(vitals.diastolicBp);
+    if (!isNaN(sbp) && !isNaN(dbp) && sbp > 0 && dbp > 0) {
+        return Math.round((1/3 * sbp) + (2/3 * dbp));
+    }
+    return '';
+  }, [vitals.systolicBp, vitals.diastolicBp]);
+
   const handleVitalChange = (key: keyof VitalSigns, value: string) => {
     setVitals(prev => ({ ...prev, [key]: value }));
   };
   
   const handleSave = async () => {
-    const result = await updatePatientDetails({ id: patient.id, vitalSigns: vitals });
+    const dataToSave: VitalSigns = {
+        ...vitals,
+        map: calculatedMap,
+    };
+    const result = await updatePatientDetails({ id: patient.id, vitalSigns: dataToSave });
 
     if (result.success && result.patient) {
       onPatientUpdate({ vitalSigns: result.patient.vitalSigns });
@@ -85,7 +101,8 @@ export function VitalSignsDialog({ open, onOpenChange, patient, onPatientUpdate,
         </DialogHeader>
         <ScrollArea className="max-h-[60vh] pr-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 py-4">
-            {vitalFields.map(({ key, label, unit }) => {
+            {vitalFields.map(({ key, label, unit, readonly }) => {
+                const value = key === 'map' ? calculatedMap : (vitals as any)[key] || '';
                 return (
                     <div key={key} className="space-y-2">
                         <Label htmlFor={`vital-${key}`}>
@@ -94,11 +111,13 @@ export function VitalSignsDialog({ open, onOpenChange, patient, onPatientUpdate,
                         </Label>
                         <Input
                             id={`vital-${key}`}
-                            value={(vitals as any)[key] || ''}
+                            value={value}
                             onChange={(e) => handleVitalChange(key as keyof VitalSigns, e.target.value)}
-                            disabled={!isEditing}
+                            disabled={!isEditing || readonly}
+                            readOnly={readonly}
                             type="number"
                             step="any"
+                            className={readonly ? "font-bold bg-muted/50" : ""}
                         />
                     </div>
                 )

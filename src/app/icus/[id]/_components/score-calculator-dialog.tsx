@@ -52,9 +52,13 @@ export function ScoreCalculatorDialog({
   useEffect(() => {
     // Save state to local storage whenever it changes
     if (scoreType === 'sofa') {
-      localStorage.setItem('sofaState', JSON.stringify(sofaState));
+      try {
+        localStorage.setItem('sofaState', JSON.stringify(sofaState));
+      } catch (e) { console.error("Failed to save SOFA state:", e) }
     } else if (scoreType === 'apache') {
-      localStorage.setItem('apacheState', JSON.stringify(apacheState));
+      try {
+        localStorage.setItem('apacheState', JSON.stringify(apacheState));
+      } catch (e) { console.error("Failed to save APACHE state:", e) }
     }
   }, [sofaState, apacheState, scoreType]);
   
@@ -75,6 +79,7 @@ export function ScoreCalculatorDialog({
 
   useEffect(() => {
     if (open && scoreType === 'apache') {
+        // Create a temporary state to avoid multiple re-renders
         let newState = { ...apacheState };
         
         // Age
@@ -161,14 +166,18 @@ export function ScoreCalculatorDialog({
                 { score: '4', min: 50 }
             ]);
             if(patientData.vitalSigns.gcs) {
-                newState.gcs = String(patientData.vitalSigns.gcs);
+                 const gcsValue = Number(patientData.vitalSigns.gcs);
+                 if (!isNaN(gcsValue) && gcsValue >= 3 && gcsValue <= 15) {
+                    newState.gcs = String(gcsValue);
+                }
             }
         }
         
+        // Update the state once with all the changes
         setApacheState(newState);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, patientData]);
 
   const calculateSofaScore = () => {
     return Object.values(sofaState).reduce((sum, value) => sum + Number(value), 0);

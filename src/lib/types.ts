@@ -2,10 +2,13 @@
 
 export interface VitalSigns {
     temperature?: number | string;
+    systolicBp?: number | string;
+    diastolicBp?: number | string;
     map?: number | string;
     heartRate?: number | string;
     respiratoryRate?: number | string;
     gcs?: number | string;
+    spo2?: number | string;
 }
 
 export interface Patient {
