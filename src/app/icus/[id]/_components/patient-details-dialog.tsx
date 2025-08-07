@@ -220,8 +220,8 @@ export function PatientDetailsDialog({
                 <div className="space-y-4 py-4">
                   {isNew ? (
                     <div className="space-y-4">
-                       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-                            <div className="space-y-2 md:col-span-2">
+                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                            <div className="space-y-2 lg:col-span-2">
                                 <Label htmlFor="patient-name">Patient Name</Label>
                                 <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
                             </div>
