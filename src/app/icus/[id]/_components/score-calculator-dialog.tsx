@@ -51,6 +51,15 @@ export function ScoreCalculatorDialog({
 }: ScoreCalculatorDialogProps) {
 
   useEffect(() => {
+    // Save state to local storage whenever it changes
+    if (scoreType === 'sofa') {
+      localStorage.setItem('sofaState', JSON.stringify(sofaState));
+    } else if (scoreType === 'apache') {
+      localStorage.setItem('apacheState', JSON.stringify(apacheState));
+    }
+  }, [sofaState, apacheState, scoreType]);
+
+  useEffect(() => {
     if (open && scoreType === 'apache' && age && apacheState.age === '0') {
         const newApacheState = { ...apacheState };
         if (age >= 75) newApacheState.age = '6';
@@ -67,7 +76,10 @@ export function ScoreCalculatorDialog({
   };
 
   const calculateApacheScore = () => {
-    const score = Object.values(apacheState).reduce((sum, value) => sum + Number(value), 0);
+    const score = Object.values(apacheState).reduce((sum, value) => {
+        if(value === apacheState.gcs) return sum; // GCS is handled separately
+        return sum + Number(value);
+    }, 0);
     // The GCS score is subtracted from 15 to get the points.
     const gcsPoints = 15 - Number(apacheState.gcs);
     return score + gcsPoints;
@@ -183,21 +195,6 @@ export function ScoreCalculatorDialog({
             <SelectItem value="2">Non-operative or emergency post-operative</SelectItem>
             <SelectItem value="5">Elective post-operative</SelectItem>
         </SelectWithLabel>
-        <SelectWithLabel label="Glasgow Coma Score (GCS)" id="apache-gcs" value={apacheState.gcs} onValueChange={v => handleApacheChange('gcs', v)}>
-            <SelectItem value="15">15</SelectItem>
-            <SelectItem value="14">14</SelectItem>
-            <SelectItem value="13">13</SelectItem>
-            <SelectItem value="12">12</SelectItem>
-            <SelectItem value="11">11</SelectItem>
-            <SelectItem value="10">10</SelectItem>
-            <SelectItem value="9">9</SelectItem>
-            <SelectItem value="8">8</SelectItem>
-            <SelectItem value="7">7</SelectItem>
-            <SelectItem value="6">6</SelectItem>
-            <SelectItem value="5">5</SelectItem>
-            <SelectItem value="4">4</SelectItem>
-            <SelectItem value="3">3</SelectItem>
-        </SelectWithLabel>
         <SelectWithLabel label="Rectal Temperature (°C)" id="apache-temp" value={apacheState.temperature} onValueChange={v => handleApacheChange('temperature', v)}>
             <SelectItem value="0">36 - 38.4</SelectItem>
             <SelectItem value="1">34 - 35.9 or 38.5 - 38.9</SelectItem>
@@ -273,6 +270,21 @@ export function ScoreCalculatorDialog({
             <SelectItem value="1">15 - 19.9</SelectItem>
             <SelectItem value="2">1 - 2.9 or 20 - 39.9</SelectItem>
             <SelectItem value="4">&lt; 1 or &gt;= 40</SelectItem>
+        </SelectWithLabel>
+         <SelectWithLabel label="Glasgow Coma Score (GCS)" id="apache-gcs" value={apacheState.gcs} onValueChange={v => handleApacheChange('gcs', v)}>
+            <SelectItem value="15">15</SelectItem>
+            <SelectItem value="14">14</SelectItem>
+            <SelectItem value="13">13</SelectItem>
+            <SelectItem value="12">12</SelectItem>
+            <SelectItem value="11">11</SelectItem>
+            <SelectItem value="10">10</SelectItem>
+            <SelectItem value="9">9</SelectItem>
+            <SelectItem value="8">8</SelectItem>
+            <SelectItem value="7">7</SelectItem>
+            <SelectItem value="6">6</SelectItem>
+            <SelectItem value="5">5</SelectItem>
+            <SelectItem value="4">4</SelectItem>
+            <SelectItem value="3">3</SelectItem>
         </SelectWithLabel>
       </div>
     </ScrollArea>
