@@ -133,8 +133,22 @@ export function ScoreCalculatorDialog({
                 { score: '4', max: 5 }
             ], false);
         }
-        // Note: Respiration and Cardiovascular are complex and depend on treatments
-        // not just simple values, so they are not auto-populated.
+        if (patientData.vitalSigns?.map) {
+            const map = Number(patientData.vitalSigns.map);
+             if (!isNaN(map)) {
+                // For scores 2, 3, 4, we can't reliably determine from free text.
+                // But we can determine scores 0 and 1.
+                if (!patientData.vasopressors) {
+                    if (map >= 70) {
+                        newState.cardiovascular = '0';
+                    } else {
+                        newState.cardiovascular = '1';
+                    }
+                }
+            }
+        }
+        // Note: Respiration is complex and depends on treatments
+        // not just simple values, so it is not auto-populated.
         setSofaState(newState);
 
     } else if (scoreType === 'apache') {
@@ -150,73 +164,73 @@ export function ScoreCalculatorDialog({
 
         if (patientData.labs) {
             newState.arterialPh = getScoreFromValue(Number(patientData.labs.ph), [
-                { score: '4', max: 7.14 }, { score: '3', min: 7.15, max: 7.24 },
-                { score: '2', min: 7.25, max: 7.32 }, { score: '0', min: 7.33, max: 7.49 },
-                { score: '1', min: 7.50, max: 7.59 }, { score: '3', min: 7.60, max: 7.69 },
-                { score: '4', min: 7.70 }
-            ]);
+                { score: '4', min: 7.70 }, { score: '3', min: 7.60, max: 7.69 },
+                { score: '1', min: 7.50, max: 7.59 }, { score: '0', min: 7.33, max: 7.49 },
+                { score: '2', min: 7.25, max: 7.32 }, { score: '3', min: 7.15, max: 7.24 },
+                { score: '4', max: 7.14 }
+            ], false);
             newState.serumSodium = getScoreFromValue(Number(patientData.labs.na), [
-                { score: '4', max: 110 }, { score: '3', min: 111, max: 119 },
-                { score: '2', min: 120, max: 129 }, { score: '0', min: 130, max: 149 },
-                { score: '1', min: 150, max: 154 }, { score: '2', min: 155, max: 159 },
-                { score: '3', min: 160, max: 179 }, { score: '4', min: 180 }
-            ]);
+                { score: '4', min: 180 }, { score: '3', min: 160, max: 179 },
+                { score: '2', min: 155, max: 159 }, { score: '1', min: 150, max: 154 },
+                { score: '0', min: 130, max: 149 }, { score: '2', min: 120, max: 129 },
+                { score: '3', min: 111, max: 119 }, { score: '4', max: 110 }
+            ], false);
             newState.serumPotassium = getScoreFromValue(Number(patientData.labs.k), [
-                 { score: '4', max: 2.4 }, { score: '2', min: 2.5, max: 2.9 },
-                 { score: '1', min: 3.0, max: 3.4 }, { score: '0', min: 3.5, max: 5.4 },
-                 { score: '1', min: 5.5, max: 5.9 }, { score: '3', min: 6.0, max: 6.9 },
-                 { score: '4', min: 7.0 }
-            ]);
+                 { score: '4', min: 7.0 }, { score: '3', min: 6.0, max: 6.9 },
+                 { score: '1', min: 5.5, max: 5.9 }, { score: '0', min: 3.5, max: 5.4 },
+                 { score: '1', min: 3.0, max: 3.4 }, { score: '2', min: 2.5, max: 2.9 },
+                 { score: '4', max: 2.4 }
+            ], false);
             
             let crValue = Number(patientData.labs.cr);
             if (units === 'µmol/L' && !isNaN(crValue)) {
                 crValue = crValue / 88.4; // Convert to mg/dL
             }
              newState.serumCreatinine = getScoreFromValue(crValue, [
-                { score: '0', max: 1.4 }, { score: '2', min: 1.5, max: 1.9 },
-                { score: '3', min: 2.0, max: 3.4 }, { score: '4', min: 3.5 }
-            ]);
+                { score: '4', min: 3.5 }, { score: '3', min: 2.0, max: 3.4 },
+                { score: '2', min: 1.5, max: 1.9 }, { score: '0', max: 1.4 }
+            ], false);
 
             const hgb = Number(patientData.labs.hgb);
             if(hgb > 0) {
               newState.hematocrit = getScoreFromValue(hgb * 3, [ // Approx Hct from Hgb
-                  { score: '4', max: 19.9 }, { score: '2', min: 20, max: 29.9 },
-                  { score: '0', min: 30, max: 45.9 }, { score: '1', min: 46, max: 49.9 },
-                  { score: '2', min: 50, max: 59.9 }, { score: '4', min: 60 }
-              ]);
+                  { score: '4', min: 60 }, { score: '2', min: 50, max: 59.9 },
+                  { score: '1', min: 46, max: 49.9 }, { score: '0', min: 30, max: 45.9 },
+                  { score: '2', min: 20, max: 29.9 }, { score: '4', max: 19.9 }
+              ], false);
             }
             
             newState.wbc = getScoreFromValue(Number(patientData.labs.wbc), [
-                { score: '4', max: 0.9 }, { score: '2', min: 1, max: 2.9 },
-                { score: '0', min: 3, max: 14.9 }, { score: '1', min: 15, max: 19.9 },
-                { score: '2', min: 20, max: 39.9 }, { score: '4', min: 40 }
-            ]);
+                { score: '4', min: 40 }, { score: '2', min: 20, max: 39.9 },
+                { score: '1', min: 15, max: 19.9 }, { score: '0', min: 3, max: 14.9 },
+                { score: '2', min: 1, max: 2.9 }, { score: '4', max: 0.9 }
+            ], false);
         }
         
         if (patientData.vitalSigns) {
             newState.temperature = getScoreFromValue(Number(patientData.vitalSigns.temperature), [
-                { score: '4', max: 29.9 }, { score: '3', min: 30, max: 31.9 },
-                { score: '2', min: 32, max: 33.9 }, { score: '1', min: 34, max: 35.9 },
-                { score: '0', min: 36, max: 38.4 }, { score: '1', min: 38.5, max: 38.9 },
-                { score: '3', min: 39, max: 40.9 }, { score: '4', min: 41 }
-            ]);
+                { score: '4', min: 41 }, { score: '3', min: 39, max: 40.9 },
+                { score: '1', min: 38.5, max: 38.9 }, { score: '0', min: 36, max: 38.4 },
+                { score: '1', min: 34, max: 35.9 }, { score: '2', min: 32, max: 33.9 },
+                { score: '3', min: 30, max: 31.9 }, { score: '4', max: 29.9 }
+            ], false);
             newState.map = getScoreFromValue(Number(patientData.vitalSigns.map), [
-                { score: '4', max: 49 }, { score: '2', min: 50, max: 69 },
-                { score: '0', min: 70, max: 109 }, { score: '2', min: 110, max: 129 },
-                { score: '3', min: 130, max: 159 }, { score: '4', min: 160 }
-            ]);
+                { score: '4', min: 160 }, { score: '3', min: 130, max: 159 },
+                { score: '2', min: 110, max: 129 }, { score: '0', min: 70, max: 109 },
+                { score: '2', min: 50, max: 69 }, { score: '4', max: 49 }
+            ], false);
             newState.heartRate = getScoreFromValue(Number(patientData.vitalSigns.heartRate), [
-                { score: '4', max: 39 }, { score: '3', min: 40, max: 54 },
-                { score: '2', min: 55, max: 69 }, { score: '0', min: 70, max: 109 },
-                { score: '2', min: 110, max: 139 }, { score: '3', min: 140, max: 179 },
-                { score: '4', min: 180 }
-            ]);
+                { score: '4', min: 180 }, { score: '3', min: 140, max: 179 },
+                { score: '2', min: 110, max: 139 }, { score: '0', min: 70, max: 109 },
+                { score: '2', min: 55, max: 69 }, { score: '3', min: 40, max: 54 },
+                { score: '4', max: 39 }
+            ], false);
             newState.respiratoryRate = getScoreFromValue(Number(patientData.vitalSigns.respiratoryRate), [
-                { score: '4', max: 5 }, { score: '2', min: 6, max: 9 },
-                { score: '1', min: 10, max: 11 }, { score: '0', min: 12, max: 24 },
-                { score: '1', min: 25, max: 34 }, { score: '3', min: 35, max: 49 },
-                { score: '4', min: 50 }
-            ]);
+                { score: '4', min: 50 }, { score: '3', min: 35, max: 49 },
+                { score: '1', min: 25, max: 34 }, { score: '0', min: 12, max: 24 },
+                { score: '1', min: 10, max: 11 }, { score: '2', min: 6, max: 9 },
+                { score: '4', max: 5 }
+            ], false);
             if(patientData.vitalSigns.gcs) {
                  const gcsValue = Number(patientData.vitalSigns.gcs);
                  if (!isNaN(gcsValue) && gcsValue >= 3 && gcsValue <= 15) {
@@ -465,3 +479,6 @@ export function ScoreCalculatorDialog({
     </Dialog>
   );
 }
+
+
+    
