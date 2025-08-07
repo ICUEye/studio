@@ -33,6 +33,8 @@ async function writeDb(data: Db): Promise<void> {
  */
 async function initializeDb(): Promise<Db> {
   try {
+    // Check if file exists first to avoid unnecessary read errors on first run.
+    await fs.access(dbPath);
     const fileContent = await fs.readFile(dbPath, 'utf-8');
     db = JSON.parse(fileContent);
   } catch (error: any) {
@@ -559,5 +561,3 @@ export async function getSummary(icuId: string): Promise<SummaryData | null> {
     }
     return summary;
 }
-
-    
