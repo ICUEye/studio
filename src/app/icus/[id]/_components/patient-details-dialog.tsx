@@ -220,8 +220,8 @@ export function PatientDetailsDialog({
                 <div className="space-y-4 py-4">
                   {isNew ? (
                     <div className="space-y-4">
-                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <div className="space-y-2">
+                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                            <div className="space-y-2 lg:col-span-2">
                                 <Label htmlFor="patient-name">Patient Name</Label>
                                 <Input id="patient-name" value={patient.name} onChange={(e) => handleChange('name', e.target.value)} required />
                             </div>
@@ -243,6 +243,18 @@ export function PatientDetailsDialog({
                                 <Label htmlFor="age">Age</Label>
                                 <Input id="age" type="number" value={patient.age || ''} onChange={(e) => handleChange('age', parseInt(e.target.value) || 0)} required />
                             </div>
+                             <div className="space-y-2">
+                                  <Label htmlFor="gender">Gender</Label>
+                                  <Select value={patient.gender} onValueChange={(value) => handleChange('gender', value)} required>
+                                      <SelectTrigger id="gender">
+                                          <SelectValue placeholder="Select" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                          <SelectItem value="Male">Male</SelectItem>
+                                          <SelectItem value="Female">Female</SelectItem>
+                                      </SelectContent>
+                                  </Select>
+                              </div>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                              <div className="space-y-2">
@@ -558,3 +570,5 @@ export function PatientDetailsDialog({
         </>
   );
 }
+
+    
