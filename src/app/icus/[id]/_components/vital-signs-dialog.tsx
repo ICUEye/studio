@@ -58,6 +58,26 @@ export function VitalSignsDialog({ open, onOpenChange, patient, onPatientUpdate,
   };
   
   const handleSave = async () => {
+    const gcs = vitals.gcs ? Number(vitals.gcs) : undefined;
+    if (gcs !== undefined && (gcs < 3 || gcs > 15)) {
+        toast({
+            title: 'Invalid GCS',
+            description: 'Glasgow Coma Scale must be between 3 and 15.',
+            variant: 'destructive',
+        });
+        return;
+    }
+
+    const spo2 = vitals.spo2 ? Number(vitals.spo2) : undefined;
+    if (spo2 !== undefined && (spo2 < 0 || spo2 > 100)) {
+        toast({
+            title: 'Invalid SpO2',
+            description: 'Pulse Oximeter must be between 0 and 100.',
+            variant: 'destructive',
+        });
+        return;
+    }
+
     const dataToSave: VitalSigns = {
         ...vitals,
         map: calculatedMap,
