@@ -565,3 +565,5 @@ export async function getSummary(icuId: string): Promise<SummaryData | null> {
     }
     return summary;
 }
+
+    
