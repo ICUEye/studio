@@ -62,9 +62,14 @@ export function ScoreCalculatorDialog({
     }
   }, [sofaState, apacheState, scoreType]);
   
-  const getApacheScoreFromValue = (value: number | undefined, thresholds: { score: string; min?: number; max?: number }[]) => {
+  const getScoreFromValue = (value: number | undefined, thresholds: { score: string; min?: number; max?: number }[], isAscending = true) => {
       if (value === undefined || isNaN(value)) return '0';
-      for (const threshold of thresholds) {
+      
+      const sortedThresholds = isAscending 
+        ? thresholds.sort((a,b) => (a.min ?? -Infinity) - (b.min ?? -Infinity))
+        : thresholds.sort((a,b) => (b.max ?? Infinity) - (a.max ?? Infinity));
+
+      for (const threshold of sortedThresholds) {
           const { min, max } = threshold;
           if (min !== undefined && max !== undefined) {
               if (value >= min && value <= max) return threshold.score;
@@ -78,63 +83,110 @@ export function ScoreCalculatorDialog({
   };
 
   useEffect(() => {
-    if (open && scoreType === 'apache') {
-        // Create a temporary state to avoid multiple re-renders
+    if (!open) return;
+
+    if (scoreType === 'sofa') {
+        let newState = { ...sofaState };
+        if (patientData.labs) {
+             const platelets = Number(patientData.labs.platelets);
+             newState.coagulation = getScoreFromValue(platelets, [
+                { score: '0', min: 150 }, { score: '1', min: 100, max: 149 },
+                { score: '2', min: 50, max: 99 }, { score: '3', min: 20, max: 49 },
+                { score: '4', max: 19 }
+             ], false);
+
+             const bilirubin = Number(patientData.labs.cr);
+             if (units === 'mg/dL') {
+                newState.liver = getScoreFromValue(bilirubin, [
+                    { score: '0', max: 1.1 }, { score: '1', min: 1.2, max: 1.9 },
+                    { score: '2', min: 2.0, max: 5.9 }, { score: '3', min: 6.0, max: 11.9 },
+                    { score: '4', min: 12.0 }
+                ]);
+             } else { // µmol/L
+                newState.liver = getScoreFromValue(bilirubin, [
+                    { score: '0', max: 19 }, { score: '1', min: 20, max: 32 },
+                    { score: '2', min: 33, max: 101 }, { score: '3', min: 102, max: 204 },
+                    { score: '4', min: 205 }
+                ]);
+             }
+
+             const creatinine = Number(patientData.labs.cr);
+             if (units === 'mg/dL') {
+                newState.renal = getScoreFromValue(creatinine, [
+                     { score: '0', max: 1.1 }, { score: '1', min: 1.2, max: 1.9 },
+                     { score: '2', min: 2.0, max: 3.4 }, { score: '3', min: 3.5, max: 4.9 },
+                     { score: '4', min: 5.0 }
+                ]);
+             } else { // µmol/L
+                newState.renal = getScoreFromValue(creatinine, [
+                    { score: '0', max: 109 }, { score: '1', min: 110, max: 170 },
+                    { score: '2', min: 171, max: 299 }, { score: '3', min: 300, max: 440 },
+                    { score: '4', min: 441 }
+                ]);
+             }
+        }
+        if (patientData.vitalSigns?.gcs) {
+            const gcs = Number(patientData.vitalSigns.gcs);
+            newState.cns = getScoreFromValue(gcs, [
+                { score: '0', min: 15, max: 15 }, { score: '1', min: 13, max: 14 },
+                { score: '2', min: 10, max: 12 }, { score: '3', min: 6, max: 9 },
+                { score: '4', max: 5 }
+            ], false);
+        }
+        // Note: Respiration and Cardiovascular are complex and depend on treatments
+        // not just simple values, so they are not auto-populated.
+        setSofaState(newState);
+
+    } else if (scoreType === 'apache') {
         let newState = { ...apacheState };
         
-        // Age
         if (patientData.age) {
-            if (patientData.age >= 75) newState.age = '6';
-            else if (patientData.age >= 65) newState.age = '5';
-            else if (patientData.age >= 55) newState.age = '3';
-            else if (patientData.age >= 45) newState.age = '2';
-            else newState.age = '0';
+            newState.age = getScoreFromValue(patientData.age, [
+                { score: '0', max: 44 }, { score: '2', min: 45, max: 54 },
+                { score: '3', min: 55, max: 64 }, { score: '5', min: 65, max: 74 },
+                { score: '6', min: 75 }
+            ]);
         }
 
         if (patientData.labs) {
-            // Arterial pH
-            newState.arterialPh = getApacheScoreFromValue(Number(patientData.labs.ph), [
+            newState.arterialPh = getScoreFromValue(Number(patientData.labs.ph), [
                 { score: '4', max: 7.14 }, { score: '3', min: 7.15, max: 7.24 },
                 { score: '2', min: 7.25, max: 7.32 }, { score: '0', min: 7.33, max: 7.49 },
                 { score: '1', min: 7.50, max: 7.59 }, { score: '3', min: 7.60, max: 7.69 },
                 { score: '4', min: 7.70 }
             ]);
-
-            // Serum Sodium
-            newState.serumSodium = getApacheScoreFromValue(Number(patientData.labs.na), [
+            newState.serumSodium = getScoreFromValue(Number(patientData.labs.na), [
                 { score: '4', max: 110 }, { score: '3', min: 111, max: 119 },
                 { score: '2', min: 120, max: 129 }, { score: '0', min: 130, max: 149 },
                 { score: '1', min: 150, max: 154 }, { score: '2', min: 155, max: 159 },
                 { score: '3', min: 160, max: 179 }, { score: '4', min: 180 }
             ]);
-
-            // Serum Potassium
-            newState.serumPotassium = getApacheScoreFromValue(Number(patientData.labs.k), [
+            newState.serumPotassium = getScoreFromValue(Number(patientData.labs.k), [
                  { score: '4', max: 2.4 }, { score: '2', min: 2.5, max: 2.9 },
                  { score: '1', min: 3.0, max: 3.4 }, { score: '0', min: 3.5, max: 5.4 },
                  { score: '1', min: 5.5, max: 5.9 }, { score: '3', min: 6.0, max: 6.9 },
                  { score: '4', min: 7.0 }
             ]);
             
-            // Serum Creatinine
             let crValue = Number(patientData.labs.cr);
             if (units === 'µmol/L' && !isNaN(crValue)) {
                 crValue = crValue / 88.4; // Convert to mg/dL
             }
-             newState.serumCreatinine = getApacheScoreFromValue(crValue, [
+             newState.serumCreatinine = getScoreFromValue(crValue, [
                 { score: '0', max: 1.4 }, { score: '2', min: 1.5, max: 1.9 },
                 { score: '3', min: 2.0, max: 3.4 }, { score: '4', min: 3.5 }
             ]);
 
-            // Hematocrit
-            newState.hematocrit = getApacheScoreFromValue(Number(patientData.labs.hgb) * 3, [ // Approx Hct from Hgb
-                { score: '4', max: 19.9 }, { score: '2', min: 20, max: 29.9 },
-                { score: '0', min: 30, max: 45.9 }, { score: '1', min: 46, max: 49.9 },
-                { score: '2', min: 50, max: 59.9 }, { score: '4', min: 60 }
-            ]);
+            const hgb = Number(patientData.labs.hgb);
+            if(hgb > 0) {
+              newState.hematocrit = getScoreFromValue(hgb * 3, [ // Approx Hct from Hgb
+                  { score: '4', max: 19.9 }, { score: '2', min: 20, max: 29.9 },
+                  { score: '0', min: 30, max: 45.9 }, { score: '1', min: 46, max: 49.9 },
+                  { score: '2', min: 50, max: 59.9 }, { score: '4', min: 60 }
+              ]);
+            }
             
-            // WBC
-            newState.wbc = getApacheScoreFromValue(Number(patientData.labs.wbc), [
+            newState.wbc = getScoreFromValue(Number(patientData.labs.wbc), [
                 { score: '4', max: 0.9 }, { score: '2', min: 1, max: 2.9 },
                 { score: '0', min: 3, max: 14.9 }, { score: '1', min: 15, max: 19.9 },
                 { score: '2', min: 20, max: 39.9 }, { score: '4', min: 40 }
@@ -142,24 +194,24 @@ export function ScoreCalculatorDialog({
         }
         
         if (patientData.vitalSigns) {
-            newState.temperature = getApacheScoreFromValue(Number(patientData.vitalSigns.temperature), [
+            newState.temperature = getScoreFromValue(Number(patientData.vitalSigns.temperature), [
                 { score: '4', max: 29.9 }, { score: '3', min: 30, max: 31.9 },
                 { score: '2', min: 32, max: 33.9 }, { score: '1', min: 34, max: 35.9 },
                 { score: '0', min: 36, max: 38.4 }, { score: '1', min: 38.5, max: 38.9 },
                 { score: '3', min: 39, max: 40.9 }, { score: '4', min: 41 }
             ]);
-            newState.map = getApacheScoreFromValue(Number(patientData.vitalSigns.map), [
+            newState.map = getScoreFromValue(Number(patientData.vitalSigns.map), [
                 { score: '4', max: 49 }, { score: '2', min: 50, max: 69 },
                 { score: '0', min: 70, max: 109 }, { score: '2', min: 110, max: 129 },
                 { score: '3', min: 130, max: 159 }, { score: '4', min: 160 }
             ]);
-            newState.heartRate = getApacheScoreFromValue(Number(patientData.vitalSigns.heartRate), [
+            newState.heartRate = getScoreFromValue(Number(patientData.vitalSigns.heartRate), [
                 { score: '4', max: 39 }, { score: '3', min: 40, max: 54 },
                 { score: '2', min: 55, max: 69 }, { score: '0', min: 70, max: 109 },
                 { score: '2', min: 110, max: 139 }, { score: '3', min: 140, max: 179 },
                 { score: '4', min: 180 }
             ]);
-            newState.respiratoryRate = getApacheScoreFromValue(Number(patientData.vitalSigns.respiratoryRate), [
+            newState.respiratoryRate = getScoreFromValue(Number(patientData.vitalSigns.respiratoryRate), [
                 { score: '4', max: 5 }, { score: '2', min: 6, max: 9 },
                 { score: '1', min: 10, max: 11 }, { score: '0', min: 12, max: 24 },
                 { score: '1', min: 25, max: 34 }, { score: '3', min: 35, max: 49 },
@@ -172,8 +224,6 @@ export function ScoreCalculatorDialog({
                 }
             }
         }
-        
-        // Update the state once with all the changes
         setApacheState(newState);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -27,8 +27,8 @@ const vitalFields = [
     { key: 'map', label: 'Mean Arterial Pressure', unit: 'mmHg', readonly: true },
     { key: 'heartRate', label: 'Heart Rate', unit: 'bpm' },
     { key: 'respiratoryRate', label: 'Respiratory Rate', unit: 'bpm' },
-    { key: 'gcs', label: 'Glasgow Coma Scale', unit: '' },
-    { key: 'spo2', label: 'Pulse Oximeter', unit: '%' },
+    { key: 'gcs', label: 'Glasgow Coma Scale', unit: '', min: 3, max: 15 },
+    { key: 'spo2', label: 'Pulse Oximeter', unit: '%', min: 0, max: 100 },
 ];
 
 
@@ -101,7 +101,7 @@ export function VitalSignsDialog({ open, onOpenChange, patient, onPatientUpdate,
         </DialogHeader>
         <ScrollArea className="max-h-[60vh] pr-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 py-4">
-            {vitalFields.map(({ key, label, unit, readonly }) => {
+            {vitalFields.map(({ key, label, unit, readonly, min, max }) => {
                 const value = key === 'map' ? calculatedMap : (vitals as any)[key] || '';
                 return (
                     <div key={key} className="space-y-2">
@@ -117,6 +117,8 @@ export function VitalSignsDialog({ open, onOpenChange, patient, onPatientUpdate,
                             readOnly={readonly}
                             type="number"
                             step="any"
+                            min={min}
+                            max={max}
                             className={readonly ? "font-bold bg-muted/50" : ""}
                         />
                     </div>
