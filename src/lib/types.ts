@@ -1,5 +1,13 @@
 
 
+export interface VitalSigns {
+    temperature?: number | string;
+    map?: number | string;
+    heartRate?: number | string;
+    respiratoryRate?: number | string;
+    gcs?: number | string;
+}
+
 export interface Patient {
     id: string;
     name: string;
@@ -40,7 +48,8 @@ export interface Patient {
         ca?: number | string;
         mg?: number | string;
         po4?: number | string;
-    }
+    };
+    vitalSigns?: VitalSigns;
 }
 
 export interface Bed {

@@ -13,9 +13,7 @@ import type { Patient } from '@/lib/types';
 interface ScoreCalculatorDialogProps {
   scoreType: 'sofa' | 'apache';
   units: 'mg/dL' | 'µmol/L';
-  age?: number;
-  gender?: 'Male' | 'Female';
-  patientLabs?: Patient['labs'];
+  patientData: Patient;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onScoreCalculated: (scoreType: 'sofa' | 'apache', score: number) => void;
@@ -44,9 +42,7 @@ export function ScoreCalculatorDialog({
     open, 
     onOpenChange,
     onScoreCalculated,
-    age,
-    gender,
-    patientLabs,
+    patientData,
     sofaState,
     setSofaState,
     apacheState,
@@ -82,17 +78,17 @@ export function ScoreCalculatorDialog({
         let newState = { ...apacheState };
         
         // Age
-        if (age) {
-            if (age >= 75) newState.age = '6';
-            else if (age >= 65) newState.age = '5';
-            else if (age >= 55) newState.age = '3';
-            else if (age >= 45) newState.age = '2';
+        if (patientData.age) {
+            if (patientData.age >= 75) newState.age = '6';
+            else if (patientData.age >= 65) newState.age = '5';
+            else if (patientData.age >= 55) newState.age = '3';
+            else if (patientData.age >= 45) newState.age = '2';
             else newState.age = '0';
         }
 
-        if (patientLabs) {
+        if (patientData.labs) {
             // Arterial pH
-            newState.arterialPh = getApacheScoreFromValue(Number(patientLabs.ph), [
+            newState.arterialPh = getApacheScoreFromValue(Number(patientData.labs.ph), [
                 { score: '4', max: 7.14 }, { score: '3', min: 7.15, max: 7.24 },
                 { score: '2', min: 7.25, max: 7.32 }, { score: '0', min: 7.33, max: 7.49 },
                 { score: '1', min: 7.50, max: 7.59 }, { score: '3', min: 7.60, max: 7.69 },
@@ -100,7 +96,7 @@ export function ScoreCalculatorDialog({
             ]);
 
             // Serum Sodium
-            newState.serumSodium = getApacheScoreFromValue(Number(patientLabs.na), [
+            newState.serumSodium = getApacheScoreFromValue(Number(patientData.labs.na), [
                 { score: '4', max: 110 }, { score: '3', min: 111, max: 119 },
                 { score: '2', min: 120, max: 129 }, { score: '0', min: 130, max: 149 },
                 { score: '1', min: 150, max: 154 }, { score: '2', min: 155, max: 159 },
@@ -108,7 +104,7 @@ export function ScoreCalculatorDialog({
             ]);
 
             // Serum Potassium
-            newState.serumPotassium = getApacheScoreFromValue(Number(patientLabs.k), [
+            newState.serumPotassium = getApacheScoreFromValue(Number(patientData.labs.k), [
                  { score: '4', max: 2.4 }, { score: '2', min: 2.5, max: 2.9 },
                  { score: '1', min: 3.0, max: 3.4 }, { score: '0', min: 3.5, max: 5.4 },
                  { score: '1', min: 5.5, max: 5.9 }, { score: '3', min: 6.0, max: 6.9 },
@@ -116,7 +112,7 @@ export function ScoreCalculatorDialog({
             ]);
             
             // Serum Creatinine
-            let crValue = Number(patientLabs.cr);
+            let crValue = Number(patientData.labs.cr);
             if (units === 'µmol/L' && !isNaN(crValue)) {
                 crValue = crValue / 88.4; // Convert to mg/dL
             }
@@ -126,18 +122,47 @@ export function ScoreCalculatorDialog({
             ]);
 
             // Hematocrit
-            newState.hematocrit = getApacheScoreFromValue(Number(patientLabs.hgb) * 3, [ // Approx Hct from Hgb
+            newState.hematocrit = getApacheScoreFromValue(Number(patientData.labs.hgb) * 3, [ // Approx Hct from Hgb
                 { score: '4', max: 19.9 }, { score: '2', min: 20, max: 29.9 },
                 { score: '0', min: 30, max: 45.9 }, { score: '1', min: 46, max: 49.9 },
                 { score: '2', min: 50, max: 59.9 }, { score: '4', min: 60 }
             ]);
             
             // WBC
-            newState.wbc = getApacheScoreFromValue(Number(patientLabs.wbc), [
+            newState.wbc = getApacheScoreFromValue(Number(patientData.labs.wbc), [
                 { score: '4', max: 0.9 }, { score: '2', min: 1, max: 2.9 },
                 { score: '0', min: 3, max: 14.9 }, { score: '1', min: 15, max: 19.9 },
                 { score: '2', min: 20, max: 39.9 }, { score: '4', min: 40 }
             ]);
+        }
+        
+        if (patientData.vitalSigns) {
+            newState.temperature = getApacheScoreFromValue(Number(patientData.vitalSigns.temperature), [
+                { score: '4', max: 29.9 }, { score: '3', min: 30, max: 31.9 },
+                { score: '2', min: 32, max: 33.9 }, { score: '1', min: 34, max: 35.9 },
+                { score: '0', min: 36, max: 38.4 }, { score: '1', min: 38.5, max: 38.9 },
+                { score: '3', min: 39, max: 40.9 }, { score: '4', min: 41 }
+            ]);
+            newState.map = getApacheScoreFromValue(Number(patientData.vitalSigns.map), [
+                { score: '4', max: 49 }, { score: '2', min: 50, max: 69 },
+                { score: '0', min: 70, max: 109 }, { score: '2', min: 110, max: 129 },
+                { score: '3', min: 130, max: 159 }, { score: '4', min: 160 }
+            ]);
+            newState.heartRate = getApacheScoreFromValue(Number(patientData.vitalSigns.heartRate), [
+                { score: '4', max: 39 }, { score: '3', min: 40, max: 54 },
+                { score: '2', min: 55, max: 69 }, { score: '0', min: 70, max: 109 },
+                { score: '2', min: 110, max: 139 }, { score: '3', min: 140, max: 179 },
+                { score: '4', min: 180 }
+            ]);
+            newState.respiratoryRate = getApacheScoreFromValue(Number(patientData.vitalSigns.respiratoryRate), [
+                { score: '4', max: 5 }, { score: '2', min: 6, max: 9 },
+                { score: '1', min: 10, max: 11 }, { score: '0', min: 12, max: 24 },
+                { score: '1', min: 25, max: 34 }, { score: '3', min: 35, max: 49 },
+                { score: '4', min: 50 }
+            ]);
+            if(patientData.vitalSigns.gcs) {
+                newState.gcs = String(patientData.vitalSigns.gcs);
+            }
         }
         
         setApacheState(newState);

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Bed, Patient } from '@/lib/types';
+import { Bed, Patient, VitalSigns } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,7 +17,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Calculator, Edit, Bed as BedIcon, BookText, FlaskConical, Save } from 'lucide-react';
+import { CalendarIcon, Calculator, Edit, Bed as BedIcon, BookText, FlaskConical, Save, HeartPulse } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -26,6 +26,7 @@ import { ScoreCalculatorDialog } from './score-calculator-dialog';
 import { SofaState, ApacheState, initialSofaState, initialApacheState } from '@/lib/state';
 import { HistoryDialog } from './history-dialog';
 import { LabsDialog } from './labs-dialog';
+import { VitalSignsDialog } from './vital-signs-dialog';
 import { useToast } from '@/hooks/use-toast';
 
 const oxygenationOptions = [
@@ -63,6 +64,7 @@ const getInitialPatientState = (patient?: Patient | null): Patient => {
         intubationDate: undefined,
         history: '',
         labs: {},
+        vitalSigns: {},
     };
      if (patient) {
         // Deep copy to avoid mutation issues
@@ -70,6 +72,7 @@ const getInitialPatientState = (patient?: Patient | null): Patient => {
         // Ensure scores are numbers or undefined, not empty strings
         patientCopy.sofaScore = patientCopy.sofaScore === '' ? undefined : Number(patientCopy.sofaScore);
         patientCopy.apacheScore = patientCopy.apacheScore === '' ? undefined : Number(patientCopy.apacheScore);
+        patientCopy.vitalSigns = patientCopy.vitalSigns || {};
         return patientCopy;
     }
     return newPatientDefaults;
@@ -104,7 +107,7 @@ export function PatientDetailsDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAdmissionDateOpen, setIsAdmissionDateOpen] = useState(false);
   const [isIntubationDateOpen, setIsIntubationDateOpen] = useState(false);
-  const [subDialog, setSubDialog] = useState<'history' | 'labs' | 'sofa' | 'apache' | null>(null);
+  const [subDialog, setSubDialog] = useState<'history' | 'labs' | 'vitals' | 'sofa' | 'apache' | null>(null);
 
   // Load saved calculator state from local storage on component mount
   const [sofaState, setSofaState] = useState<SofaState>(initialSofaState);
@@ -447,6 +450,10 @@ export function PatientDetailsDialog({
                                 <FlaskConical className="mr-2 h-4 w-4" />
                                 Labs
                             </Button>
+                             <Button type="button" onClick={() => setSubDialog('vitals')} disabled={isSubmitting}>
+                                <HeartPulse className="mr-2 h-4 w-4" />
+                                Vital Signs
+                            </Button>
                             {isEditing && (
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
@@ -525,13 +532,19 @@ export function PatientDetailsDialog({
                 isParentEditing={isEditing}
             />
         )}
+        {subDialog === 'vitals' && (
+            <VitalSignsDialog
+                open={subDialog === 'vitals'}
+                onOpenChange={(open) => !open && setSubDialog(null)}
+                patient={patient}
+                onPatientUpdate={onPatientUpdate}
+                isParentEditing={isEditing}
+            />
+        )}
         {(subDialog === 'sofa' || subDialog === 'apache') && (
             <ScoreCalculatorDialog
                 scoreType={subDialog as 'sofa' | 'apache'}
-                units={units}
-                age={patient.age}
-                gender={patient.gender}
-                patientLabs={patient.labs}
+                patientData={patient}
                 open={subDialog === 'sofa' || subDialog === 'apache'}
                 onOpenChange={(open) => !open && setSubDialog(null)}
                 onScoreCalculated={handleScoreCalculated}
@@ -539,6 +552,7 @@ export function PatientDetailsDialog({
                 setSofaState={setSofaState}
                 apacheState={apacheState}
                 setApacheState={setApacheState}
+                units={units}
             />
         )}
         </>
