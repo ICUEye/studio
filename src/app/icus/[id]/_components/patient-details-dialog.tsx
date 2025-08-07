@@ -128,7 +128,7 @@ export function PatientDetailsDialog({
   useEffect(() => {
     setPatient(getInitialPatientState(initialPatient));
     setIsEditing(accessLevel === 'edit' ? isNew : false);
-  }, [initialPatient, open, accessLevel, isNew]);
+  }, [initialPatient?.id, open, accessLevel, isNew]);
 
 
  const handleFinalSave = useCallback(async (e: React.FormEvent) => {
