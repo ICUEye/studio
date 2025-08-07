@@ -17,8 +17,10 @@ export default async function ICUPage({ params, searchParams }: { params: { id: 
   return (
     <Suspense>
         <div className="flex flex-col h-full">
-            <ICUPageContent initialIcu={icu} accessLevel={accessLevel} />
+            <ICUPageContent key={icu.id} initialIcu={icu} accessLevel={accessLevel} />
         </div>
     </Suspense>
   );
 }
+
+    

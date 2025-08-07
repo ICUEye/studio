@@ -29,6 +29,7 @@ import { LabsDialog } from './labs-dialog';
 import { ScoreCalculatorDialog } from './score-calculator-dialog';
 import { SofaState, ApacheState, initialSofaState, initialApacheState } from '@/lib/state';
 import { Progress } from '@/components/ui/progress';
+import { useRouter } from 'next/navigation';
 
 
 const PatientStatusIcons = ({ patient, isMinimized }: { patient: Patient, isMinimized: boolean }) => {
@@ -238,9 +239,9 @@ const SupervisorAuthDialog = ({ icuId, onAuthenticated }: { icuId: string, onAut
 };
 
 export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, accessLevel: 'view' | 'edit' }) {
-  const [icu, setIcu] = useState(initialIcu);
-  const [loading, setLoading] = useState(false);
+  const icu = initialIcu;
   const { toast } = useToast();
+  const router = useRouter();
   
   const [isMinimized, setIsMinimized] = useState(false);
   const [showCriticalOnly, setShowCriticalOnly] = useState(false);
@@ -248,7 +249,7 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
   const [showHighApacheOnly, setShowHighApacheOnly] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isManagementOpen, setIsManagementOpen] = useState(false);
-  const [hallFilter, setHallFilter] = useState<string[]>(() => initialIcu.halls?.map(h => h.id) || []);
+  const [hallFilter, setHallFilter] = useState<string[]>(() => icu.halls?.map(h => h.id) || []);
   
     const [dialogState, setDialogState] = useState<{
         view: 'patient-details' | 'history' | 'labs' | 'sofa-calculator' | 'apache-calculator' | null;
@@ -257,41 +258,11 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     }>({ view: null, bed: null });
 
   const hallOptions = useMemo(() => icu?.halls?.map(h => ({ label: h.name, value: h.id })) || [], [icu?.halls]);
+  
+  const handleDataChanged = useCallback(() => {
+    router.refresh();
+  }, [router]);
 
-  const fetchICU = useCallback(async () => {
-    if (!initialIcu.id) return;
-    setLoading(true);
-    try {
-        const { icu: fetchedIcu, error } = await getICUById(initialIcu.id);
-        if (error) {
-            toast({ title: 'Error', description: error, variant: 'destructive' });
-        } else if (fetchedIcu) {
-            setIcu(fetchedIcu);
-            // Smartly update hallFilter only if necessary
-            setHallFilter(prevFilter => {
-                const currentHallIds = new Set(fetchedIcu.halls?.map(h => h.id) || []);
-                const preservedFilter = prevFilter.filter(id => currentHallIds.has(id));
-                // If a hall was deleted and the filter is now empty, re-select all.
-                if (preservedFilter.length === 0 && currentHallIds.size > 0) {
-                    return Array.from(currentHallIds);
-                }
-                return preservedFilter;
-            });
-        }
-    } catch (e) {
-        console.error("Failed to refetch ICU data", e);
-        toast({ title: 'Error', description: 'Failed to refetch ICU data.', variant: 'destructive' });
-    } finally {
-        setLoading(false);
-    }
-  }, [initialIcu.id, toast]);
-
-  // This effect synchronizes the state with the initial prop from the server,
-  // but only when the ICU ID itself changes, preventing loops on data refetch.
-  useEffect(() => {
-    setIcu(initialIcu);
-    setHallFilter(initialIcu.halls?.map(h => h.id) || []);
-  }, [initialIcu.id]);
 
   const handleBedClick = (bed: Bed, hall: Hall) => {
     setDialogState({ view: 'patient-details', bed, hallName: hall.name });
@@ -299,8 +270,8 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
   
   const handleCloseDialog = useCallback(() => {
     setDialogState({ view: null, bed: null });
-    fetchICU();
-  }, [fetchICU]);
+    handleDataChanged();
+  }, [handleDataChanged]);
 
     const handlePatientSubmit = useCallback(async (patient: Patient) => {
       if (!dialogState.bed) return;
@@ -332,11 +303,11 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
     if (!icu) return;
     const result = await manageHallsAndBeds(icu.id, 'update-bed-extra-status', { hallId, bedId, ...status });
     if (result.success) {
-       fetchICU();
+       handleDataChanged();
     } else {
       toast({ title: 'Error', description: result.error, variant: 'destructive' });
     }
-  }, [icu, fetchICU, toast]);
+  }, [icu, handleDataChanged, toast]);
 
   const handleHallFilterToggle = (hallId: string) => {
     let newSelectedHalls: string[];
@@ -412,30 +383,6 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
         </div>
     );
 };
-  
-  if (loading && !icu.id) {
-      return (
-        <div className="flex flex-col h-full">
-            <Header icuName={initialIcu.name}>
-                 <div className="flex items-center gap-2 animate-pulse">
-                    <Skeleton className="h-8 w-8" />
-                    <Skeleton className="h-8 w-24" />
-                    <Skeleton className="h-8 w-24" />
-                    <Skeleton className="h-8 w-32" />
-                 </div>
-            </Header>
-            <div className="p-4 space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <Skeleton className="h-24 w-full" />
-                    <Skeleton className="h-24 w-full" />
-                    <Skeleton className="h-24 w-full" />
-                    <Skeleton className="h-24 w-full" />
-                </div>
-                <Skeleton className="h-64 w-full" />
-            </div>
-        </div>
-      )
-  }
   
   if (!icu.id) return <div>ICU data not found.</div>;
 
@@ -891,11 +838,13 @@ export function ICUPageContent({ initialIcu, accessLevel }: { initialIcu: ICU, a
             icu={icu}
             open={isManagementOpen}
             onOpenChange={setIsManagementOpen}
-            onDataChanged={fetchICU}
+            onDataChanged={handleDataChanged}
         />
       )}
     </div>
   );
 }
+
+    
 
     
